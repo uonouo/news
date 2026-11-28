@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年11月29日（日）・第87号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 政治</span>
+          <h3>問責否決で与党は「食料品の消費減税法案の成立に全力」——会期末まで2週間、野党は疑惑追及を継続</h3>
+          <p class="lead">関芳弘文部科学相への問責決議案が否決された（11月28日既報）ことを受け、与党は、12月12日の会期末まで2週間となる中、食料品の消費税を減らす法案などの成立に全力を挙げる方針だ。NHKが伝えた。一方、野党は引き続き関氏の疑惑を追及する構えを示している。法案は、食料品の消費税率を2027年度から2年間に限って8％から1％に下げる内容で、すでに衆議院を通過している（11月7日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、参議院で与党が過半数を持っていないため、法案を成立させるには、ほかの党の協力が欠かせないという点にある。法案は11日に参院で審議入りしたが（11月12日既報）、時事通信によると、与党は国民民主党や公明党などへの働きかけを続けている。会期末<span class="note">（＝国会が開かれている期間の最終日のこと。それまでに成立しなかった法案は、原則として廃案になる）</span>を過ぎると、法案は一からやり直しになるおそれがある。食料品の消費税の引き下げは、物価高に苦しむ家計への支援策として、高市政権が最も力を入れる政策の一つだ。一方で、税収が減る分をどう補うかという財源<span class="note">（＝政策を実行するために必要なお金の出どころのこと）</span>の議論も続いている。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261128de82805" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 社会</span>
+          <h3>静岡市の住宅街にイノシシ、店のガラスを破り次々と人を襲う——男女7人けが、翌朝に駆除</h3>
+          <p class="lead">27日夜、静岡市清水区の住宅街にイノシシが現れ、店舗のガラスを破って入り込んだあと、路上で次々と人を襲い、あわせて7人がけがをした。NHKが伝えた。共同通信によると、けがをしたのは店内や路上にいた男女で、イノシシは住宅の庭で動けなくなり、28日午前8時半ごろに静岡市などが駆除した。駆除に加わった地元の猟友会の男性によると、体重は100〜120キロほどだったという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、イノシシやクマなどの野生動物が、人の住む街中にまで出てくる被害が全国で増えているという点にある。背景には、山あいの集落で人口が減り、人の手が入らなくなった耕作放棄地<span class="note">（＝以前は田畑だったが、今は耕されずに放置されている土地のこと。動物が身を隠したり、エサを探したりする場所になりやすい）</span>が広がっていることがあるとされる。イノシシは体重が100キロを超えることもあり、突進されると大けがにつながる。街中で見かけたときは、近づいたり刺激したりせず、建物の中など安全な場所に逃げ、警察や市役所に通報することが大切だ。駆除<span class="note">（＝人や農作物に被害を与える動物を、捕まえたり殺したりして取り除くこと）</span>には、地元の猟友会<span class="note">（＝狩猟の免許を持つ人たちでつくる団体のこと。自治体の依頼を受けて、有害な動物の駆除に協力することが多い）</span>が協力することが多い。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261128de82992" target="_blank" rel="noopener">NHK</a> ／ <a href="https://ryukyushimpo.jp/kyodo/entry-5618889.html" target="_blank" rel="noopener">共同通信（琉球新報）</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          国会の会期末まで2週間となり、与党は食料品の消費減税法案の成立を急ぎます。静岡ではイノシシが街中で人を襲い、野生動物との距離の取り方が改めて問われています。オープンAIはアップルを訴え返し、AIをめぐる大手同士の争いが激しくなっています。フィギュアのNHK杯では、千葉百音選手が2位に入りました。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>ICCの赤根智子所長、警察が国内の警戒区分を最高ランク「特A」に指定</h3>
+          <p class="lead">オランダ・ハーグにある国際刑事裁判所（ICC）の赤根智子所長について、日本の警察当局が、国内で安全を確保する際の警戒の区分を、最も高い「特A」に指定して対応していることが分かった。NHKが関係者への取材として伝えた。国際社会の注目が集まる中で、不測の事態を防ぐ体制を強める必要があると判断したという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、赤根氏が率いるICCが、大国の指導者らをめぐる捜査で、強い反発を受けてきたという点にある。ICC<span class="note">（＝国際刑事裁判所のこと。戦争犯罪や大量虐殺など、特に重い罪を犯した個人を裁くための国際的な裁判所）</span>は、ウクライナ侵攻をめぐってロシアのプーチン大統領に逮捕状を出しており、ロシアは赤根氏を指名手配した。また米国は、時事通信によると、今年8月に赤根氏を制裁<span class="note">（＝特定の人や国に対して、資産を凍結したり入国を禁じたりする罰の措置のこと）</span>の対象に指定している。「特A」は、首相や閣僚の警護とは別の枠組みで、個人の安全を確保するために設けられた5段階の区分のうち、最も高いものとされる。日本人が国際機関のトップとして重い役割を担う中、身の安全をどう守るかが課題になっている。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261127de82788" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.jiji.com/jc/article?k=2026081900071&amp;g=int" target="_blank" rel="noopener">時事通信</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>宮城県七ヶ宿町の山中で2人の遺体、1人は行方不明の横浜の女子高校生の可能性——警察が身元を調べる</h3>
+          <p class="lead">27日、宮城県七ヶ宿町の山中で、身元が分からない2人の遺体が見つかった。NHKによると、警察は、このうち1人が行方が分からなくなっている横浜市の女子高校生の可能性があるとみて調べている。もう1人の遺体は一部が白骨化しており、身元につながる手がかりは見つかっていないという。2人の関係や亡くなった経緯は、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、遺体の身元を確かめるには、時間をかけた慎重な調べが必要だという点にある。一部が白骨化<span class="note">（＝亡くなってから長い時間がたち、体の肉の部分がなくなって骨だけになった状態のこと）</span>した遺体は、顔などから身元を判断することが難しい。警察は、DNA型鑑定<span class="note">（＝人によって異なるDNAの特徴を調べ、家族のDNAなどと比べて本人かどうかを確かめる方法のこと）</span>や歯の治療の跡などを手がかりに、身元を特定していく。行方が分からなくなった人の情報は、警察に届けを出すことで全国の警察で共有される。家族や関係者の心情にも配慮しながら、事実の解明が進められることになる。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261127de82799" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 政治</span>
+          <h3>木原官房長官、福井・小浜の拉致現場を視察——「最後の拉致問題の担当政権に」</h3>
+          <p class="lead">木原稔官房長官は27日、1978年に地村保志さん・富貴恵さん夫妻が北朝鮮に拉致された福井県小浜市の現場を視察した。時事通信などによると、木原氏は「最後の拉致問題の担当政権になるという強い覚悟を持ち、あらゆる手段を尽くしていく」と述べた。敦賀市で開かれた拉致問題の解決を願う集会にも出席し、高市首相が北朝鮮との首脳会談に意欲を示していることについて「現在も働き掛けを続けている」と強調した。集会には、横田めぐみさんの弟の哲也さんも参加した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、拉致問題が、被害者の家族の高齢化によって「時間との戦い」になっているという点にある。拉致問題<span class="note">（＝1970〜80年代を中心に、北朝鮮の工作員が日本人を連れ去った事件のこと。日本政府は17人を拉致被害者と認定している）</span>では、2002年に地村さん夫妻を含む5人が帰国したが、それ以降、新たな帰国は実現していない。被害者の親の世代で存命なのは、ごくわずかになっている。官房長官<span class="note">（＝首相を支える内閣の要の役職のこと。政府の公式見解を発表する「政府の顔」でもあり、拉致問題の担当大臣を兼ねている）</span>が現場を訪れて決意を示したことは、政権がこの問題を重視している姿勢の表れだ。ただ、北朝鮮側は「拉致問題は解決済み」との立場を崩しておらず、首脳会談の見通しは立っていない。</p>
+          </div>
+          <div class="meta"><a href="https://news.infoseek.co.jp/article/jiji_2026112800251/" target="_blank" rel="noopener">時事通信（Infoseekニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/b21331018f330865fc50e2e86901104874069b44" target="_blank" rel="noopener">福井放送（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 経済</span>
+          <h3>米国株、ブラックフライデーの短縮取引で主要指数がそろって上昇——半導体株の指数は4.69％高</h3>
+          <p class="lead">27日の米国株式市場は、感謝祭の翌日で取引時間を短くした「半日取引」となり、主要な株価指数がそろって上がった。財経新聞などによると、ダウ平均は前日より591.99ドル（1.18％）高い5万0774.94ドル、ハイテク株の多いナスダック総合指数は2.31％高の2万4129.50で取引を終えた。主な半導体企業の株価からなるフィラデルフィア半導体株指数は4.69％の大幅高となった。AI関連株の持ち直しや、年末商戦への期待が相場を支えたという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、米国の株価が、来週の東京市場の値動きを占う大きな手がかりになるという点にある。東京市場では27日、日経平均がすでに1211円高と大きく値上がりしていた（11月28日既報）。米国でも半導体株が大きく買われたことで、AI関連株への売りが一服したとの見方が広がりそうだ。ダウ平均<span class="note">（＝米国を代表する30社の株価をもとに計算する株価指数のこと。米国の株式市場全体の調子を表す目安）</span>やナスダック総合指数<span class="note">（＝米国のナスダック市場に上場する企業の株価をもとにした指数のこと。IT企業が多く、ハイテク株の調子を表す）</span>の上昇は、投資家が先行きに前向きになっていることを示す。年末商戦<span class="note">（＝感謝祭からクリスマスにかけての、1年で最も買い物が盛んになる時期のこと。米国の小売業の売り上げを大きく左右する）</span>の売れ行きは、米国の景気を測る目安としても注目される。</p>
+          </div>
+          <div class="meta"><a href="https://www.zaikei.co.jp/article/20261128/879554.html" target="_blank" rel="noopener">財経新聞</a> ／ <a href="https://finance.biggo.jp/news/96a6dd9c-dfde-447d-9fba-83a4a62a0c21" target="_blank" rel="noopener">BigGo ファイナンス</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>オープンAIがアップルを反訴、「営業秘密を盗み、部品の仕入れ先との関係を断たせた」と主張</h3>
+          <p class="lead">対話型AI「ChatGPT」を開発する米オープンAIは27日、米アップルを相手取って、カリフォルニア州サンノゼの連邦地方裁判所に反訴を起こした。米CNNによると、オープンAIは、アップルが営業秘密を盗み、機器の部品などを供給する会社との取引を妨げたと主張している。また、市場での強い立場を不当に使って競争を制限したとも訴えている。両社の争いは、アップルが、技術を手に入れるために従業員を引き抜いたとしてオープンAIを訴えたことから始まっていた。アップルは、反訴は自社の訴えから注意をそらすためのものだと反論している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIの開発競争が、ソフトウエアだけでなく「AIを動かす専用の機器」の分野にまで広がっているという点にある。オープンAIは、AIを使うための独自の機器の開発を進めているとされ、スマートフォンなどで強い力を持つアップルとの競争が激しくなっている。反訴<span class="note">（＝訴えられた側が、同じ裁判の中で、逆に訴えた側を相手に訴えを起こすこと）</span>によって、争いは両社が互いを訴え合う形になった。営業秘密<span class="note">（＝企業が秘密として管理している技術やノウハウ、顧客情報などのこと。盗まれると企業の競争力が大きく損なわれる）</span>をめぐる争いは、優秀な技術者が会社を移る際によく起きる。NHKは、開発競争を背景に両社の対立が深まっていると伝えている。</p>
+          </div>
+          <div class="meta"><a href="https://www.cnn.com/2026/11/27/tech/openai-apple-countersuit" target="_blank" rel="noopener">CNN</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261128de82903" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>生成AIへの不安、「犯罪に悪用される」が73％で最多——仕事の効率化への期待も、NHK世論調査</h3>
+          <p class="lead">NHKの世論調査で、生成AIについての不安を尋ねたところ、「犯罪に悪用される」が73％で最も多かった。NHKが28日に伝えた。一方で、生成AIによって仕事の効率化が進むことへの期待も示された。調査の詳しい方法などは、NHKの元記事で確認できる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、生成AIが身近になるほど、便利さと危うさの両方を感じる人が増えているという点にある。生成AI<span class="note">（＝人の指示に応じて、文章や画像、音声などを新しく作り出すAIのこと。ChatGPTなどが代表例）</span>は、本物そっくりの偽の画像や声を簡単に作れるため、詐欺などに使われる例が報告されている。ディープフェイク<span class="note">（＝AIを使って、実在の人物が実際にはしていない発言や行動をしているように見せかける偽の動画や画像のこと）</span>による偽の広告や、家族の声をまねた電話の詐欺は、その代表的な例だ。一方で、文書の作成や翻訳などで仕事の時間を減らせるという期待も大きい。技術の恩恵を受けながら、悪用をどう防ぐかが、社会全体の課題になっている。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261127de82786" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>JT、米アルトリアと英たばこ大手インペリアル・ブランズの共同買収を検討と伝わる——株価は一時3.6％高</h3>
+          <p class="lead">日本たばこ産業（JT）が、米たばこ大手のアルトリア・グループと共同で、英たばこ大手インペリアル・ブランズの買収を検討していると伝わった。日本経済新聞によると、この報道を受けて27日の東京市場ではJTの株価が一時3.6％上がった。財経新聞によると、実現すれば、英国の上場企業の買収として最大級の案件の一つになる可能性がある。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、たばこ業界では、喫煙者が減る中で、規模を大きくして生き残りを図る動きが続いているという点にある。JTはこれまでも、海外のたばこ会社を次々に買収して世界の大手に成長してきた。共同買収<span class="note">（＝複数の会社が協力して、1つの会社を買い取ること。費用やリスクを分け合える）</span>であれば、1社で負担するより巨額の案件にも手が届く。また、紙巻きたばこの販売が減る一方で、加熱式たばこ<span class="note">（＝葉たばこを燃やさずに加熱して、出てくる蒸気を吸うたばこのこと。煙やにおいが少ないとされる）</span>などの新しい製品への切り替えが進んでいる。買収によって、こうした分野での競争力を高める狙いもあるとみられる。検討が実際に買収につながるかどうかは、本稿の時点で確認できていない。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOFL270UO0X21C26A1000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://zaikei.co.jp/article/20261127/879469.html" target="_blank" rel="noopener">財経新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>米政権、ロシアとの「ビジネス取引」で和平を促す案を棚上げ——英紙報道、焦点は領土問題に</h3>
+          <p class="lead">英紙フィナンシャル・タイムズ（FT）は、トランプ米政権が、ウクライナでの停戦後に米国企業がロシアに投資するビジネス取引を使って和平を促す案を棚上げしたと報じた。時事通信によると、ロシア側の関心が薄く、交渉の焦点は領土や安全保障の問題に移ったという。財経新聞によると、案には、石油事業やチタンの生産、航空関連への米国の投資などが含まれていた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、トランプ政権が「経済的な利益」を和平の切り札にしようとしてきたという点にある。戦争をやめれば米国企業との大きな取引ができる、という見返りでロシアを交渉に引き込む狙いだった。しかし、ロシアは投資よりも、ウクライナから奪った領土を認めさせることにこだわっているとされる。チタン<span class="note">（＝軽くて強く、さびにくい金属のこと。航空機の部品などに欠かせず、ロシアは世界有数の生産国）</span>のような資源は、ロシアにとって重要な交渉材料だ。経済制裁<span class="note">（＝特定の国との貿易や投資を制限して、その国に圧力をかける措置のこと）</span>が続く中で、米国企業がロシアに戻れるかどうかも、和平の行方次第となる。報道は匿名の当局者の話に基づくもので、米政府の公式な発表は確認できていない。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=2026112501200&amp;g=int&amp;m=rss" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://www.zaikei.co.jp/article/20261125/879151.html" target="_blank" rel="noopener">財経新聞</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>「AIが働ける会社を、つくる。」——Atsumell、プレシリーズAで1億8300万円を調達</h3>
+          <p class="lead">企業の業務をAIが扱える形に整理するサービス「Kakusill」を手がけるAtsumellは、プレシリーズAで第三者割当増資により総額1億8300万円を調達したと、11月17日にPR TIMESで発表した。引き受けたのは、KUSABI有限責任事業組合、Co-Founder Fund、SMBCベンチャーキャピタル、DebtIs Capitalの4者。製造業や金融業などの大手企業を中心に、数十社で導入が進んでいるという。調達した資金は、製品の開発や、エンジニアやコンサルタントの採用などに充てる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIを会社で本格的に使うには、まず「仕事の中身の整理」が必要だという点にある。多くの会社では、業務の手順が担当者の頭の中にしかなかったり、部署ごとにやり方がばらばらだったりする。そのままではAIに仕事を任せられないため、業務を書き出して整理する作業が欠かせない。同社のサービスは、FDE<span class="note">（＝Forward Deployed Engineerの略。顧客の会社に入り込んで、現場の課題に合わせて技術を導入するエンジニアのこと）</span>のような専門家の支援をサービスとして提供するものだ。プレシリーズA<span class="note">（＝スタートアップの資金調達の段階の一つで、最初の本格的な調達であるシリーズAの手前の段階のこと）</span>での調達は、事業を広げる準備段階にあたる。</p>
+          </div>
+          <div class="meta"><a href="https://prtimes.jp/main/html/rd/p/000000023.000107796.html" target="_blank" rel="noopener">PR TIMES</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>高齢者の身元保証を担う「あかり保証」、シリーズAで2億7000万円を調達——累計は5億円超に</h3>
+          <p class="lead">高齢者の身元保証や、亡くなるまでの生活の支援を手がけるあかり保証は、シリーズAの最初のラウンドとして、第三者割当増資で2億7000万円を調達した。ASCII STARTUPによると、引き受けたのはブーストキャピタル、インキュベイトファンド、かんぽNEXTパートナーズの3社で、創業からの累計の調達額は5億円を超えた。弁護士などの専門家と連携したサービスを、全国に広げていくという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、一人暮らしの高齢者が増え、「頼れる家族がいない」ことが、生活のさまざまな場面で壁になっているという点にある。病院への入院や介護施設への入居、賃貸住宅の契約では、身元保証人<span class="note">（＝本人が支払いをできなくなったときや、緊急のときに、代わりに責任を持つ人のこと。多くは家族がなる）</span>を求められることが多い。家族がいない人のために、事業者がその役割を引き受けるのが身元保証サービスだ。亡くなった後の手続きまで含めた終身サポート<span class="note">（＝本人が生きている間の見守りから、亡くなった後の葬儀や遺品の整理までを支援するサービスのこと）</span>への需要も高まっている。一方で、預けたお金をめぐるトラブルも起きており、信頼できる事業者かどうかを見極めることが大切だ。</p>
+          </div>
+          <div class="meta"><a href="https://ascii.jp/elem/000/004/452/4452354/" target="_blank" rel="noopener">ASCII STARTUP</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>厚さ約6.93ミリ、CIOの超薄型モバイルバッテリー「SMARTCOBY ULTRA SLIM SS5K」が発売——7980円</h3>
+          <p class="lead">充電器などを手がけるCIOは、厚さが約6.93ミリの超薄型モバイルバッテリー「SMARTCOBY ULTRA SLIM SS5K」を27日に発売した。AppBankによると、価格は7980円（税込）で、容量は5000mAh、重さは約112グラム。燃えにくいとされる「半固体系」の電池を使い、USB-Cでの出力は最大20W、ワイヤレス充電にも対応する。アプリで電池の状態を確かめられる機能も備える。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、モバイルバッテリーの「安全性」への関心が、ここ数年で急に高まっているという点にある。電車の中や飛行機の中で、モバイルバッテリーが発火する事故が相次ぎ、航空会社が機内での使い方を制限する動きも出ている。多くのモバイルバッテリーに使われるリチウムイオン電池<span class="note">（＝スマホなどに広く使われる充電式の電池のこと。たくさんの電気をためられるが、傷ついたり熱を持ったりすると発火することがある）</span>は、中に燃えやすい液体を含んでいる。半固体系電池<span class="note">（＝電池の中の液体を、ゼリーのような半分固まった材料に置き換えた電池のこと。液体の電池より燃えにくいとされる）</span>は、その弱点を補う技術として注目されている。</p>
+          </div>
+          <div class="meta"><a href="https://www.appbank.net/2026/11/27/goods-books/3180019.php" target="_blank" rel="noopener">AppBank</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>SOUNDPEATSのワイヤレスイヤホン「Air6 Pro」に新色2色——ブラックフライデーで1万円前後に</h3>
+          <p class="lead">イヤホンメーカーのSOUNDPEATSは、完全ワイヤレスイヤホン「Air6 Pro」に、新しい色として「チタニウムシルバー」と「ディープブルー」を加えると発表した。PHILE WEBなどによると、通常の価格は1万2380円（税込）だが、27日から12月7日までのAmazonのブラックフライデーのセールで値引きされる。AV Watchは、27日昼の時点で9876円で売られていたと伝えている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、1万円前後の価格帯のワイヤレスイヤホンの性能が、ここ数年で大きく上がっているという点にある。かつては高級機にしかなかった機能が、手ごろな製品にも広がってきた。完全ワイヤレスイヤホン<span class="note">（＝左右のイヤホンをつなぐコードがなく、それぞれが独立して無線で音を受け取るイヤホンのこと）</span>は、今ではイヤホン売り場の主役になっている。新色の追加は、すでに評判の良い製品を、色の好みに合わせて選べるようにすることで、より多くの人に買ってもらう狙いがある。セールの価格<span class="note">（＝期間を限って、通常より安く売る値段のこと。在庫や時間によって変わることが多い）</span>は変わりやすいため、買う前に最新の値段を確かめたい。</p>
+          </div>
+          <div class="meta"><a href="https://www.phileweb.com/news/d-av/202611/25/66460.html" target="_blank" rel="noopener">PHILE WEB</a> ／ <a href="https://av.watch.impress.co.jp/docs/news/2159900.html" target="_blank" rel="noopener">AV Watch</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>ウクライナ、ロシアのミサイル燃料の材料をつくる工場を攻撃と発表——モスクワ南方のトゥーラ州</h3>
+          <p class="lead">ウクライナ軍は27日、ロシアの首都モスクワの南にあるトゥーラ州で、固体ロケット燃料の生産施設を攻撃したと発表した。ロイター通信によると、ウクライナ国防省は、この工場がプラスチック爆薬の部品や、ロシアの弾道ミサイルの燃料に使う材料を作っており、「ミサイル生産網の出発点」にあたると説明した。ロシア側の被害の状況などは、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ウクライナが、ロシアの軍事力の「源」である工場などを、遠くから狙う攻撃を強めているという点にある。弾道ミサイル<span class="note">（＝ロケットのように高く打ち上げられ、放物線を描いて目標に落ちるミサイルのこと。速度が速く、迎え撃つのが難しい）</span>は、ロシアがウクライナの都市や発電所を攻撃するのに使ってきた。その燃料の材料を作る工場をたたけば、ロシアのミサイルの生産を遅らせられる可能性がある。固体燃料<span class="note">（＝ロケットやミサイルを飛ばすための、固形の燃料のこと。液体の燃料と比べて、すぐに発射できる利点がある）</span>は、ミサイルに欠かせない。ロシアのミサイルが今月、ポーランドに落下した問題（11月22日既報）もあり、欧州ではロシアのミサイルへの警戒が強まっている。</p>
+          </div>
+          <div class="meta"><a href="https://news.infoseek.co.jp/article/27reutersJAPAN_KCN3X220X/" target="_blank" rel="noopener">ロイター（Infoseekニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>イスラエル暫定国防相、「ハマスが武装解除しなければ、ガザ住民100万人を強制移動」と警告</h3>
+          <p class="lead">イスラエルのカッツ暫定国防相は26日、イスラム組織ハマスが約束した武装解除を実行しなければ、パレスチナ自治区ガザの住民100万人を強制的に移動させると警告した。AFP通信が伝えた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ガザでは停戦が続いているものの、ハマスの武装解除をめぐって先行きが不透明になっているという点にある。武装解除<span class="note">（＝武装した組織が、持っている武器を手放し、戦う力をなくすこと）</span>は、停戦後のガザの将来を決める大きな課題とされてきた。イスラエルは、ハマスが武器を持ち続ける限り、安全は守れないと主張している。一方、住民の強制移動<span class="note">（＝住民を、本人の意思に反して住んでいる場所から別の場所に移すこと。国際法では、占領した地域の住民を強制的に移すことは原則として禁じられている）</span>については、国際社会から強い批判が出ることが予想される。ガザでは長い戦闘で多くの住民が家を失っており、人道上の懸念も大きい。</p>
+          </div>
+          <div class="meta"><a href="https://naigaitimes.com/international/610873/" target="_blank" rel="noopener">AFP（内外タイムス）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>フィギュアNHK杯、女子は千葉百音が2位——SP首位も逆転され、韓国のシン・ジアが初優勝</h3>
+          <p class="lead">フィギュアスケートのグランプリ（GP）シリーズ第6戦、NHK杯の女子シングルで、ショートプログラム（SP）で首位に立った千葉百音選手はフリーでジャンプの転倒があり、2位となった。オリンピック公式サイトなどによると、SP2位だった韓国のシン・ジア選手がフリーで1位となり、合計220.84点で逆転し、シニアのGPシリーズで初めて優勝した。千葉選手はGPファイナルへの進出を決めた。NHKによると、ペアでは日本の“ゆなすみ”（長岡柚奈選手・森口澄士選手）が2位に入った。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、GPシリーズの成績で、年末に行われる「GPファイナル」に出場できる選手が決まるという点にある。GPシリーズ<span class="note">（＝国際スケート連盟が主催する、世界各地で開かれる6つの大会のこと。各大会の順位に応じたポイントの合計で、上位の選手がGPファイナルに進む）</span>のNHK杯は、その最終戦にあたる。フィギュアの点数は、SP<span class="note">（＝ショートプログラムのこと。決められた要素を短い時間で演じる前半の種目）</span>とフリー<span class="note">（＝フリースケーティングのこと。より長い時間で、自由に構成した演技を行う後半の種目）</span>の合計で決まるため、前半で首位でも、後半のミスで順位が入れ替わることがある。NHKによると、日本勢はこの大会で、女子3人、男子1人、ペア1組のGPファイナル進出が決まった。</p>
+          </div>
+          <div class="meta"><a href="https://www.olympics.com/ja/news/figure-skating-grand-prix-series-nhk-trophy-2026-results" target="_blank" rel="noopener">オリンピック公式サイト</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261128de82900" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>NHK杯男子はマリニンが大差で優勝、SPで世界歴代最高点——日本勢は中田璃士の5位が最高</h3>
+          <p class="lead">NHK杯の男子シングルでは、米国のイリア・マリニン選手が、SPで世界歴代最高となる114.81点を出して首位に立ち、フリーでも点数を伸ばして合計305.31点で大差の優勝を果たした。NHKなどが伝えた。日本勢は、SPで10位だった中田璃士選手がフリーで3位に入って5位に浮上した。SPで2位につけた佐藤駿選手は、フリーでジャンプのミスが重なり8位だった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、マリニン選手が、ジャンプの難しさで世界の男子フィギュアを引っ張る存在だという点にある。マリニン選手は、4回転アクセル<span class="note">（＝前向きに踏み切って4回転半回る、フィギュアスケートで最も難しいジャンプのこと。公式の大会で成功させたのはマリニン選手が初めて）</span>を武器に、高い得点を重ねてきた。フィギュアの点数は、ジャンプなどの技の難しさと出来栄えを評価する技術点<span class="note">（＝ジャンプやスピンなどの技の、基本の点数と出来栄えを合わせた点数のこと）</span>と、表現力などを評価する演技構成点の合計で決まる。若い中田選手がフリーで巻き返したことは、日本の男子にとって明るい材料だ。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261128de82900" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.nikkei.com/article/DGXZQODH279UC0X21C26A1000000/" target="_blank" rel="noopener">日本経済新聞</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">21世紀枠の注目選手と冬の日程2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>21世紀枠に推薦の山村学園、ドラフト候補として投手の島本と外野手の松本に注目</h3>
+          <p class="lead">来春のセンバツの21世紀枠で埼玉県の推薦校となった山村学園（11月28日既報）について、ドラフト関連の情報をまとめるドラフト会議ホームページは、来年のドラフト候補として、投手の島本琥聖選手と外野手の松本智司選手を紹介している。松本選手は、秋の関東大会1回戦の山梨学院戦で、7回に同点打を放っていた（10月18日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、21世紀枠の候補校は、学校の取り組みだけでなく、チームの実力や注目選手でも関心を集めるという点にある。21世紀枠<span class="note">（＝選抜高校野球大会で、成績に加えて、困難の克服や地域への貢献、文武両道などを評価して選ばれる特別な出場枠のこと）</span>の推薦校には、県準優勝の山村学園のように実力のある学校も含まれる。プロのスカウトは、甲子園に出る前から有望な選手をチェックしている。ドラフト候補<span class="note">（＝プロ野球のドラフト会議で、球団から指名される可能性があるとみられている選手のこと）</span>がいるチームが甲子園に出れば、全国の注目が集まる。山村学園が12月11日に関東・東京地区の候補校に選ばれるかどうかが、次の関門となる。</p>
+          </div>
+          <div class="meta"><a href="https://www.draft-kaigi.jp/highschool/high-draftnews/90549/" target="_blank" rel="noopener">ドラフト会議ホームページ</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>あさって12月1日から「試合のない冬」——埼玉の球児は春に向けて力をためる時期に</h3>
+          <p class="lead">高校野球は、あさって12月1日から、ほかの学校との試合ができない期間に入る（11月27日既報）。埼玉県高野連によると、今月14日の県民の日には、UDトラックス上尾スタジアムで「彩の国野球フェスティバル2026」が開かれ、高校生によるエキシビションなども行われた。来年3月上旬までは、各校が体力づくりや技術の練習に打ち込む時期となる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、冬の間の練習が、来年の春と夏の大会の結果を大きく左右するという点にある。アウト・オブ・シーズン<span class="note">（＝日本高野連の決まりで、毎年12月1日から翌年3月上旬まで、ほかの学校との練習試合や大会を行わない期間のこと。選手の体を休ませ、基礎を鍛え直す目的がある）</span>の間、多くの学校は走り込みや筋力トレーニングで体を大きくすることに力を入れる。彩の国野球フェスティバル<span class="note">（＝埼玉県高野連が主催する野球の催しのこと。高校球児が中学生に野球を教えるなど、野球の普及を目的としている）</span>のように、高校生が地域の子どもたちと交流する取り組みは、野球をする子どもが減る中で、競技の裾野を広げる狙いがある。センバツの出場校は、来年1月29日の選考委員会で決まる。</p>
+          </div>
+          <div class="meta"><a href="http://www2.ttcn.ne.jp/sai-kouyaren/" target="_blank" rel="noopener">埼玉県高等学校野球連盟</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
