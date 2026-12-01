@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月2日（水）・第90号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ テック</span>
+          <h3>エヌビディアのフアンCEO、米下院の非公開聴取で「機密情報の漏えいはない」——中国人女性との関係めぐり謝罪</h3>
+          <p class="lead">米半導体大手エヌビディアのジェンスン・フアンCEOは1日、米下院の委員会による非公開の聴取に臨んだ。日本経済新聞によると、フアン氏は「機密情報の漏えいはない」と証言した。ニューズウィーク日本版が伝えたロイター通信の記事によると、フアン氏は事前に出した声明で、関係のあった中国人の実業家アリス・フアン氏に機密情報を渡したとは考えていないとし、彼女が中国の工作員やスパイだとも思わなかったと述べた。共同通信によると、フアン氏は「過ちの全責任を負う」と謝罪した。3日には上院の銀行委員会の公開の公聴会で証言する予定だ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIの半導体で世界をリードする企業のトップに、国の安全保障に関わる疑いがかけられているという点にある。フアン氏は、中国のスパイと疑われる女性との不倫などが報じられる中で11月12日にCEOを辞任し（11月14日既報）、わずか11日後に復帰していた（11月24日既報）。議員たちは、この女性が幹部を務めたシンガポールの会社を通じて、AI半導体が中国に流れていなかったかも問題にしている。非公開の聴取<span class="note">（＝議会の委員会が、一般やメディアに公開せずに、関係者から話を聞くこと。機密に関わる内容を扱うときに行われる）</span>の中身は、すべてが明らかになるわけではない。3日の公聴会<span class="note">（＝議会が、重要な問題について関係者を呼び、公開の場で質問して説明を求める会のこと）</span>は公開で行われるため、どんな質問と答えが交わされるかに注目が集まる。証言の内容は、エヌビディアの株価や、AI関連株全体にも影響を与えうる。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOGN013JO0R01C26A2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://www.newsweekjapan.jp/articles/-/341910" target="_blank" rel="noopener">ニューズウィーク日本版（ロイター）</a> ／ <a href="https://news.yahoo.co.jp/articles/4e87acc69b9d293a14b37e676fdadd5cf2f104b9" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 国際</span>
+          <h3>北朝鮮の金正恩総書記、初めて「国賓」として中国を訪問——習近平国家主席と首脳会談</h3>
+          <p class="lead">北朝鮮の金正恩総書記が、中国の習近平国家主席の招きで国賓として中国を訪れ、1日午後、北京に到着した。NHKによると、歓迎の式典の後、習主席との首脳会談が行われた。時事通信によると、金氏は11月30日の夕方に専用列車で平壌を出発し、崔善姫外相らが同行した。韓国の統一省によると、金氏が最高指導者になってから国賓として中国を訪れるのは初めて。会談の具体的な中身は、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、中国と北朝鮮が、米国との関係をにらみながら結びつきを強めているという点にある。北朝鮮にとって中国は、貿易のほとんどを頼る最大の後ろ盾だ。国賓<span class="note">（＝国が最も手厚い礼をもって迎える外国の元首などのこと。歓迎式典や晩さん会などが行われる）</span>として迎えたことは、中国が北朝鮮を重視している姿勢を示す。トランプ米大統領は11月、米朝首脳会談の実施をほのめかしたが、実現しなかったとされる。習主席は12月に、G20<span class="note">（＝主要20か国・地域のこと。日本や米国、中国などが参加し、世界経済などを話し合う首脳会議を開いている）</span>の首脳会議のため米国を訪れる予定で、韓国の情報機関は、金氏の訪中の目的の一つを「米国へのメッセージの調整」と分析している。核やミサイルの開発を続ける北朝鮮の動きは、日本の安全にも直結する。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261201de84303" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.jiji.com/jc/article?k=2026120100127&amp;g=int" target="_blank" rel="noopener">時事通信</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          エヌビディアのフアンCEOが米議会で証言し、3日には公開の公聴会が控えています。北朝鮮の金正恩総書記は初めて国賓として中国を訪れました。今年の流行語大賞は、五輪で金メダルに輝いたフィギュアの「りくりゅう」に決まりました。西武の髙橋光成投手は、ついにメジャーへの切符をつかみました。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>JR馬喰町駅の女性死亡、逮捕の留学生「騒ぎを起こせば母親に会える」という趣旨の供述</h3>
+          <p class="lead">東京・中央区のJR馬喰町駅で11月30日夜、20代の女性がホームから突き落とされて死亡したとされる事件（12月1日既報）で、逮捕された中国籍の留学生が「騒ぎを起こせば母親に会える」という趣旨の話をしていることが分かった。NHKが伝えた。警察は、詳しいいきさつや、女性との関係などを調べている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、警察が明らかにする「供述」は、容疑者の言い分であって、事実と確定したものではないという点にある。供述<span class="note">（＝事件の容疑者や関係者が、警察などの取り調べで話した内容のこと）</span>の内容が本当かどうかは、捜査で裏付けを取って確かめられる。今回のように、被害者とのつながりが見えない事件は、通りすがりの人が突然狙われる「無差別」の形になり、社会に大きな不安を与える。動機の解明とあわせて、容疑者の心の状態などについても調べが進むとみられる。刑事責任能力<span class="note">（＝自分の行いが悪いことだと理解し、それに従って行動をコントロールできる力のこと。これが認められないと、罪に問えない場合がある）</span>の有無が、今後の焦点の一つになる可能性もある。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261201de84024" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>青森・津軽で竜巻などの突風が発生か——大気の不安定な状態続き、強風に注意</h3>
+          <p class="lead">青森県の津軽地方で、竜巻などの突風が発生したとみられる。NHKが1日に伝えた。大気の不安定な状態が続いており、強い風への注意が呼びかけられている。被害の詳しい状況は、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、竜巻は夏だけでなく、冬にも日本海側で発生することがあるという点にある。冬は、大陸からの冷たい空気が、比較的温かい日本海の上を通るときに、強い上昇気流が生まれやすい。これが発達した積乱雲<span class="note">（＝縦に高く伸びる、激しい雨や雷、突風をもたらす雲のこと。入道雲とも呼ばれる）</span>となり、竜巻や突風を引き起こすことがある。竜巻注意情報<span class="note">（＝気象庁が、竜巻などの激しい突風が起きやすい状況になったときに出す情報のこと。有効な時間は約1時間）</span>が出たときは、頑丈な建物の中に入り、窓から離れることが大切だ。空が急に暗くなる、冷たい風が吹く、雷の音がするといった変化は、積乱雲が近づいているサインとされる。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261201de84096" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 経済</span>
+          <h3>日経平均は285円高で4日続伸、6万円台を維持——米雇用統計を前に上値は重く</h3>
+          <p class="lead">1日の東京株式市場で日経平均株価は4日続けて値上がりし、前日より285円10銭（0.47％）高い6万0355円85銭で取引を終えた。株探によると、前日の米国市場でハイテク株が買われた流れを引き継いだが、朝方には400円あまり値下がりする場面もあった。取引の終盤は、米国の雇用統計の発表を前に、買いが控えられたという。東証株価指数（TOPIX）は0.68％高の3905.01だった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、株価が上がり続ける中でも、投資家が慎重になる材料がいくつも控えているという点にある。前日には日銀の植田総裁が12月の利上げに含みを持たせ（12月1日既報）、利上げで円高が進めば、輸出企業の業績には逆風になる。また今週は、エヌビディアのフアンCEOの議会証言（本日既報）や、4日の米国の雇用統計が控えている。TOPIX<span class="note">（＝東証株価指数のこと。東京証券取引所に上場する多くの企業の株価をもとにした指数で、日経平均より幅広く市場全体の動きを表す）</span>も上がっており、値上がりは半導体株以外にも広がった。上値が重い<span class="note">（＝株価がそれ以上なかなか上がらない状態のこと。売りたい人が多く、値上がりが続かない様子を表す）</span>のは、材料を見極めたいという投資家の心理の表れだ。</p>
+          </div>
+          <div class="meta"><a href="https://kabutan.jp/news/marketnews/?b=n202612011147" target="_blank" rel="noopener">株探</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 経済</span>
+          <h3>10月の完全失業率は2.4％、有効求人倍率は1.19倍——いずれも前の月と同じ</h3>
+          <p class="lead">総務省が1日に発表した10月の完全失業率（季節調整値）は2.4％で、前の月と同じだった。時事通信によると、厚生労働省が発表した有効求人倍率（季節調整値）も1.19倍で、横ばいだった。OANDAによると、どちらも市場の予想どおりで、完全失業者の数は約169万人と3か月続けて減った。一方、新たに出された求人の倍率を示す新規求人倍率は2.09倍で、9月の2.19倍から下がった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日本の雇用が、人手不足を背景に「仕事を探す人より求人が多い」状態が続いているという点にある。完全失業率<span class="note">（＝働く意思と能力があり、仕事を探しているのに仕事に就けていない人の割合のこと）</span>が2％台という水準は、世界的に見てもかなり低い。有効求人倍率<span class="note">（＝ハローワークで仕事を探している人1人に対して、何件の求人があるかを示す数字のこと。1を上回ると、求人の方が多い）</span>は1倍を超えており、企業が人を集めにくい状況を示している。ただ、新規求人倍率が下がっていることは、企業の採用の勢いがやや弱まっている可能性も示す。人手不足は賃金の上昇につながる一方、企業にとっては事業を広げる妨げにもなっている。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=2026120100222&amp;g=eco" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://www.oanda.jp/lab-education/market_news/jpjobs-oct-2026-review/" target="_blank" rel="noopener">OANDA</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>電子の「スピン」はどう並ぶ？——磁石の性質を計算で予測する新しい手法、都立大・東大・理研などが開発</h3>
+          <p class="lead">東京都立大学、東京大学、理化学研究所、北海道大学の研究グループは1日、磁石の性質を持つ物質の中で、電子の「スピン」がどのように並ぶかを、コンピューターで予測する新しい手法を開発したと発表した。理化学研究所の発表によると、結晶の中の原子の配置とスピンの向きを結びつける「配向スピン空間群」という考え方に注目し、スピンの並び方の候補を系統的に作り出せるようにした。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、物質の磁石としての性質が、電子のスピンの並び方で決まるという点にある。スピン<span class="note">（＝電子が持つ、小さな磁石のような性質のこと。電子1つ1つがN極とS極を持つ方位磁針のようにふるまう）</span>がそろって同じ向きに並ぶと、物質は鉄のような磁石になる。互い違いに並ぶなど、並び方にはさまざまなパターンがあり、それによって物質の性質が大きく変わる。磁性体<span class="note">（＝磁石の性質を持つ物質のこと。ハードディスクやモーターなど、多くの電子機器に使われている）</span>の新しい材料を見つけるには、スピンの並び方を正しく予想することが欠かせない。実験の前に計算で候補を絞り込めれば、省エネ型のメモリーなど、次世代の電子機器の材料開発を速められると期待される。</p>
+          </div>
+          <div class="meta"><a href="https://www.riken.jp/press/2026/20261201_1/index.html" target="_blank" rel="noopener">理化学研究所</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>「トクリュウ」の指示役のスマホを警察が遠隔で解析——法案が参院内閣委で可決、成立へ前進</h3>
+          <p class="lead">匿名で集まって犯罪を繰り返す「トクリュウ」への対策として、指示役らのスマートフォンでの通信の内容を、警察が遠隔で把握できるようにする法案が、1日に参議院の内閣委員会で賛成多数で可決された。NHKが伝えた。法案は警察官職務執行法の改正案で、すでに11月10日に衆議院を通過している。解析には裁判官の許可が必要で、対象は、組織的に繰り返される重大な犯罪のうち、ほかの方法では情報を集めにくい場合に限られる。共産党は、憲法が保障する「通信の秘密」を侵すとして反対している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、闇バイトなどを使った犯罪の指示役が、通信アプリの陰に隠れて捕まりにくいという点にある。トクリュウ<span class="note">（＝「匿名・流動型犯罪グループ」の略。SNSなどで実行役を集め、メンバーが入れ替わりながら強盗や詐欺を繰り返すグループのこと）</span>の指示役は、送ったメッセージが自動で消えるアプリなどを使い、証拠を残さないようにしている。そのため、捕まるのは使い捨てにされる実行役ばかりで、指示役にたどり着けないことが課題だった。一方、通信の秘密<span class="note">（＝個人の手紙やメール、電話などの内容を、国などが勝手に見たり聞いたりしてはならないという、憲法が保障する権利のこと）</span>を守る観点から、捜査の範囲が広がりすぎないかを心配する声もある。衆院では、対象となる犯罪をできるだけ明確にするよう政府に求める決議もつけられた。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261201de84625" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>7〜9月期の企業の経常利益は12.0％増、設備投資は5.4％増で予想を上回る——法人企業統計</h3>
+          <p class="lead">財務省が1日に発表した7〜9月期の法人企業統計によると、金融業と保険業を除く全産業の経常利益は、前の年の同じ時期より12.0％増えた。OANDAによると、売上高は5.9％増えた。ソフトウエアを含む設備投資は5.4％増で、市場の予想（4.2％増）を上回った。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、企業がしっかり稼ぎ、その利益を将来への投資に回しているかが、景気の先行きを占う手がかりになるという点にある。法人企業統計<span class="note">（＝財務省が、日本の企業の売り上げや利益、設備投資などを調べてまとめた統計のこと。3か月ごとに発表される）</span>は、企業の稼ぐ力を幅広く示す。経常利益<span class="note">（＝会社が本業で得た利益に、利息の受け取りや支払いなど本業以外の損益を加えた利益のこと。会社のふだんの稼ぐ力を表す）</span>が2けたの伸びとなったことは、物価の上昇に合わせて値上げが進んだことや、円安で海外の稼ぎが増えたことなどが背景にあるとみられる。設備投資が予想を上回ったことは、企業が人手不足を補う省力化や、AIなどのデジタル化に積極的にお金を使っていることを示している。この統計は、国内総生産（GDP）の改定値の計算にも使われる。</p>
+          </div>
+          <div class="meta"><a href="https://www.oanda.jp/lab-education/market_news/hojin-q3-2026-review/" target="_blank" rel="noopener">OANDA</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>トランプ氏、エヌビディア株を米政府が取得することを検討と報道——米メディア「セマフォー」</h3>
+          <p class="lead">トランプ米大統領が、米国政府がエヌビディアの株式を取得することを検討していると、米メディアのセマフォーが報じた。財経新聞が伝えた。財経新聞によると、米政権はフアンCEOの議会証言を前に、安全保障上の懸念を打ち消して同氏を擁護する姿勢も見せていた。取得の規模や時期などの詳細は、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、米国政府が、国の安全保障に関わる重要な企業に、株主として関わろうとする動きを強めているという点にある。米政府は2025年に、半導体大手インテルの株式の約1割を取得したことがある。政府が株主になれば、企業の経営に一定の影響力を持てる一方、市場の競争をゆがめるとの批判も出る。エヌビディアは、AI半導体で世界をリードする企業で、時価総額<span class="note">（＝株価に発行済みの株式の数をかけた金額のこと。企業の規模や市場からの評価を表す）</span>は世界最大級だ。中国への半導体の流出の疑いで議会の追及を受ける中、政府の出資<span class="note">（＝国や企業などが、会社にお金を出して株主になること）</span>の検討が伝わったことは、政権と同社の近さを示すものとしても受け止められそうだ。</p>
+          </div>
+          <div class="meta"><a href="https://www.zaikei.co.jp/article/20261201/880010.html" target="_blank" rel="noopener">財経新聞</a> ／ <a href="https://www.zaikei.co.jp/article/20261201/879822.html" target="_blank" rel="noopener">財経新聞</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>国産ドローンのプロドローン、シリーズDで総額18.4億円を調達——累計45億円超、愛知で量産へ</h3>
+          <p class="lead">名古屋市のドローンメーカー、プロドローンは、シリーズDで総額18.4億円の資金調達を終えたと11月24日に発表した。同社の発表によると、日本政策投資銀行や東京センチュリーなどが出資し、創業からの累計の調達額は45億円を超えた。調達した資金は、愛知県を拠点とした国産ドローンの量産や、民間と防衛の両方に使える技術の開発に充てる。日本経済新聞によると、総額には、既存の株主から株を買い取る「セカンダリー」の取引も含まれる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ドローンの「国産化」が、経済安全保障の大きなテーマになっているという点にある。現在、世界で使われるドローンの多くは中国製で、重要な場面で使う機器を外国に頼ることへの懸念が高まっている。政府は、国内でドローンを安定して作れる体制づくりを後押ししている。デュアルユース<span class="note">（＝民間でも軍事・防衛でも使える技術や製品のこと。ドローンは、物流や点検にも、偵察などの防衛目的にも使える）</span>の技術は、ウクライナでの戦争をきっかけに注目が集まった分野だ。セカンダリー<span class="note">（＝新しく株を発行するのではなく、すでにある株を既存の株主から別の投資家が買い取る取引のこと。会社に新しいお金は入らない）</span>を含む場合、会社が実際に手にする資金は総額より少なくなる。</p>
+          </div>
+          <div class="meta"><a href="https://www.prodrone.com/news/2026112402" target="_blank" rel="noopener">プロドローン</a> ／ <a href="https://www.nikkei.com/article/DGXZQOUC26CWD0W6A121C2000000/" target="_blank" rel="noopener">日本経済新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>AIを使ったヒト型ロボットのO-ID、約2億円を調達——日経の週間まとめから</h3>
+          <p class="lead">日本経済新聞の11月23〜27日のスタートアップの資金調達のまとめによると、AIを使ったヒト型ロボットを開発するO-IDが約2億円を調達した。同じ週には、ドローンのプロドローン（本日既報）や、船の自律航行のエイトノット（11月27日既報）も資金を集めた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ヒト型ロボットが、世界のスタートアップ投資で今最も熱い分野の一つになっているという点にある。ヒト型ロボット<span class="note">（＝人間に近い形をした、2本の腕や足を持つロボットのこと。ヒューマノイドとも呼ばれる）</span>は、人間向けに作られた工場や家の中で、そのまま働けるのが強みだ。AIの進歩で、ロボットが周りの状況を見て判断し、さまざまな作業をこなせるようになってきた。中国や米国では、数十億〜数百億円規模の資金を集める企業が相次いでいる。日本でも人手不足を背景に期待が高まっており、基盤モデル<span class="note">（＝大量のデータで学習し、さまざまな作業に応用できる大規模なAIのこと。ロボットの「頭脳」として使われ始めている）</span>とロボットを組み合わせた開発競争が進んでいる。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOUC26CWD0W6A121C2000000/" target="_blank" rel="noopener">日本経済新聞</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品・セール2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>通話も会議もAIが文字起こし、GLIDiCのイヤホン「AI +u Buds」がセールで2万3800円に</h3>
+          <p class="lead">通話や会議の内容をAIが自動で文字に起こすイヤホン「GLIDiC AI +u Buds」が、Amazonのブラックフライデーのセールで、一般販売以来最大となる20％引き（6000円引き）の2万3800円（税込）で売られている。ガジェット通信が伝えた。セールは12月7日まで行われる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、イヤホンが「音楽を聴く道具」から「仕事を手伝うAIの入り口」に変わりつつあるという点にある。会議の内容を記録したり、あとから要点を確かめたりする作業は、手間がかかる。文字起こし<span class="note">（＝話し言葉を聞き取って、文字にして書き出すこと。AIの進歩で、自動でできるようになった）</span>をイヤホンが自動でしてくれれば、メモを取らずに会話に集中できる。一方で、相手の声を録音したり文字にしたりする場合は、事前に相手の了解を得るなど、プライバシー<span class="note">（＝他人に知られたくない個人の情報や生活のこと。録音などで勝手に記録されない権利も含まれる）</span>への配慮が欠かせない。</p>
+          </div>
+          <div class="meta"><a href="https://getnews.jp/archives/3757932" target="_blank" rel="noopener">ガジェット通信</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>ニコンZマウント用のズームレンズ「Thypoch Voyager 24-50mm F2.8」が12月1日に発売</h3>
+          <p class="lead">カメラ用品の情報をまとめるみんなのカメラの新製品カレンダーによると、レンズメーカーThypoch（タイポック）のズームレンズ「Voyager 24-50mm F2.8」のニコンZマウント版が、12月1日に発売された。12月は、ほかのメーカーからもカメラのレンズの新製品が相次いで登場する予定だ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、カメラの世界では、本体のメーカー以外の会社が作るレンズが、選択肢を大きく広げているという点にある。レンズマウント<span class="note">（＝カメラ本体とレンズをつなぐ接続部分の規格のこと。メーカーごとに形が違い、合うレンズしか付けられない）</span>に合わせて、さまざまなメーカーがレンズを作っている。F2.8<span class="note">（＝レンズの明るさを表す数字のこと。数字が小さいほど多くの光を取り込め、暗い場所でも撮りやすく、背景もぼかしやすい）</span>は、ズームレンズとしては明るい部類に入る。24〜50ミリは、風景から人物まで日常の多くの場面をカバーできる画角で、旅行などで1本で済ませたい人に向いている。</p>
+          </div>
+          <div class="meta"><a href="https://www.minnacamera.com/mags/238651522767" target="_blank" rel="noopener">みんなのカメラ</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>ドイツのメルツ首相、ウクライナに「戦域の拡大」を控えるよう要請——ロシア船への攻撃受け</h3>
+          <p class="lead">ドイツのメルツ首相は、ウクライナに対し、ロシアとの戦争の範囲を広げないよう自制を求めた。AFP通信によると、ウクライナが最近、アフリカ北部のリビアの沖やバルト海で、ロシアの船を攻撃したことを受けた発言だ。メルツ首相は、ドイツは戦いの激化を抑え、できるだけ早く戦争を終わらせるために取り組んでいると述べた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ウクライナを支援する欧州の国々も、戦争が自分たちの近くにまで広がることを強く警戒しているという点にある。ドイツは、ウクライナにとって米国に次ぐ規模の支援国だ。ウクライナは、ロシアの石油輸出などを支える船をたたくことで、ロシアの戦争の資金源を断とうとしているとみられる。しかし、戦域<span class="note">（＝戦争が行われている地域の範囲のこと）</span>がウクライナから遠く離れた海にまで広がれば、ほかの国が巻き込まれる危険が高まる。バルト海<span class="note">（＝北欧とドイツ、ポーランド、バルト三国などに囲まれた海のこと。多くのNATO加盟国が面している）</span>は、NATOとロシアがにらみ合う緊張の高い海域でもある。ロシアは交渉中も軍事作戦を続けると表明しており（12月1日既報）、停戦の糸口は見えていない。</p>
+          </div>
+          <div class="meta"><a href="https://www.afpbb.com/articles/-/3664968" target="_blank" rel="noopener">AFPBB News</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>エストニア、12月1日からロシアとの国境の検問所をすべて閉鎖——ドローン企業への破壊工作未遂受け</h3>
+          <p class="lead">バルト三国のエストニアは、12月1日からロシアとの国境にあるすべての検問所を閉鎖した（11月17日既報）。ニューズウィーク日本版などによると、首都タリン近郊のドローン製造会社の施設で、爆発や放火を起こそうとした未遂事件があり、8人が拘束された。エストニアの治安当局は、ロシア軍の情報機関の指示によるものとみているが、ロシア側は関与を否定している。閉鎖がいつまで続くかは示されていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、欧州で、ロシアによるとみられる「破壊工作」への警戒が強まっているという点にある。破壊工作<span class="note">（＝敵対する国の施設や交通網などをひそかに壊したり、混乱させたりする活動のこと。正面からの戦争ではない形の攻撃とされる）</span>は、鉄道や海底ケーブル、軍需関連の工場などを狙って、欧州各地で疑われる事例が相次いでいる。エストニアはNATOの加盟国で、旧ソ連の一部だった歴史から、ロシアへの警戒心が特に強い。ドローン<span class="note">（＝遠隔操作や自動で飛ぶ無人の航空機のこと。ウクライナでの戦争で、兵器としての重要性が一気に高まった）</span>のメーカーが狙われたことは、ウクライナ支援に関わる企業が標的になっている可能性を示している。国境の閉鎖は、住民の行き来や物流にも影響を与える。</p>
+          </div>
+          <div class="meta"><a href="https://www.newsweekjapan.jp/articles/-/340175" target="_blank" rel="noopener">ニューズウィーク日本版</a> ／ <a href="https://www.aljazeera.com/news/2026/11/15/estonia-to-close-border-crossings-with-russia-after-attack-on-drone-maker" target="_blank" rel="noopener">Al Jazeera（英語）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>今年の流行語大賞は「りくりゅう」——五輪ペアで日本勢初の金メダル、「消費税1％」もトップテン入り</h3>
+          <p class="lead">その年に話題になった言葉を選ぶ「新語・流行語大賞」の年間大賞に、フィギュアスケートのペア、三浦璃来選手と木原龍一選手の愛称「りくりゅう」が選ばれた。日本経済新聞などによると、2人はミラノ・コルティナ冬季五輪のペアで、日本勢として初めての金メダルを獲得した。時事通信によると、トップテンには「AI暴走」「酷暑日」「好きすぎて滅！」「ちいかわ（現象）」なども選ばれた。「消費税1％」もトップテン入りし、片山さつき財務相が受賞者となった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、流行語大賞が、その1年の世の中の空気を映す「鏡」のような存在だという点にある。トップテンの顔ぶれを見ると、五輪の感動だけでなく、AIへの不安、記録的な暑さ、国会で議論される食料品の消費税の引き下げ（11月29日既報）など、今年の出来事が並ぶ。ペア<span class="note">（＝フィギュアスケートで、男女2人が組んで滑る種目のこと。リフトや投げジャンプなど、2人ならではの技がある）</span>は、日本では長く選手層が薄く、世界の上位に入ることが難しい種目だった。その中で頂点に立った2人の活躍は、多くの人の心を動かした。新語・流行語大賞<span class="note">（＝出版社の自由国民社などが、毎年12月に発表する、その年に話題になった言葉を選ぶ賞のこと）</span>の受賞者には、言葉を生んだ人やゆかりのある人が選ばれる。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOUD014T00R01C26A2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://www.jiji.com/jc/article?k=2026120100576&amp;g=soc" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261201de84148" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>西武・髙橋光成、ダイヤモンドバックスと1年契約——2年越しのメジャー挑戦が実現</h3>
+          <p class="lead">プロ野球・西武から海外フリーエージェント（FA）の権利を使っていた髙橋光成投手が、米大リーグのダイヤモンドバックスと1年契約を結んだ。NHKによると、28日（日本時間29日）に正式に発表された。米メディアによると、契約は総額300万ドル（約4億8000万円）。昨年のオフは、ポスティングシステムで大リーグの球団と交渉したが、まとまらずに西武に残っていた。西武の西口監督は「決まってよかった」と話した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、髙橋投手が、今回は「海外FA権」を使って大リーグに移ったという点にある。※11月27日の本紙では、交渉の仕組みとしてポスティングシステムを中心に説明しましたが、今回の移籍は海外FA権の行使によるものでした。海外FA権<span class="note">（＝日本のプロ野球で一定の年数活躍した選手が得られる権利で、海外の球団とも自由に契約の交渉ができる。所属球団の同意は必要ない）</span>を使う場合、元の球団に移籍金は入らない。ダイヤモンドバックスのヘイゼンGMは、主に長いイニングを投げる救援として起用する見通しを示しつつ、先発の可能性も否定しなかったと伝えられている。同じ地区には大谷翔平選手のいるドジャースがあり、対戦も楽しみだ。西武からは、今井達也投手や平良海馬投手に続く大リーグへの移籍となる。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261128de82839" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.mynavi.jp/article/20261127-5427630/" target="_blank" rel="noopener">マイナビニュース</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">プロへ進む埼玉の球児と冬の日程2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>花咲徳栄の黒川凌大投手、オリックスの育成1位で仮契約——夢は「いつか沢村賞」</h3>
+          <p class="lead">今秋のドラフト会議でオリックスから育成1位で指名された花咲徳栄の黒川凌大投手が、オリックスと仮契約を結んだ。東京新聞などによると、仮契約は埼玉県加須市で行われ、支度金300万円、年俸300万円（いずれも推定）で合意した。最速148キロの右腕で、「いつか沢村賞をとりたい」と目標を語った。オリックスに花咲徳栄の先輩の若月健矢捕手がいることも心強いと話したという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、「育成選手」としてのプロ入りが、一軍の舞台に立つまでの長い挑戦の始まりだという点にある。育成選手<span class="note">（＝プロ野球の球団と契約しているが、一軍の公式戦には出られない選手のこと。結果を出して「支配下登録」されると、一軍で試合に出られるようになる）</span>は、背番号も3けたで、まずは二軍などで力をつける必要がある。それでも、育成からはい上がり、球界を代表する選手になった例は少なくない。沢村賞<span class="note">（＝その年に最も活躍した先発投手に贈られる、プロ野球の投手にとって最高の名誉とされる賞のこと）</span>を夢に掲げる黒川投手は、今夏、エースとして花咲徳栄を甲子園に導いた。埼玉の高校から巣立つ選手のこれからに注目したい。</p>
+          </div>
+          <div class="meta"><a href="https://www.tokyo-np.co.jp/article/526638" target="_blank" rel="noopener">東京新聞</a> ／ <a href="https://www.draft-kaigi.jp/draftnews/npb-draftnews/buffaloes-draftnews/90206/" target="_blank" rel="noopener">ドラフト会議ホームページ</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>センバツ21世紀枠の地区候補、12月11日に選出——埼玉推薦の山村学園は関東・東京地区で選ばれるか</h3>
+          <p class="lead">来春の選抜高校野球大会の21世紀枠をめぐり、12月11日に、全国9地区の候補校が1校ずつ選ばれる。埼玉県からは山村学園が推薦されており（11月28日既報）、関東・東京地区の候補に選ばれるかが注目される。候補校の中から、来年1月29日の選考委員会で、出場する2校が決まる。高校野球はきのう12月1日から、ほかの学校との試合ができない期間に入っている（12月1日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、21世紀枠に選ばれるまでには、都道府県、地区、全国と3つの段階があるという点にある。21世紀枠<span class="note">（＝選抜高校野球大会で、成績に加えて、困難の克服や地域への貢献、文武両道などを評価して選ばれる特別な出場枠のこと）</span>の関東・東京地区では、茨城の江戸川学園取手や千葉の東京学館など、私立の学校が多く推薦されている（11月28日既報）。地区の候補に選ばれると、選考委員会で学校の取り組みが詳しく紹介され、全国の候補校と比べられる。選考委員会<span class="note">（＝センバツの出場校を決めるために、主催者の毎日新聞社と日本高野連が開く会議のこと）</span>での最終決定までは、まだ2か月近くある。試合のない冬の間、選手たちは結果を待ちながら練習に励む。</p>
+          </div>
+          <div class="meta"><a href="https://www.hb-nippon.com/articles/19386" target="_blank" rel="noopener">高校野球ドットコム</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
