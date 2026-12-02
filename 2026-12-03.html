@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月3日（木）・第91号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 経済</span>
+          <h3>「投資の神様」ウォーレン・バフェット氏が死去、96歳——バークシャーを世界有数の投資会社に</h3>
+          <p class="lead">「投資の神様」と呼ばれた米国の著名投資家ウォーレン・バフェット氏が、96歳で亡くなった。日本経済新聞によると、同氏が名誉会長を務める投資会社バークシャー・ハサウェイが発表した。ブルームバーグによると、死因は明らかにされていない。バフェット氏は1965年にバークシャーの経営権を握り、世界有数の投資会社に育てた。後を継いだグレッグ・アベルCEOが追悼の意を示した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、バフェット氏が、株で短期にもうけるのではなく、「良い会社の株を割安なときに買い、長く持ち続ける」という投資の考え方を世界に広めた人物だという点にある。こうした手法は「バリュー投資<span class="note">（＝会社の本来の価値に比べて、株価が割安になっている株を見つけて買う投資の方法のこと）</span>」と呼ばれる。コカ・コーラやアップルなど、身近な企業の株を長く持ち続けたことでも知られ、米国の中西部ネブラスカ州オマハに住み続けたことから「オマハの賢人」とも呼ばれた。毎年の株主総会は「資本家のウッドストック」と呼ばれ、世界中から投資家が集まった。財産の大部分を慈善活動に寄付すると表明しており、THR Japanによると、生前に寄付した株式は少なくとも660億ドル相当にのぼる。日本の大手商社5社の株を大量に買ったことでも、日本の投資家の注目を集めてきた。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOGN184E70Y2A910C2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://www.jiji.com/jc/article?k=2026120200229&amp;g=int" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://www.bloomberg.com/jp/news/articles/2026-12-01/TPE2SAT9NJLX00" target="_blank" rel="noopener">Bloomberg</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 社会</span>
+          <h3>JR馬喰町駅の突き落とし事件、亡くなったのは19歳の大学生——容疑者「ホームドアのない駅を選んだ」</h3>
+          <p class="lead">東京・中央区のJR馬喰町駅で11月30日夜、女性がホームから突き落とされて死亡した事件で、亡くなったのは千葉県に住む19歳の大学1年生だったことが分かった。毎日新聞などによると、逮捕された中国籍の留学生の男（20）は、女性と面識がなく「誰でもよかった」と話しており、警察は容疑を殺人に切り替えた。日本経済新聞によると、男は「ホームドアのない駅を選んだ」と供述している。NHKによると、男は「当日の夕方に突き落とすことを決めた」という趣旨の話もしているという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>※本紙は12月1日・2日の号で、亡くなった女性を「20歳くらい」「20代」と伝えましたが、19歳の大学生でした。この記事を理解するポイントは、駅のホームという、誰もが毎日使う場所で、面識のない人が突然狙われたという点にある。こうした無差別<span class="note">（＝相手を選ばず、たまたまそこにいた人を狙うこと）</span>の事件は、社会全体に大きな不安を広げる。男が「ホームドアのない駅を選んだ」と話していることは、ホームドア<span class="note">（＝ホームの線路側に設けられた、列車が止まったときだけ開く扉のこと。人が線路に落ちるのを防ぐ）</span>が身を守る大切な設備であることを改めて示している。報道によると、男は精神的に不安定な状態だったとみられ、警察は詳しい動機や、事件に至るまでの経緯を調べている。供述は容疑者の言い分で、事実かどうかは捜査で確かめられる。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/24a72f9aa51284db7bfb9d60c98e2585a9266660" target="_blank" rel="noopener">毎日新聞（Yahoo!ニュース）</a> ／ <a href="https://www.nikkei.com/article/DGXZQOUD0128N0R01C26A2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261202de85223" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          「投資の神様」バフェット氏が亡くなりました。馬喰町駅の事件では、亡くなったのが19歳の大学生だったと分かり、本紙のこれまでの表記を訂正しました。円相場は約4か月ぶりの円安水準となり、日経平均は5日続けて上がりました。大リーグはロックアウトに入り、日本選手の移籍にも影響が出そうです。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>北海道標津町、全世帯にホタテとバターを無料で配付——住民から歓迎の声</h3>
+          <p class="lead">北海道東部の標津町で、町内の全世帯を対象に、ホタテとバターを無料で配る取り組みが行われた。NHKが2日に伝えた。住民からは歓迎の声が上がったという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、地元の特産品を住民に配る取り組みが、物価高への支援と、地元の産業の応援を兼ねることが多いという点にある。標津町は、オホーツク海側の根室海峡に面した町で、サケやホタテなどの漁業と、牛乳を生かした酪農が盛んだ。食料品の値上がりが続く中、町の特産品を配ることは、家計の助けになると同時に、地元の生産者を支えることにもつながる。こうした取り組みの財源には、国から自治体に配られる交付金<span class="note">（＝国が、特定の目的のために地方自治体に配るお金のこと。物価高対策などに使われる）</span>や、ふるさと納税<span class="note">（＝自分が選んだ自治体に寄付をすると、その分、住んでいる自治体の税金が安くなる仕組みのこと）</span>の寄付金などが使われることがある。今回の取り組みの財源などの詳細は、本稿の時点で確認できていない。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261202de85271" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>「NHK歳末・海外たすけあい」が全国で始まる——年末に支えが必要な人たちへ</h3>
+          <p class="lead">年末に支えが必要な人たちや、海外で災害や紛争に苦しむ人たちを支援するための募金「NHK歳末・海外たすけあい」が、12月1日から全国で始まった。NHKによると、京都や新潟、福岡、岐阜など各地で受け付けが始まった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、この募金が、国内と海外の両方に向けた、年末の恒例の助け合いの取り組みだという点にある。「歳末たすけあい」は国内の地域福祉に、「海外たすけあい」は海外の災害や紛争の被害者の支援に使われる。歳末<span class="note">（＝年の暮れ、年末のこと）</span>は、寒さが厳しくなり、一人暮らしの高齢者や生活に困っている人にとって、特に支えが必要な時期とされる。集まったお金は、共同募金会<span class="note">（＝地域の福祉活動を支えるために、募金を集めて配る民間の団体のこと。「赤い羽根共同募金」でも知られる）</span>や日本赤十字社を通じて、支援に役立てられる。物価高が続く中、生活に余裕のない人は増えており、身近な支え合いの大切さが増している。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261201de84477" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 政治</span>
+          <h3>高市首相、消費減税法案などの会期内成立を指示——参院の特別委で審議再開、野党は「難しい」</h3>
+          <p class="lead">食料品の消費税を下げる法案の参議院の特別委員会での審議が、2日に再開された。東奥日報（共同通信）によると、高市首相は、12日の会期末までに、この法案と衆議院議員の定数を減らす法案を成立させるよう指示した。一方、立憲民主党の代表は、日程が窮屈だとして「客観的に見て難しい」との見方を示したと伝えられている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、会期末までの残り10日ほどで、重要な法案を2つも成立させるのは、少数与党の国会では簡単ではないという点にある。食料品の消費税を2年間8％から1％に下げる法案は、11月に衆議院を通過しており（11月7日既報）、関文科相への問責決議案の否決で審議が再開される見通しとなっていた（11月29日既報）。議員定数<span class="note">（＝国会の議員の数のこと。法律で決められており、減らすには法律を変える必要がある）</span>の削減は、政治改革の一つとして議論されているが、議員の身分に直結するため、党派の利害が対立しやすい。会期末<span class="note">（＝国会が開かれている期間の最終日のこと。それまでに成立しなかった法案は、原則として廃案になる）</span>を迎えると、法案は原則として廃案になるため、残りの日程の攻防が激しくなる。</p>
+          </div>
+          <div class="meta"><a href="https://www.toonippo.co.jp/articles/-/2415921" target="_blank" rel="noopener">東奥日報（共同通信）</a> ／ <a href="https://news.yahoo.co.jp/articles/589a8c9dfbe489e7c34e6634c65437dc5adeae39" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 経済</span>
+          <h3>円が大幅安、1ドル＝160円台後半と約4か月ぶりの安値——財務相「断固たる措置も」</h3>
+          <p class="lead">2日の東京外国為替市場で円相場は大きく値下がりし、1ドル＝160円台後半と、約4か月ぶりの円安・ドル高の水準となった。時事通信によると、片山さつき財務相は、円安の進行について、いざとなれば断固たる措置を取る方針に変わりはないと述べ、為替介入も辞さない姿勢を示した。ブルームバーグによると、円は一時1ドル＝161円台まで下がった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、円安が進みすぎると、輸入品が値上がりして、私たちのくらしの負担が重くなるという点にある。日本は、食料やエネルギーの多くを輸入に頼っているため、円の価値が下がると、ガソリンや食品の値段が上がりやすい。為替介入<span class="note">（＝政府と日銀が、円を買ったり売ったりして、急な円安や円高を抑えようとすること）</span>について、OANDAによると、政府・日銀は今年、160円を超えた場面で2度の円買い介入を行っている。円安の背景には、日本と米国の金利差<span class="note">（＝2つの国の金利の違いのこと。金利の高い国の通貨にお金が集まりやすく、その通貨が値上がりしやすい）</span>がある。日銀の植田総裁が12月の利上げに含みを持たせた（12月1日既報）ものの、円安の流れは止まっていない。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=2026120200809&amp;g=eco" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://www.oanda.jp/lab-education/market_news/20261202_usdjpy_160_intervention/" target="_blank" rel="noopener">OANDA</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>1本の繊維から犯人に迫る——放射光で白いポリエステル繊維を見分ける新しい鑑定法、理研などが開発</h3>
+          <p class="lead">理化学研究所などの共同研究グループは2日、強力なX線である放射光を使って、1本の繊維を見分ける新しい鑑定法の開発に成功したと発表した。理研の発表によると、化学繊維の中で最も多く使われているポリエステルの繊維を対象に、兵庫県の大型放射光施設「SPring-8」の装置で、X線の散乱を詳しく調べた。これまでの鑑定では見分けるのが難しかった、白いポリエステルの単繊維の違いを識別できるという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、事件の現場に残された小さな繊維が、犯人を特定する大切な手がかりになるという点にある。人が動くと、服の繊維がほかの物や人に移ることがあり、現場の繊維と容疑者の服の繊維が一致すれば、重要な証拠になる。こうした科学的な調べ方は法科学<span class="note">（＝事件の捜査や裁判に役立てるため、科学の技術を使って証拠を調べる学問のこと）</span>と呼ばれる。ただ、色の付いていない白いポリエステルの繊維は、見た目や成分がよく似ていて、違いを見分けるのが難しかった。放射光<span class="note">（＝電子を光に近い速さで曲げたときに出る、非常に強い光やX線のこと。物の細かな構造を調べるのに使われる）</span>を使うと、繊維の中の分子の並び方など、ごく小さな構造の違いを、繊維を壊さずに調べられる。</p>
+          </div>
+          <div class="meta"><a href="https://www.riken.jp/press/2026/20261202_1/index.html" target="_blank" rel="noopener">理化学研究所</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>ファーウェイ、12月10日にイスタンブールで新製品発表会——2つの広い画面を持つ折りたたみスマホなど8製品</h3>
+          <p class="lead">中国の通信機器大手ファーウェイは、12月10日にトルコのイスタンブールで、新製品の世界向けの発表会を開くと発表した。共同通信PRワイヤーに掲載された発表によると、2つの広い画面を持つ折りたたみ式のスマートフォン「HUAWEI Pura X Max」、薄型のスマートウォッチ「HUAWEI WATCH Air」、耳をふさがない形のノイズキャンセリングイヤホン「HUAWEI FreeBuds 7」など、8つの新製品を披露する予定だ。日本での発売の予定などは、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ファーウェイが、米国の厳しい制裁を受けながらも、独自の技術で新製品を出し続けているという点にある。米国は、ファーウェイが中国政府に近いなどとして、2019年ごろから米国の技術を使った半導体などを同社に売ることを制限してきた。それでも同社は、自前の半導体やOS<span class="note">（＝オペレーティングシステムのこと。スマホやパソコンを動かすための基本となるソフトウエア。スマホではAndroidやiOSが有名）</span>を開発して巻き返している。折りたたみスマホ<span class="note">（＝画面を本のように折り曲げられるスマートフォンのこと。広げるとタブレットのように大きな画面で使える）</span>の分野では、サムスンなどと激しく競っている。米国の陪審が11月に同社に有罪の評決を出しており（11月27日既報）、米中の対立の中での製品発表となる。</p>
+          </div>
+          <div class="meta"><a href="https://kyodonewsprwire.jp/release/202612021487" target="_blank" rel="noopener">共同通信PRワイヤー</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>日経平均は5日続伸、一時1400円超上がるも後場は伸び悩み——終値は6万0632円</h3>
+          <p class="lead">2日の東京株式市場で日経平均株価は5日続けて値上がりし、前日より276円88銭（0.46％）高い6万0632円73銭で取引を終えた。ザイFX！などによると、日中には一時6万1764円まで上がり、上げ幅は1400円を超えたが、午後は利益を確定する売りに押されて上げ幅を縮めた。前日の米国市場で、AIや半導体に関連する株が買い戻された流れを引き継いだ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、株価が上がり続ける中で、円安が株価を押し上げる一つの要因になっているという点にある。円安になると、海外で稼ぐ輸出企業の利益が円に換算したときに大きくなるため、その企業の株が買われやすい。一方、大きく上がった場面では、利益確定売り<span class="note">（＝株価が上がったところで株を売り、値上がり分の利益を確実に手に入れること）</span>が出やすく、上げ幅が縮むことがよくある。日経平均は、11月下旬に大きく下がった後、この1週間で急速に持ち直してきた（12月1日既報）。今週は、エヌビディアのフアンCEOの上院での公聴会や、4日の米国の雇用統計<span class="note">（＝米国の労働省が毎月発表する、雇用者の数や失業率などの統計のこと。米国の景気を測る最も重要な指標の一つ）</span>が控えている。</p>
+          </div>
+          <div class="meta"><a href="https://zai.diamond.jp/articles/-/500062" target="_blank" rel="noopener">ザイFX！</a> ／ <a href="https://kabutan.jp/news/marketnews/?b=n202612021142" target="_blank" rel="noopener">株探</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>バフェット氏が築いた「日本の5大商社」との縁——資産の大半は慈善活動へ</h3>
+          <p class="lead">本日既報のバフェット氏の死去を受け、同氏が残した巨額の資産の行方にも関心が集まっている。THR Japanによると、バフェット氏は生前、資産の大半を慈善活動に充てる考えを示しており、手元に残るバークシャー株も慈善活動に回す計画が残されているという。バークシャーは2020年以降、三菱商事や三井物産など日本の大手総合商社5社の株を買い進め、日本の株式市場に大きな影響を与えてきた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、バフェット氏の商社株への投資が、海外の投資家が日本株を見直すきっかけの一つになったという点にある。総合商社<span class="note">（＝資源やエネルギー、食料、機械など、幅広い分野の貿易や投資を世界中で手がける日本独特の大企業のこと。三菱商事、三井物産、伊藤忠商事、住友商事、丸紅が5大商社と呼ばれる）</span>は、日本経済を代表する企業だ。「投資の神様」が長期で株を持つと表明したことで、日本企業の価値が改めて評価され、日本株の上昇を後押ししたとされる。バークシャーは、すでにアベル氏がCEOとして経営を担っており、同社の投資方針が急に変わるとはみられていない。ただ、ポートフォリオ<span class="note">（＝投資家が持っている株や債券などの組み合わせのこと）</span>の中身が今後どうなるかは、市場の関心を集めそうだ。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/e00d7dd1ac6087ee3bdf6ef87205575f2d6dbe69" target="_blank" rel="noopener">THR Japan（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>AIで企業のIT導入を支えるEntaar、シリーズAで約14億円を調達——「ディストリビューションプラットフォーム構想」を発表</h3>
+          <p class="lead">AIを生かしたテクノロジーの流通やITコンサルティングを手がけるEntaar（エンター）は2日、シリーズAで総額約14億円の資金を調達したと発表した。スタートアップの情報をまとめるSTARTUP LOGによると、グローバル・ブレインのファンドや、みずほ銀行などの金融機関が引き受けた。同時に、IT製品の流通を新しくつくり直す「ディストリビューションプラットフォーム構想」も発表した。同社は2025年に、プレシリーズAで1.5億円を調達していた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、企業がITの製品やサービスを導入する際、その間に入る「流通」の仕組みが、まだ古いままの部分が多いという点にある。大企業がソフトウエアなどを買うとき、多くの場合、メーカーと企業の間にディストリビューター<span class="note">（＝メーカーから製品を仕入れて、販売店や企業に卸す流通業者のこと）</span>や販売会社が入る。どの製品が自社に合うかを選び、導入するまでには、多くの手間と時間がかかる。同社は、AIを使ってこの流れを効率化しようとしている。シリーズA<span class="note">（＝スタートアップの資金調達の段階の一つで、製品が市場に受け入れられ始めた段階で行う、最初の本格的な調達のこと）</span>で14億円という規模は、国内では大型の部類に入る。</p>
+          </div>
+          <div class="meta"><a href="https://startuplog.com/n/n17cd55abe1cc" target="_blank" rel="noopener">STARTUP LOG</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>金沢大学発のロボットタクシー開発ムービーズ、3.8億円を調達——雪道にも強い自動運転を目指す</h3>
+          <p class="lead">金沢大学発のスタートアップで、ロボットタクシーを開発するムービーズは2日、J-KISS型新株予約権という仕組みで3.8億円を調達したと、PR TIMESで発表した。BRIDGEなどによると、同社は天候に左右されにくい「全天候型」の自動運転の技術に強みを持ち、今年2月にはシードラウンドで2億円を調達していた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、雪や雨の多い地域でも走れる自動運転が、地方の移動手段を守るカギになりうるという点にある。ロボットタクシー<span class="note">（＝運転手がいなくても、自動運転で乗客を目的地まで運ぶタクシーのこと。米国や中国では、一部の都市で商用サービスが始まっている）</span>は、運転手不足に悩む地方のバスやタクシーの代わりとして期待されている。ただ、雪で道路の白線が見えなくなったり、センサーが雪に覆われたりすると、自動運転は難しくなる。金沢のある北陸地方は雪が多く、こうした課題に向き合う場として適している。J-KISS<span class="note">（＝スタートアップが、株の価値をまだ決めずに投資家からお金を受け取れる契約の仕組みのこと。将来の資金調達のときに株に切り替わる）</span>は、創業初期の会社がすばやく資金を集めるのによく使われる。</p>
+          </div>
+          <div class="meta"><a href="https://prtimes.jp/main/html/rd/p/000000033.000162379.html" target="_blank" rel="noopener">PR TIMES</a> ／ <a href="https://thebridge.jp/2026/02/moveez-raises-seed-funding-for-robotaxi" target="_blank" rel="noopener">BRIDGE</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>ニトリが手ごろなオーディオに参入——ワイヤレスヘッドホンは2990円から、イヤホンは各2990円</h3>
+          <p class="lead">家具大手のニトリが、オーディオ製品に本格的に乗り出している。AV Watchによると、同社はオーディオブランド「Life+audio（ライフプラスオーディオ）」から、ワイヤレスイヤホン4機種を11月中旬から各2990円で売り出した。ギズモード・ジャパンによると、ワイヤレスヘッドホンも、「HST-11」が2990円、「HST-21」が5990円（いずれも税込）で11月に発売され、ノイズキャンセリングや空間オーディオに対応した上位の機種もある。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、家具や家電を安く売る小売りの大手が、オーディオの分野にも手を広げているという点にある。ニトリは、自社で企画して海外の工場で作り、自社の店で売る仕組みで、価格を抑えてきた。この強みを、イヤホンなどの身近なデジタル製品にも生かそうとしている。ノイズキャンセリング<span class="note">（＝周りの騒音を打ち消す音を出して、雑音を聞こえにくくする機能のこと）</span>は、かつては高級機の機能だったが、今では数千円の製品にも広がっている。空間オーディオ<span class="note">（＝音が前後左右や上下から聞こえるように感じさせ、映画館のような立体的な音を再現する技術のこと）</span>のような機能を手ごろな価格で使えるのは、消費者にとってうれしい流れだ。</p>
+          </div>
+          <div class="meta"><a href="https://www.gizmodo.jp/article/nitori-audio-home-appliances-2026/" target="_blank" rel="noopener">ギズモード・ジャパン</a> ／ <a href="https://av.watch.impress.co.jp/docs/news/2157475.html" target="_blank" rel="noopener">AV Watch</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>イヤホン専門店のe☆イヤホン、新しい定番を目指す有線イヤホン「EENE」を12月12日に発売</h3>
+          <p class="lead">イヤホン・ヘッドホン専門店のe☆イヤホンは、自社が手がける有線イヤホン「EENE」を12月12日に発売すると、同社のブログで告知した。「新しい定番を目指す」としている。価格などの詳しい仕様は、同社の案内で確認できる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ワイヤレスが主流になった今も、有線イヤホンに根強い人気があるという点にある。有線イヤホン<span class="note">（＝ケーブルでスマホや音楽プレーヤーにつなぐイヤホンのこと。電池がいらず、音の遅れも少ない）</span>は、充電の手間がなく、音質にこだわる人や、ゲームで音のずれを嫌う人に選ばれている。専門店が自ら製品を企画するのは、店頭で多くの客の声を聞いている強みを生かし、売れ筋の好みを反映できるからだ。こうした販売店のオリジナル製品は、プライベートブランド<span class="note">（＝小売店が自ら企画して、自社の名前で売る製品のこと。メーカーの製品より手ごろなことが多い）</span>とも呼ばれ、家電やオーディオの分野でも増えている。</p>
+          </div>
+          <div class="meta"><a href="https://e-earphone.blog/?p=1562361" target="_blank" rel="noopener">e☆イヤホン</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>中朝首脳会談、関係強化で一致——金総書記「中国は最も信頼できる隣国」、貿易やインフラでも協力</h3>
+          <p class="lead">中国の習近平国家主席と、国賓として訪れた北朝鮮の金正恩総書記（12月2日既報）が北京で会談し、両国の関係を強めることで一致した。テレビ朝日系（ANN）によると、会談は約2時間に及び、金総書記は中国を「最も信頼できる隣国」と位置づけた。ABEMA TIMESによると、両首脳は、国境を越えるインフラの整備や、貿易の拡大でも一致した。聯合ニュースによると、北朝鮮の国営メディアは、両国の「主権と安全、発展の利益を共に守る」ことで意見が一致したと伝えた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、北朝鮮にとって中国が、経済を支える最大の後ろ盾だという点にある。北朝鮮は、核やミサイルの開発を理由に、国連の経済制裁<span class="note">（＝特定の国との貿易や投資を制限して、その国に圧力をかける措置のこと）</span>を受けており、貿易のほとんどを中国に頼っている。インフラ<span class="note">（＝道路や橋、鉄道、電力など、経済や生活を支える基盤となる設備のこと）</span>の整備や貿易の拡大で一致したことは、中国が北朝鮮の経済を支え続ける姿勢を示すものだ。一方、北朝鮮の核問題について会談でどう話し合われたかは、明らかになっていない。米国との対話の行方も含め、日本の安全に関わる動きとして注視が必要だ。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/b82848c4e06ea95ebf1f94a66a08ebbd180cd96f" target="_blank" rel="noopener">ANN（Yahoo!ニュース）</a> ／ <a href="https://times.abema.tv/articles/-/10293934" target="_blank" rel="noopener">ABEMA TIMES</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>核兵器禁止条約の初の再検討会議、被団協が「原爆は悪魔の兵器」と廃絶訴え——日本政府はオブザーバー参加見送り</h3>
+          <p class="lead">米ニューヨークの国連本部で11月30日に始まった核兵器禁止条約の初めての再検討会議で、日本原水爆被害者団体協議会（被団協）の代表が「原爆は悪魔の兵器だ」と核兵器の廃絶を訴えた。NHKが伝えた。日本経済新聞によると、日本政府は、これまでの締約国会議と同じく、オブザーバーとしての参加も見送った。会議は12月4日まで開かれる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、唯一の戦争被爆国である日本が、核兵器を禁じる条約に加わっていないという点にある。核兵器禁止条約<span class="note">（＝核兵器の開発、保有、使用などを全面的に禁止する国際条約のこと。2021年に発効したが、核兵器を持つ国は参加していない）</span>に、日本は「米国の核の傘に守られている」として参加していない。日本政府は、核を持つ国と持たない国の「橋渡し役」を目指すとしているが、被爆者からは、せめてオブザーバー<span class="note">（＝会議に加盟国としてではなく、傍聴や発言のために参加する立場のこと）</span>として参加すべきだとの声が上がっている。被団協は2024年にノーベル平和賞を受賞しており、被爆の実態を伝える活動を続けている。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261202de84752" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.nikkei.com/article/DGXZQOGN30BH30Q6A131C2000000/" target="_blank" rel="noopener">日本経済新聞</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>米大リーグがロックアウトに突入、労使交渉が決裂——FA契約やトレードは凍結、来季開幕に暗雲</h3>
+          <p class="lead">米大リーグ（MLB）の機構と選手会による新しい労使協定の交渉が合意に至らず、機構は日本時間の2日午後に「ロックアウト」に入った。MLBの公式サイトによると、球団の年俸総額に上限を設ける「サラリーキャップ」の導入などが争点となっている。ロックアウトの間は、フリーエージェント（FA）の選手との契約やトレードができない。テレ東スポーツによると、解除が来年4月にずれ込む可能性も取りざたされている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ロックアウトが、経営側が選手側に圧力をかけるための強い手段だという点にある。ロックアウト<span class="note">（＝労使の交渉がまとまらないときに、経営側が働く側を職場から締め出すこと。大リーグでは、球団の施設が使えなくなり、契約などの手続きも止まる）</span>は、選手がストライキをするのと逆の形だ。前回のロックアウトでは、解除が3月にずれ込み、開幕が遅れた。サラリーキャップ<span class="note">（＝チームが選手に払う年俸の合計に上限を設ける制度のこと。お金持ちの球団ばかりが強くなるのを防ぐ狙いがある）</span>は、選手の収入を抑えることにつながるため、選手会は強く反対している。日本から大リーグへの移籍を目指す選手の手続きにも、影響が出る可能性がある。</p>
+          </div>
+          <div class="meta"><a href="https://www.mlb.com/ja/news/mlb-lockout-december-2-2026" target="_blank" rel="noopener">MLB.com</a> ／ <a href="https://www.tv-tokyo.co.jp/sports/smp/articles/2026/12/044344.html" target="_blank" rel="noopener">テレ東スポーツ</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>ソフトバンク・前田悠伍が4500万円増の5600万円で更改——12勝1敗で新人王、今宮は7000万円減</h3>
+          <p class="lead">プロ野球・ソフトバンクの前田悠伍投手が2日、契約交渉に臨み、4500万円増の年俸5600万円で更改した。日本経済新聞によると、前田投手は今季12勝1敗の成績で新人王に輝いた。同じソフトバンクの今宮健太内野手は、7000万円減の1億3000万円プラス出来高払いで更改した。巨人では、浦田俊輔選手が3倍増の4100万円で更改するなど、各球団で契約更改が進んでいる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、契約更改が、1年の成績がそのまま年俸に表れる「通知表」のような場だという点にある。新人王<span class="note">（＝その年にプロ野球でデビューした選手などの中から、最も活躍した選手に贈られる賞のこと。各リーグで1人ずつ選ばれる）</span>を取った前田投手は、年俸がおよそ5倍になった。一方、ベテランの今宮選手のように、成績や年齢によって大きく下がる選手もいる。出来高払い<span class="note">（＝試合の出場数や成績などの目標を達成した場合に、基本の年俸とは別に支払われるお金のこと）</span>を付けるのは、球団と選手が折り合うための工夫の一つだ。契約更改<span class="note">（＝シーズン後に、球団と選手が翌年の年俸などの契約を結び直すこと）</span>は、12月にかけて本格化する。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQODH02B010S6A201C2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://news.yahoo.co.jp/articles/dea88f5021cb266550e72350787a441675878484" target="_blank" rel="noopener">スポーツ報知（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">今年の埼玉の振り返りと冬の日程2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>2026年の埼玉高校野球を振り返る——春は立教新座が25年ぶり4強、夏は花咲徳栄、秋は西武台が初の頂点</h3>
+          <p class="lead">今年の埼玉の高校野球は、季節ごとに違う学校が輝いた。高校野球ドットコムによると、春の県大会では、4月に就任した黒須清人監督が率いる立教新座が、25年ぶりのベスト4に入った。夏は、埼玉新聞によると、花咲徳栄が決勝で浦和学院を7－3で破り、2年ぶり9回目の甲子園出場を決めた。秋は、西武台が決勝で山村学園を破って初優勝を果たした（10月7日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、埼玉では、花咲徳栄と浦和学院の「2強」に、ほかの学校が挑む構図が続いているという点にある。夏は、2強が決勝でぶつかり、花咲徳栄が制した。花咲徳栄は、春のセンバツにも出ており、2016年以来2度目の「春夏連続」の甲子園出場となった。春夏連続<span class="note">（＝同じ年の春のセンバツと夏の選手権大会の両方に出場すること）</span>は、1年を通じて強さを保った証しだ。一方、秋の新チームでは西武台が頂点に立ち、山村学園はセンバツの21世紀枠の候補に推された（11月28日既報）。新しい指導者<span class="note">（＝ここでは、チームを率いる監督やコーチのこと）</span>の就任で、立教新座のように急に力を伸ばす学校もある。来年も、勢力図がどう動くかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://www.hb-nippon.com/articles/13953" target="_blank" rel="noopener">高校野球ドットコム</a> ／ <a href="https://www.saitama-np.co.jp/articles/207545" target="_blank" rel="noopener">埼玉新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>センバツ21世紀枠の地区候補、来週11日に決定——山村学園の行方は</h3>
+          <p class="lead">来春の選抜高校野球大会の21世紀枠をめぐり、来週の12月11日に、全国9地区の候補校が1校ずつ選ばれる（12月2日既報）。埼玉県からは山村学園が推薦されており、関東・東京地区の候補に選ばれるかが注目される。出場する2校は、来年1月29日の選考委員会で決まる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、21世紀枠の選考では、野球の実力だけでなく、学校や部の取り組みが評価されるという点にある。21世紀枠<span class="note">（＝選抜高校野球大会で、成績に加えて、困難の克服や地域への貢献、文武両道などを評価して選ばれる特別な出場枠のこと）</span>の推薦校は、地域の清掃活動や、勉強との両立、少ない部員での努力など、さまざまな取り組みが紹介される。山村学園は、秋の県大会で準優勝した実力もある。関東・東京地区には、ほかの都県からも推薦校が出ており、そこから1校に絞られる。地区の候補に選ばれれば、全国の候補9校の一つとして、最終選考に進む。選考委員会<span class="note">（＝センバツの出場校を決めるために、主催者の毎日新聞社と日本高野連が開く会議のこと）</span>までの間、選手たちは冬の練習に励む。</p>
+          </div>
+          <div class="meta"><a href="https://www.hb-nippon.com/articles/19386" target="_blank" rel="noopener">高校野球ドットコム</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
