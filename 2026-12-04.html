@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月4日（金）・第92号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ テック</span>
+          <h3>エヌビディアのフアンCEO、米上院の公開公聴会で疑惑を否定——「疑惑のある企業に規制対象の半導体は売っていない」</h3>
+          <p class="lead">米半導体大手エヌビディアのジェンスン・フアンCEOは3日、米上院の銀行住宅都市委員会の公聴会に出席し、中国への半導体の流出をめぐる疑惑を否定した。共同通信によると、フアン氏は、中国に半導体を流出させた疑いがある企業に対して、輸出規制の対象となっている半導体を売ったことはないと改めて主張した。フアン氏は前日の2日、公聴会に向けた書面の証言を委員会に提出していた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、1日の下院の聴取が非公開だったのに対し、今回の上院の公聴会は公開の場で行われたという点にある。フアン氏は1日の下院の非公開の聴取で「機密情報の漏えいはない」と証言していた（12月2日既報）。議員たちが問題にしているのは、フアン氏と関係のあった中国人の女性が幹部を務めたシンガポールの会社を通じて、AI半導体が中国に流れていなかったかという点だ。輸出規制<span class="note">（＝軍事や安全保障に関わる製品や技術が、懸念のある国に渡らないよう、国が輸出を制限する仕組みのこと）</span>に違反していれば、会社は巨額の罰金を科されるおそれがある。公開の公聴会<span class="note">（＝議会が、重要な問題について関係者を呼び、公開の場で質問して説明を求める会のこと）</span>での発言は記録に残り、後で偽りと分かれば、議会への偽証として罪に問われる可能性もある。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/64a4f96a9b8f7590fb4bfa788f63f87840766c7c" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/ba6a055467bcc496e404c06a5882bb77347f5bde" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ くらし</span>
+          <h3>ガソリン補助金、きのうから段階的に縮小——月内に5円分、1月以降も毎月5円程度の方針</h3>
+          <p class="lead">ガソリンの値段を抑えるための国の補助金が、3日から段階的に縮小され始めた。NHKによると、補助の目安となるレギュラーガソリン1リットルあたりの基準価格は、これまでの170円から、3日に172円、10日に174円、17日に175円へと引き上げられ、今月中に合わせて5円分縮小される。政府は、1月以降も月5円程度ずつ縮小を続ける方針とされる。野村総合研究所のコラムは、この縮小によって消費者物価指数が0.3ポイント押し上げられると試算している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、これまで国の補助金がガソリンの値段を大きく引き下げてきたため、それが減ると、私たちが払う値段がその分上がるという点にある。補助金<span class="note">（＝国が特定の目的のために、企業などにお金を出して支援すること。ここでは、石油元売り会社に出して、ガソリンの店頭価格を抑えている）</span>は、原油価格の高騰から家計を守るために続けられてきた。しかし、巨額の税金がかかるため、政府は少しずつ縮小することにした。野村総研によると、補助のための基金の残りは約9500億円で、毎月5円の縮小が来年4月まで続くと、基準価格は195円になる計算だ。消費者物価指数<span class="note">（＝私たちが買う商品やサービスの値段の動きを、まとめて数字で表した指標のこと。物価の上がり方を測る目安になる）</span>への影響も小さくない。車が欠かせない地方の家計には、特に重い負担となりそうだ。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261202de85335" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.nri.com/jp/media/column/kiuchi/20261203_3.html" target="_blank" rel="noopener">野村総合研究所</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          エヌビディアのフアンCEOが、公開の公聴会で疑惑を改めて否定しました。ガソリン補助金の縮小が始まり、来年にかけて少しずつ値上がりしそうです。ノーベル平和賞を選ぶ委員会の委員長が、異例の形で退任することになりました。日経平均は6日続けて上がり、6万1600円台となりました。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>北九州のアパート火災で6人死亡、元住人の被告に検察が死刑を求刑——被告は起訴内容を否認</h3>
+          <p class="lead">2017年に北九州市小倉北区のアパートが全焼し、住人6人が死亡した火事で、殺人や放火の罪に問われている元住人の被告に対し、検察は3日、死刑を求刑した。NHKが伝えた。熊本日日新聞（共同通信）によると、被告は10月の初公判で「私は関係ありません」と述べ、起訴内容を否認していた。裁判は、福岡地裁小倉支部で裁判員裁判として開かれている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、この裁判では、被告が犯人だと直接示す証拠が乏しいとされる中で、検察が最も重い刑を求めているという点にある。報道によると、検察側は防犯カメラの映像などを根拠に放火だと主張し、弁護側は、火事が放火だとは限らないと反論している。直接証拠<span class="note">（＝目撃証言や自白のように、事実を直接示す証拠のこと。これに対し、状況から事実を推し量る証拠を「状況証拠」という）</span>がない場合、裁判所は状況証拠を積み重ねて判断することになる。求刑<span class="note">（＝裁判の終わりに、検察官が「この刑が妥当だ」と裁判所に求めること。実際の刑は裁判官や裁判員が決める）</span>は判決ではない。一般の市民が参加する裁判員裁判で、死刑を含む重い判断が求められる難しい審理となる。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261203de85447" target="_blank" rel="noopener">NHK</a> ／ <a href="https://kumanichi.com/articles/2043100" target="_blank" rel="noopener">熊本日日新聞（共同通信）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>アイドルグループの公式映像から切り出した画像をSNSに無断投稿か、会社員を書類送検——著作権法違反の疑い</h3>
+          <p class="lead">アイドルグループの公式の映像から切り出した画像を、許可なくSNSに投稿したとして、47歳の会社員が著作権法違反の疑いで書類送検された。NHKが3日に伝えた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、SNSで気軽に行われがちな「画像の切り抜き投稿」も、場合によっては犯罪になりうるという点にある。映像や写真には、作った人や会社の権利である著作権<span class="note">（＝文章や音楽、映像、写真などの作品を作った人が持つ権利のこと。許可なくコピーしたり、ネットに上げたりすることは原則として禁じられている）</span>がある。好きなアイドルを応援するつもりでも、公式の映像を無断で切り取って投稿すれば、権利を侵すことになる。今回は書類送検<span class="note">（＝容疑者を逮捕せずに、警察が事件の書類を検察に送ること。その後、検察が起訴するかどうかを判断する）</span>という形がとられた。近年は、映画やアニメを短くまとめた「ファスト映画」などで逮捕者が出ており、権利者側の取り締まりは厳しくなっている。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261203de85787" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 政治</span>
+          <h3>消費減税法案、会期内の成立見通せず——関文科相のパーティー問題で次々と新事実</h3>
+          <p class="lead">食料品の消費税を下げる法案について、北海道新聞は、12日の会期末までの成立が見通せない状況だと伝えた。参議院の特別委員会での審議は2日に1週間ぶりに再開されたが、関芳弘文部科学相の政治資金パーティーをめぐる問題で次々と新しい事実が明らかになり、野党の追及に時間が割かれている。高市首相は、会期内の成立を目指すよう指示している（12月3日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、参議院で与党が過半数を持たないため、法案の成立には野党などの協力が欠かせないという点にある。少数与党<span class="note">（＝政権を担う与党が、議会で過半数の議席を持っていない状態のこと。法案を通すには、ほかの党の協力が必要になる）</span>の参院では、野党が審議に応じなければ、法案の採決までたどり着けない。会期末までに成立しなければ、国会の会期を延ばす会期延長<span class="note">（＝国会の会期を、議決によって決められた日数だけ延ばすこと。重要な法案を成立させるために行われることがある）</span>も選択肢になる。関氏が去年13回の政治資金パーティーを開いていたことも分かっており（12月1日既報）、問題は収まっていない。家計にとっては、2027年4月から食料品の消費税が下がるかどうかがかかっている。</p>
+          </div>
+          <div class="meta"><a href="https://hokkaido-np.co.jp/article/1419467" target="_blank" rel="noopener">北海道新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 政治</span>
+          <h3>日韓首脳会談、来月上旬にも福井県の温泉地で開催を調整</h3>
+          <p class="lead">高市首相と韓国の李在明大統領による日韓首脳会談を、来月上旬にも福井県の温泉地で開く方向で、両政府が調整していることが分かった。NHKが3日に伝えた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日韓の首脳が、互いの国の地方都市を行き来して会談を重ねているという点にある。外務省によると、今年1月には李大統領が来日して奈良で、5月には高市首相が韓国の安東を訪れて会談した。首都ではなく、首脳にゆかりのある地方で会うことで、打ち解けた関係を築く狙いがあるとされる。こうした行き来はシャトル外交<span class="note">（＝両国の首脳が、互いの国を交互に訪れて会談を重ねる外交のこと。関係を安定させる効果がある）</span>と呼ばれる。日韓は、北朝鮮の核・ミサイル問題への対応などで協力が欠かせない関係にある。北朝鮮の金総書記が中国を国賓として訪れたばかり（12月3日既報）で、日韓の連携の重要性は増している。安全保障<span class="note">（＝外国からの攻撃などから、国の平和と国民の安全を守ること）</span>や経済での協力が話し合われるとみられる。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261203de85898" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.mofa.go.jp/mofaj/a_o/na/kr/pageit_000001_02969.html" target="_blank" rel="noopener">外務省</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>エヌビディアとスペースX、宇宙に置くAIコンピューター「カイバー・ギャラクシー」を共同設計——2027年に打ち上げへ</h3>
+          <p class="lead">米半導体大手エヌビディアは1日、宇宙に置くデータセンター向けのAIコンピューターの仕組み「カイバー・ギャラクシー」を発表した。時事通信によると、開発には米宇宙企業スペースXが関わっており、2027年から宇宙への配備を始める予定だ。海外の報道によると、エヌビディアの最新のAI半導体を多数載せた地上向けのコンピューターを宇宙向けに作り替えたもので、大きさは地上用の約3分の1に小型化した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIの急速な普及で、地上のデータセンターの電力や土地が足りなくなりつつあり、宇宙に計算の拠点を置く構想が現実味を帯びてきたという点にある。米当局は11月、スペースXに、宇宙のデータセンターとなる衛星を最大100万基配備することを条件付きで承認していた（11月30日既報）。データセンター<span class="note">（＝大量のコンピューターを集めて、計算やデータの保存を行う専用の施設のこと）</span>を宇宙に置けば、太陽の光で発電しやすいとされる。一方、ロケットで運べる重さや大きさには限りがあるため、機器を小さく軽くする必要がある。軌道上<span class="note">（＝地球の周りを回る衛星などが通る、宇宙空間の道筋のこと）</span>で衛星が集めたデータを、その場でAIが処理できれば、災害の監視などにも役立つと期待されている。</p>
+          </div>
+          <div class="meta"><a href="https://finance.yahoo.co.jp/news/detail/ef2e22f42f22405f54d73f03c4ad802bdfdfa01b" target="_blank" rel="noopener">時事通信（Yahoo!ファイナンス）</a> ／ <a href="https://www.watch.impress.co.jp/docs/news/2161040.html" target="_blank" rel="noopener">PC Watch</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>小さくても賢い調査AI——米研究所が「DR Tulu 2」を公開、40億パラメーターで大型モデル並みの調査力</h3>
+          <p class="lead">米国の非営利の研究機関、アレン人工知能研究所（Ai2）は1日、ネットなどで情報を集めて調べ物をまとめる「ディープリサーチ」向けのAIモデル「DR Tulu 2」を公開した。GIGAZINEによると、約40億パラメーターという比較的小さな規模ながら、100倍規模の大型AIモデルに匹敵する調査の能力を備えるという。仕組みが公開された「オープン」なモデルとして提供される。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIの世界で、「大きければ強い」だけでなく、「小さくて効率のよいモデル」の開発が重視され始めているという点にある。パラメーター<span class="note">（＝AIが学習の中で調整する数値のこと。数が多いほど多くのことを覚えられる一方、動かすのに大きな計算の力が必要になる）</span>の数が少ないモデルは、安い機器でも動かせ、電気代も抑えられる。ディープリサーチ<span class="note">（＝AIが自分で何度も検索を重ね、たくさんの資料を読み比べて、詳しい調査報告をまとめる機能のこと）</span>は、大手AI企業も力を入れる分野だ。中身が公開されたモデルであれば、研究者や企業が自由に改良したり、自前の環境で動かしたりできる。</p>
+          </div>
+          <div class="meta"><a href="https://gigazine.net/news/20261203-ai2-dr-tulu-2" target="_blank" rel="noopener">GIGAZINE</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>日経平均977円高で6日続伸、6万1609円——6営業日で4598円上昇、AI・半導体株がけん引</h3>
+          <p class="lead">3日の東京株式市場で日経平均株価は大幅に値上がりし、前日より977円17銭（1.61％）高い6万1609円90銭で取引を終えた。6日続けての値上がりで、ウエルスアドバイザーなどによると、この6営業日で4598円上がった。AIや半導体に関連する株の上昇が相場を引っ張り、午後には一時6万1773円まで上げ幅を広げた。東証株価指数（TOPIX）は1.74％高の3985.45だった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、株価が、11月下旬の急落から一気に取り戻しているという点にある。エヌビディアをめぐる問題などでAI関連株が売られた後、「下がりすぎた」とみた投資家の買い戻しが続いている。続伸<span class="note">（＝株価や指数が、前の日に続いて値上がりすること）</span>が6日も続くのは、投資家の不安がかなり和らいだことを示す。円安が進んでいる（12月3日既報）ことも、輸出企業の株を支えている。ただ、短い期間で大きく上がった分、反動で下がる場面もありうる。週末の4日には米国の雇用統計<span class="note">（＝米国の労働省が毎月発表する、雇用者の数や失業率などの統計のこと。米国の景気を測る最も重要な指標の一つ）</span>の発表があり、その結果が次の相場の方向を左右しそうだ。</p>
+          </div>
+          <div class="meta"><a href="https://www.media-ir.com/news/?p=190299" target="_blank" rel="noopener">日本インタビュ新聞社</a> ／ <a href="https://finance.yahoo.co.jp/news/detail/edb8ce51e7c937680610030cebd205df1a41cb9b" target="_blank" rel="noopener">ウエルスアドバイザー（Yahoo!ファイナンス）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>味の素も出資、冷凍幼児食「モグモ」のOxxxがシリーズBで資金調達——累計は約15億円に</h3>
+          <p class="lead">冷凍の幼児食「モグモ」を運営するOxxxは、シリーズBで資金を調達し、創業からの累計の調達額が約15億円になったと11月25日に発表した。BRIDGEなどによると、HIRAC FUNDが中心となって出資し、食品大手の味の素が新たに株主に加わった。今回の調達額は明らかにしていない。Oxxxは味の素と組み、幼児向けの冷凍の食事「Pitamo」の事業化に向けた検証にも取り組んでいる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、共働きの家庭が増える中で、子どもの食事づくりの負担を減らすサービスへの需要が高まっているという点にある。幼児食<span class="note">（＝離乳食を卒業した1歳半ごろから5歳ごろまでの子ども向けの食事のこと。大人の食事より味付けを薄くし、食べやすく工夫する）</span>は、栄養や味付けに気を配る必要があり、毎日手作りするのは大変だ。大手の食品メーカーが新しい会社に出資するのは、自社にはない新しい販売の仕組みやアイデアを取り入れる狙いがある。こうした大企業による出資は、CVC<span class="note">（＝コーポレート・ベンチャー・キャピタルのこと。事業会社が自社の事業と関係の深いスタートアップに出資する仕組み）</span>などの形で増えている。Oxxxは、定期宅配と小売店の両方で販売を広げるとしている。</p>
+          </div>
+          <div class="meta"><a href="https://thebridge.jp/2026/11/oxxx-mogumo-series-b" target="_blank" rel="noopener">BRIDGE</a> ／ <a href="https://netshop.impress.co.jp/r/prtimes/items/000000053.000079329" target="_blank" rel="noopener">PR TIMES（ネットショップ担当者フォーラム）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>企業の「判断基準」をAIが参照できる技術のカサナレ、グローバル・ブレインとKDDIからシリーズAで調達</h3>
+          <p class="lead">企業向けのAIの仕組みを開発するカサナレは3日、シリーズAの最初の締め切り（ファーストクローズ）として、ベンチャーキャピタルのグローバル・ブレインとKDDIを引受先とする資金調達を行ったと、PR TIMESで発表した。企業ごとの判断の基準をAIが参照できる独自の技術を生かし、大企業向けのAIの市場で事業の拡大を加速させるという。調達額は、本稿の時点で確認できていない。同社は2024年には、プレシリーズAで累計2億2500万円を調達していた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、企業がAIを仕事で使うとき、「その会社ならではのルールや判断の仕方」をAIに理解させることが大きな課題になっているという点にある。一般的なAIは、ネット上の広い知識をもとに答えるが、社内の決まりや過去の判断の経緯までは知らない。そのため、社内の文書やルールをAIが参照できるようにする仕組みの需要が高まっている。エンタープライズ<span class="note">（＝ここでは、大企業や大きな組織のこと。大企業向けのIT製品やサービスの市場を「エンタープライズ市場」と呼ぶ）</span>向けのAIは、安全性や正確さへの要求が特に厳しい。ファーストクローズ<span class="note">（＝一つの資金調達ラウンドを複数回に分けて締め切るときの、最初の締め切りのこと）</span>の後に、さらに出資者が加わる可能性もある。</p>
+          </div>
+          <div class="meta"><a href="https://prtimes.jp/main/html/rd/p/000000117.000114769.html" target="_blank" rel="noopener">PR TIMES</a> ／ <a href="https://thebridge.jp/2024/11/kasanare-creating-ai-applications-for-businesses-like-assembling-a-puzzle-receives-investment-from-gb-and-mufg-group" target="_blank" rel="noopener">BRIDGE</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>AI、移動、食——今週はスタートアップの資金調達が幅広い分野で相次ぐ</h3>
+          <p class="lead">今週は、さまざまな分野のスタートアップの資金調達が報じられた。AIを生かしたIT製品の流通を手がけるEntaarがシリーズAで約14億円、金沢大学発のロボットタクシー開発のムービーズが3.8億円を調達した（いずれも12月3日既報）。このほか、本日既報のカサナレやOxxxも、大企業やベンチャーキャピタルからの出資を受けた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、スタートアップへの投資が、AIだけでなく、移動や食、医療など暮らしに身近な分野にも広がっているという点にある。今年の上半期のスタートアップの資金調達の総額は増えた一方、投資家が有望な会社を選び抜く「選別」も進んでいる（12月1日既報）。大企業がスタートアップに出資する動きも目立ち、KDDIや味の素のような事業会社は、自社の事業との相乗効果<span class="note">（＝2つ以上のものが組み合わさることで、それぞれが単独のときより大きな成果が生まれること。シナジーとも呼ばれる）</span>を狙っている。資金調達の段階<span class="note">（＝シード、シリーズA、B、Cなどと進む、スタートアップの成長に合わせた資金集めの段階のこと）</span>が進むほど、1回あたりの金額は大きくなる傾向がある。</p>
+          </div>
+          <div class="meta"><a href="https://startuplog.com/n/n17cd55abe1cc" target="_blank" rel="noopener">STARTUP LOG</a> ／ <a href="https://prtimes.jp/main/html/rd/p/000000033.000162379.html" target="_blank" rel="noopener">PR TIMES</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>3COINSがイヤホンとヘッドホンの新商品4種を今日4日に発売——ピエゾドライバーの有線イヤホンは1980円</h3>
+          <p class="lead">雑貨店の3COINS（スリーコインズ）は、イヤホンとヘッドホンの新商品4種9商品を、今日12月4日に発売する。GAME Watchによると、心地よい付け心地をうたう布製のファブリックヘッドホンや、ピエゾドライバーを搭載した有線イヤホン（1980円）など、手ごろな価格の商品が中心だ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、300円の商品で知られる雑貨店が、数千円のオーディオ製品にも力を入れているという点にある。3COINSは、手ごろな値段とデザインで若い人に人気があり、最近は家電やデジタル製品にも品ぞろえを広げている。家具大手のニトリもオーディオに参入しており（12月3日既報）、「専門メーカー以外」の手ごろなオーディオ製品が増えている。ピエゾドライバー<span class="note">（＝電圧をかけると形が変わる「圧電素子」を使って音を出す部品のこと。高い音を細かく鳴らすのが得意とされる）</span>は、これまで高級なイヤホンで使われることが多かった。ファブリック<span class="note">（＝布地のこと。肌ざわりがやさしく、蒸れにくいのが特徴）</span>素材は、長時間つけても疲れにくい工夫だ。</p>
+          </div>
+          <div class="meta"><a href="https://game.watch.impress.co.jp/docs/news/2160330.html" target="_blank" rel="noopener">GAME Watch</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>ケースに画面が付いたフィリップスのワイヤレスイヤホン「The Buds」、12月11日に発売——1万1900円</h3>
+          <p class="lead">フィリップスブランドの完全ワイヤレスイヤホン「Moving Sound The Buds」が、12月11日に発売される。オーディオ情報を伝えるカジェログによると、充電ケースに画面が付いており、周りの音に合わせて騒音を打ち消す「アダプティブANC」を搭載する。市場想定価格は1万1900円（税込）。なお、きのう紹介したe☆イヤホンの有線イヤホン「EENE」（12月3日既報）は、Hi-Unitとの共同開発で、市場想定価格は1万1000円前後（税込）とされている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、イヤホンの「ケース」が、ただの充電器から、操作するための道具へと変わりつつあるという点にある。画面付きのケースがあれば、スマホを取り出さなくても、音量の調整や曲の切り替え、ノイズキャンセリングの切り替えなどができる。アダプティブANC<span class="note">（＝周りの騒音の大きさや種類に合わせて、ノイズキャンセリングの強さを自動で調整する機能のこと）</span>は、電車の中や静かな部屋など、場所に応じて最適な静けさを保てる。こうした機能が1万円台前半で手に入るようになっており、市場想定価格<span class="note">（＝メーカーが「これくらいの値段で売られるだろう」と想定している価格のこと。実際の店頭価格は店によって異なる）</span>は、買う前の目安になる。</p>
+          </div>
+          <div class="meta"><a href="https://kajetblog.com/philips-moving-sound-the-buds" target="_blank" rel="noopener">カジェログ</a> ／ <a href="https://kajetblog.com/e-earphone-eene" target="_blank" rel="noopener">カジェログ</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>ノーベル平和賞を選ぶ委員会の委員長、異例の再任見送りで年末に退任へ——ノルウェー与党が理由示さず</h3>
+          <p class="lead">ノーベル平和賞を選ぶノルウェー・ノーベル委員会のフリードネス委員長が、年末で退任することになった。日本経済新聞によると、委員を選ぶノルウェー議会の与党・労働党が2日、同氏を再任しないと決めた。理由は示していない。時事通信は「事実上の解任」と伝え、党内が支持派と反対派に割れていたとしている。報道によると、委員長が再任されずに退任するのは、ノーベル賞の歴史で初めてとされる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ノーベル平和賞の選考が、政治から独立していることが何より大切だとされている点にある。ノーベル平和賞<span class="note">（＝ノーベルの遺言にもとづき、世界の平和に最も貢献した人や団体に贈られる賞のこと。ノルウェーで選考され、授賞式は毎年12月10日に行われる）</span>の委員は、ノルウェー議会が選ぶ。今回、議会の与党が理由を示さずに委員長を外したことで、委員会の独立性<span class="note">（＝外部の政治的な圧力などに左右されず、自らの判断で物事を決められること）</span>が損なわれるのではないかとの懸念が欧米のメディアで出ている。フリードネス氏は、2024年に日本被団協に平和賞を贈った際の委員長として、日本でも知られる。今年の授賞式は来週に迫っている。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOGR036K00T01C26A2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://www.jiji.com/jc/article?k=2026120300205&amp;g=int" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261203de85977" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>「エプスタイン文書」、米議会が追加公開を促す法案を可決</h3>
+          <p class="lead">性的な人身取引などの罪に問われた米国の富豪、ジェフリー・エプスタイン元被告をめぐる捜査資料について、米連邦議会が、さらなる公開を促す法案を可決した。NHKが3日に伝えた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、エプスタイン元被告が、政財界の大物と幅広い交友関係を持っていたため、資料の中身に米国内で大きな関心が集まっているという点にある。エプスタイン元被告は、少女らへの性的な人身取引<span class="note">（＝人をだましたり脅したりして集め、性的な目的などで搾取する重大な犯罪のこと）</span>の罪で起訴され、2019年に拘置所で死亡した。資料には、交友のあった著名人の名前が含まれるとされ、誰の名前がどんな形で載っているのかが注目されてきた。議会は昨年にも、司法省に資料の公開を求める法律を成立させており、今回の法案は、まだ公開されていない資料の公開を一層促す狙いがあるとみられる。捜査資料<span class="note">（＝警察や検察などが、事件を調べる過程で集めた書類や証拠の記録のこと）</span>の公開は、被害者のプライバシーへの配慮との兼ね合いも課題になる。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261203de85426" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>フィギュアGPファイナル、来週中国・重慶で——日本から千葉百音、島田麻央、中井亜美、三浦佳生、“ゆなすみ”が出場</h3>
+          <p class="lead">フィギュアスケートのグランプリ（GP）シリーズの上位選手が集まるGPファイナルが、来週、中国の重慶で開かれる。日本からは、女子の千葉百音、島田麻央、中井亜美の3選手、男子の三浦佳生選手、ペアの長岡柚奈・森口澄士組（ゆなすみ）が出場する。フィギュアスケートの情報サイトなどによると、競技は12月10日から12日にかけて行われる予定で、テレビ朝日系で放送される。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、GPファイナルが、シーズン前半の「世界一決定戦」ともいえる大会だという点にある。GPシリーズ<span class="note">（＝国際スケート連盟が主催する、世界各地で開かれる6つの大会のこと。各大会の順位に応じたポイントの合計で、上位の選手がファイナルに進む）</span>の6大会の成績上位者だけが出られる。NHK杯で、日本勢の出場者が決まっていた（11月29日既報）。日本の男子の出場が三浦選手1人になるのは、羽生結弦さんだけが出場した2019年以来とされる。女子は、NHK杯で2位に入った千葉選手ら3人が、表彰台を争う。ペア<span class="note">（＝フィギュアスケートで、男女2人が組んで滑る種目のこと）</span>では、今年の五輪で金メダルを取った「りくりゅう」（12月2日既報）に続く存在として、ゆなすみに期待がかかる。</p>
+          </div>
+          <div class="meta"><a href="https://figureskatejapan.com/competition/gpf2026.html" target="_blank" rel="noopener">フィギュアスケートジャパン</a> ／ <a href="https://www.olympics.com/ja/news/figure-skating-2026-27-season-key-competition-schedule-tv-live-stream" target="_blank" rel="noopener">オリンピック公式サイト</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>大みそかの紅白歌合戦、出場41組——初出場はモナキ、マカロニえんぴつなど7組、稲葉浩志さんが特別企画で初登場</h3>
+          <p class="lead">12月31日に放送される第77回NHK紅白歌合戦は、紅組20組、白組21組の計41組が出場する。オリコンによると、初出場は、紅組の＝LOVE、CUTIE STREET、白組のAyumu Imazu、Aぇ! group、EBIDAN、マカロニえんぴつ、モナキの7組。B'zの稲葉浩志さんが特別企画で初めて出演する。石川さゆりさんは、出場者の中で最も多い49回目の出場となる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、紅白歌合戦の顔ぶれが、その年の音楽の流行と、世代をこえた人気の両方を映しているという点にある。紅白歌合戦<span class="note">（＝NHKが毎年大みそかに放送する、男女別の紅組と白組に分かれて歌を競う音楽番組のこと。1951年に始まった）</span>は、若い世代に人気のグループと、長年愛される演歌歌手などが同じ舞台に立つ。初出場<span class="note">（＝その番組や大会に、初めて出ること）</span>の顔ぶれは、その年に大きく注目を集めた歌手であることが多い。テレビ離れが進む中で、幅広い世代にどう見てもらうかが、番組の課題になっている。</p>
+          </div>
+          <div class="meta"><a href="https://www.oricon.co.jp/special/76762/" target="_blank" rel="noopener">オリコン</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">冬の取り組みと今後の日程2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>試合のない冬、埼玉の各校は体づくりへ——県立校の野球部も「ひと冬越えて大きく成長を」</h3>
+          <p class="lead">高校野球は12月1日から、ほかの学校との試合ができない期間に入っている（12月1日既報）。埼玉県立岩槻高校の野球部のブログでは、この冬の練習やトレーニングを通じて、「ひと冬を越えて個人としても、チームとしても大きく成長していきたい」との思いがつづられている。県内の各校が、春に向けた体づくりや基礎の練習に取り組む季節となった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、強豪の私立校だけでなく、県立校にとっても、冬が力を伸ばす大切な時期だという点にある。埼玉では私立の強豪校が上位を占めることが多いが、今年の春には県立校出身の指導者が率いる立教新座が4強に入るなど（12月3日既報）、冬の過ごし方次第で勢力図は変わりうる。アウト・オブ・シーズン<span class="note">（＝日本高野連の決まりで、毎年12月1日から翌年3月上旬まで、ほかの学校との練習試合や大会を行わない期間のこと）</span>の間、多くの学校は、走り込みや筋力トレーニング、体を大きくするための食事に力を入れる。部活動のブログ<span class="note">（＝ここでは、学校の部活動が日々の様子や目標を発信するウェブページのこと）</span>は、選手たちの日常や意気込みを知る手がかりにもなる。</p>
+          </div>
+          <div class="meta"><a href="https://iwatsuki-h.spec.ed.jp/blogs/blog_entries/index/170/limit:100?frame_id=175" target="_blank" rel="noopener">埼玉県立岩槻高校 野球部</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>センバツ21世紀枠の地区候補、来週11日に決定——山村学園の行方に注目</h3>
+          <p class="lead">来春の選抜高校野球大会の21世紀枠をめぐり、来週の12月11日に、全国9地区の候補校が1校ずつ選ばれる。埼玉県からは山村学園が推薦されており（11月28日既報）、関東・東京地区の候補に選ばれるかが注目される。出場する2校は、来年1月29日の選考委員会で決まる。埼玉県高野連は例年、年明けに表彰式を開き、21世紀枠の推薦校などを表彰している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、21世紀枠の推薦は、たとえ出場できなくても、学校や部の取り組みが評価された証しだという点にある。埼玉県高野連のウェブサイトによると、前年度の表彰式では、21世紀枠の推薦候補校の表彰が行われていた。21世紀枠<span class="note">（＝選抜高校野球大会で、成績に加えて、困難の克服や地域への貢献、文武両道などを評価して選ばれる特別な出場枠のこと）</span>の地区候補に選ばれれば、全国の候補9校の一つとして最終選考に進む。選考委員会<span class="note">（＝センバツの出場校を決めるために、主催者の毎日新聞社と日本高野連が開く会議のこと）</span>での最終決定まで、選手たちは冬の練習に励みながら結果を待つ。</p>
+          </div>
+          <div class="meta"><a href="http://www2.ttcn.ne.jp/sai-kouyaren/" target="_blank" rel="noopener">埼玉県高等学校野球連盟</a> ／ <a href="https://www.hb-nippon.com/articles/19386" target="_blank" rel="noopener">高校野球ドットコム</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
