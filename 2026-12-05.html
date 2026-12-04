@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月5日（土）・第93号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 経済</span>
+          <h3>日経平均1665円安、6万円割れ——「オープンAIの売上が社内目標を下回る」報道でAI・半導体株に売り</h3>
+          <p class="lead">4日の東京株式市場で日経平均株価は7日ぶりに大きく値下がりし、前日より1665円17銭（2.70％）安い5万9944円73銭で取引を終えた。終値で6万円を割り込んだ。OANDAなどによると、朝方は約1か月ぶりに6万2000円台を回復したが、午後に、米紙ウォール・ストリート・ジャーナルが「米オープンAIの売上高が社内の目標を下回っている」と報じたことを受けて急落した。産経新聞によると、オープンAIに出資するソフトバンクグループや、東京エレクトロンなどのAI・半導体関連の株が売られた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AI関連の株価が、「AIがいずれ大きくもうかる」という期待に支えられているという点にある。報道によると、オープンAIの11月時点の年換算の売上高は約500億ドル（約8兆円）で、社内目標を約2割下回る見通しだという。オープンAI<span class="note">（＝対話型AI「ChatGPT」を開発する米国の企業のこと。ソフトバンクグループなどが巨額の出資をしている）</span>の売上が伸び悩めば、AIのために巨額の設備投資<span class="note">（＝工場やデータセンター、機械など、事業のための設備にお金を使うこと）</span>を続けることが本当に割に合うのか、という疑問が強まる。そうなると、AI向けの半導体を作る会社の先行きにも不安が広がる。日経平均は前日までの6営業日で4598円上がっていたため（12月4日既報）、利益を確定するための売りも重なった。</p>
+          </div>
+          <div class="meta"><a href="https://www.oanda.jp/lab-education/market_news/20261204_nikkei_60000_drop/" target="_blank" rel="noopener">OANDA</a> ／ <a href="https://news.yahoo.co.jp/articles/1b4f10e55ff89dc24754b5fff0a83f944414b782" target="_blank" rel="noopener">産経新聞（Yahoo!ニュース）</a> ／ <a href="https://www.zaikei.co.jp/article/20261204/880643.html" target="_blank" rel="noopener">財経新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 経済</span>
+          <h3>米国の11月の雇用者数、予想に反して6000人減——市場は9万人前後の増加を見込む、失業率は4.0％</h3>
+          <p class="lead">米労働省が4日に発表した11月の雇用統計で、農業以外の分野で働く人の数は、前の月より6000人減った。OANDAなどによると、市場は9万人前後の増加を予想しており、大きく下回った。9月と10月の分も、合わせて7万8000人下方修正された。一方、失業率は4.0％と、前の月の4.1％から下がった。平均時給は前の年より3.0％上がった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、米国の雇用の数字が、世界の金融市場の行方を左右する最も重要な指標の一つだという点にある。雇用統計<span class="note">（＝米国の労働省が毎月発表する、雇用者の数や失業率などの統計のこと。米国の景気を測る最も重要な指標の一つ）</span>で働く人の数が減ったことは、米国の景気が弱まり始めている可能性を示す。景気が弱まれば、米国の中央銀行が金利を下げる利下げ<span class="note">（＝中央銀行が、金利を引き下げること。お金を借りやすくして、景気を支える効果がある）</span>に動きやすくなる。米国の金利が下がると、日米の金利差が縮まり、円高に振れやすくなる。年内に開かれる米国の金利を決める会合で、どのような判断が下されるかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://www.oanda.jp/lab-education/market_news/nfp-nov-2026-review/" target="_blank" rel="noopener">OANDA</a> ／ <a href="https://kabutan.jp/news/marketnews/?b=n202612041426" target="_blank" rel="noopener">株探</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          オープンAIの売上をめぐる報道で、日経平均は6万円を割り込みました。米国の雇用者数は予想に反して減り、景気の先行きに注目が集まります。エヌビディアのフアンCEOは、半導体の密輸があったことを認めました。日曜からは季節外れの大雨のおそれがあり、外出の際は気をつけてください。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>健康診断の予約システムに不正アクセス、約12万8000人分の保険証の番号などが漏えい——ホテル事業の会社でも旅券番号が流出</h3>
+          <p class="lead">企業向けに健康管理のシステムを提供するバリューHRは、健康診断の予約システムが不正アクセスを受け、約12万8000人分の保険証の番号などの個人情報が漏れたと明らかにした。NHKが4日に伝えた。また同じ日、建物を改装したホテルの事業を手がける会社も、サーバーが不正アクセスを受け、宿泊客のパスポートの番号が漏れたと公表した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、健康や身分に関わる情報は、一度漏れると取り返しがつきにくいという点にある。保険証の番号<span class="note">（＝健康保険の加入者ごとに割り振られた番号のこと。名前や生年月日と組み合わせると、本人になりすますのに悪用されるおそれがある）</span>やパスポートの番号は、身分を証明する大切な情報だ。会社の健康診断は、多くの企業が外部のシステムに予約を任せており、1つのシステムが狙われると、多くの会社の社員の情報がまとめて漏れてしまう。今週は、JAXAやNHK文化センターなど（12月1日既報）でも情報漏えいが相次いでいる。不正アクセス<span class="note">（＝他人のIDやパスワードを使ったり、システムの弱点を突いたりして、権限なくコンピューターに入り込むこと）</span>の被害に遭った人のもとに、不審な電話やメールが届くことがあるため、心当たりのない連絡には注意したい。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261204de86424" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261204de86628" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>日曜からは季節外れの大雨のおそれ——土砂災害や浸水に注意、4日は名古屋で半袖の人も</h3>
+          <p class="lead">6日の日曜日から、西日本と東日本で季節外れの大雨となるおそれがあり、土砂災害や浸水などへの注意が呼びかけられている。NHKが伝えた。大雨は月曜日にかけて続く見通しだ。4日は、名古屋などで晴れて気温が上がり、秋に逆戻りしたような陽気となり、名古屋・栄では半袖や半ズボンの人の姿も見られた。一方、北海道では各地で雪が積もり、ふぶきへの注意も呼びかけられた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、12月の大雨は珍しく、備えが手薄になりやすいという点にある。冬の日本は、ふつうは乾燥した晴れの日が多い太平洋側でも、低気圧や前線が近づくと、まとまった雨が降ることがある。前線<span class="note">（＝暖かい空気と冷たい空気がぶつかる境目のこと。ここで雨雲ができやすい）</span>に南から暖かく湿った空気が流れ込むと、雨の量が多くなる。土砂災害<span class="note">（＝大雨などで山や崖が崩れたり、土砂が流れ出たりして起きる災害のこと）</span>は、雨がやんだ後に起きることもある。山の近くや川沿いに住む人は、自治体が出す避難の情報を確かめておきたい。暖かい日から急に雨や寒さに変わるなど、天気の変化が大きい時期でもある。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261204de86533" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261204de86364" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 政治</span>
+          <h3>消費減税法案、7日に首相が出席して参院特別委——会期延長の見方も、野党は関文科相の追及緩めず</h3>
+          <p class="lead">食料品の消費税を下げる法案をめぐり、与野党は4日、高市首相が出席する参議院の特別委員会を7日に開くことで合意した。日本経済新聞によると、審議を進める狙いがある。NHKによると、野党は、衆議院の議員定数を減らす法案と並行して審議することを認めない方針で、会期の延長が必要になるとの見方も出ている。時事通信によると、与党内では、1週間程度の会期延長は避けられないとの声が強まっている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、12日の会期末までに残された時間が少なく、法案の成立が日程との勝負になっているという点にある。首相が委員会に出席すると、野党は首相に直接質問できるため、審議が前に進みやすくなるとされる。一方、野党は、関芳弘文部科学相の政治資金パーティーに出席した企業の名前を明らかにするよう求めており、与党は拒んでいる。並行審議<span class="note">（＝2つ以上の法案を、同じ時期に同時に審議すること）</span>を野党が認めないのは、与党が急ぐ法案を一度に通させないための駆け引きでもある。会期延長<span class="note">（＝国会の会期を、議決によって決められた日数だけ延ばすこと。重要な法案を成立させるために行われることがある）</span>には国会の議決が必要だ。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOUA044NC0U6A201C2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261204de86032" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.jiji.com/jc/article?k=2026120301515&amp;g=pol&amp;m=rss" target="_blank" rel="noopener">時事通信</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 経済</span>
+          <h3>政府の成長戦略、来年度からの5年間を「集中投資期間」に——来週、実行計画案を提示へ</h3>
+          <p class="lead">政府は来週、成長戦略の実行計画案を示す方針で、来年度からの5年間を「集中投資期間」と位置づけることが分かった。NHKが4日に伝えた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、政府が、限られた期間に重点的にお金を投じることで、日本経済の成長力を高めようとしているという点にある。成長戦略<span class="note">（＝国の経済を長い目で成長させるために、政府が重点的に取り組む政策をまとめた計画のこと）</span>は、AIや半導体、エネルギーなど、将来の稼ぎ頭となる分野への投資を後押しすることが多い。高市政権は、国が民間と一緒に戦略的な分野に投資する考えを打ち出してきた。期間を区切って投資を集中させることで、企業にとっても先の見通しが立てやすくなる。一方で、財源<span class="note">（＝政策を実行するために必要なお金の出どころのこと）</span>をどう確保するかや、投資が本当に成果につながるかは、今後問われることになる。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261204de86633" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>小惑星ベヌーの試料から、生命の材料となる物質が「生命なしで」できた証拠——東北大などが英科学誌ネイチャーに発表</h3>
+          <p class="lead">東北大学は3日、米国の探査機が小惑星ベヌーから持ち帰った試料を調べた研究で、生命の材料の一つとなる有機リン酸エステルが、生命の働きによらずに自然の中でできたことを示したと発表した。東北大学の発表によると、水と有機物、鉱物が互いに反応することで、有機リン酸エステルが生命なしに作られることを直接示した初めての証拠だという。成果は英科学誌「ネイチャー」に掲載された。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、「生命はどのようにして生まれたのか」という大きな謎に迫る研究だという点にある。有機リン酸エステル<span class="note">（＝リンを含む有機物の一種のこと。生物の遺伝情報を担うDNAやRNA、細胞の膜などに欠かせない材料）</span>は、生き物の体の中では当たり前に作られるが、生命が誕生する前の地球で、どうやってできたのかはよく分かっていなかった。小惑星<span class="note">（＝太陽の周りを回る、岩石などでできた小さな天体のこと。太陽系ができた頃の物質をそのまま残していると考えられている）</span>のベヌーは、太陽系の初期の姿を保っているとされる。宇宙で生命の材料ができていたのなら、それが隕石などで地球に運ばれ、生命の誕生につながった可能性も考えられる。日本の「はやぶさ2」が持ち帰ったリュウグウの試料の研究とも合わせ、日本の研究者が大きな役割を果たしている。</p>
+          </div>
+          <div class="meta"><a href="https://www.tohoku.ac.jp/japanese/2026/12/press20261203-01-bennu.html" target="_blank" rel="noopener">東北大学</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>量子コンピューターを「つないで」大きくする——中国の乾原量子、エンジェルラウンドで24億円を調達</h3>
+          <p class="lead">中国の量子コンピューターのスタートアップ、乾原量子が、エンジェルラウンドで約24億円を調達した。中国のスタートアップの情報を伝える36Kr Japanが4日に伝えた。同社は、複数の量子コンピューターをつないで、全体の規模を大きくする技術に取り組んでいるという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、量子コンピューターを大きくすることが、実用化に向けた最大の壁の一つになっているという点にある。量子コンピューター<span class="note">（＝量子力学の不思議な性質を使って、今のコンピューターでは時間がかかりすぎる計算を高速に解けると期待される次世代のコンピューターのこと）</span>は、計算の単位である量子ビット<span class="note">（＝量子コンピューターの計算の基本となる単位のこと。数が多いほど複雑な計算ができるが、増やすほど制御が難しくなる）</span>を増やすほど、制御が難しくなる。1台を大きくするのではなく、複数の量子コンピューターを光などでつないで、全体として大きな計算をさせる方法が注目されている。日本でも、複数の量子コンピューターをつなぐ研究が進んでおり、米国や中国との開発競争が激しくなっている。</p>
+          </div>
+          <div class="meta"><a href="https://36kr.jp/504969/" target="_blank" rel="noopener">36Kr Japan</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>エヌビディアのフアンCEO、上院公聴会で自社半導体の「中国への密輸」の存在を認める——「残念ながら」</h3>
+          <p class="lead">米半導体大手エヌビディアのジェンスン・フアンCEOは3日の米上院の公聴会で、自社の高性能な半導体が密輸されていることを認めた。AFP通信によると、フアン氏は「残念ながら、当社の半導体を搭載したコンピューターが密輸されていると考えている」と述べた。朝日新聞によると、フアン氏はこれまで「調査しても見つからなかった」と説明していたが、コンピューターメーカーの従業員が一部の機器を中国に回していた事例を把握していたと証言した。BBCによると、フアン氏は、こうした行為は自社ではなく顧客によるものだと主張した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、フアン氏が「疑惑のある企業に規制対象の半導体は売っていない」と否定する一方で（12月4日既報）、自社の製品が結果として中国に流れていることは認めたという点にある。米国は、AIに使われる高性能な半導体が中国の軍事力の強化などに使われるのを防ぐため、輸出を厳しく制限している。迂回輸出<span class="note">（＝輸出が規制されている国に、別の国や別の会社を経由して製品を届けること）</span>は、この規制の抜け穴になっている。AFP通信によると、フアン氏は、関係のあった中国人の女性について、中国の情報機関の協力者だとは思わないと改めて述べた。ITmediaによると、トランプ大統領はSNSでフアン氏を擁護した。半導体の流通の管理を、メーカーがどこまで責任を持つべきかが問われている。</p>
+          </div>
+          <div class="meta"><a href="https://www.afpbb.com/articles/-/3665588" target="_blank" rel="noopener">AFPBB News</a> ／ <a href="https://news.yahoo.co.jp/articles/3abd367438c73e8a4b8a531c8aa643a7847fa0c1" target="_blank" rel="noopener">朝日新聞（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/b696918ba4c5db064aa9a9ba2a5802f26b11ff8d" target="_blank" rel="noopener">BBC（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>オープンAIの売上、年換算で約8兆円も社内目標を約2割下回る見通し——米紙報道、AI投資の採算に疑問</h3>
+          <p class="lead">米紙ウォール・ストリート・ジャーナル（WSJ）は、米オープンAIの11月時点の年換算の売上高が約500億ドル（約8兆円）で、社内の目標を約20％下回る見通しだと報じた。BigGo ファイナンスなどが伝えた。この報道を受けて、4日の東京市場ではAIや半導体に関連する株が大きく売られた（本日既報）。報道の数字はオープンAIの公式な発表ではなく、正確な数字は確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、売上が約8兆円という巨額でも、それ以上に大きな「期待」が株価や投資に織り込まれていたという点にある。オープンAIは、AIの開発や運用のために、データセンターなどに数十兆円規模の投資を計画しているとされる。年換算<span class="note">（＝ある月の売上などを12倍するなどして、1年分に直した数字のこと。成長の勢いを比べるのに使われる）</span>の売上が目標に届かないと、そうした投資を回収できるのかという疑問が出てくる。AIの分野では、売上の伸びと投資の規模の釣り合い、いわゆる採算<span class="note">（＝かかった費用に見合うだけの利益が得られるかどうかのこと）</span>が、投資家の大きな関心事になっている。今後の正式な業績の発表に注目が集まる。</p>
+          </div>
+          <div class="meta"><a href="https://finance.biggo.jp/news/4d8c4ff7-4bd6-4ea5-9725-2f8538447408" target="_blank" rel="noopener">BigGo ファイナンス</a> ／ <a href="https://www.zaikei.co.jp/article/20261204/880656.html" target="_blank" rel="noopener">財経新聞</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>サイバーセキュリティーとAIによる業務変革に取り組むSky Netが資金調達</h3>
+          <p class="lead">サイバーセキュリティーと、AIを使った業務や事業の変革（AX）に取り組むSky Netが、資金調達を行った。創業手帳が4日に伝えた。調達額は、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、企業がAIの活用を急ぐ一方で、サイバー攻撃への備えも欠かせなくなっているという点にある。今週も、健康診断の予約システムやホテルの事業者などで情報漏えいが相次いだ（本日既報）。サイバーセキュリティー<span class="note">（＝コンピューターやネットワーク、データを、不正なアクセスや攻撃から守ること）</span>の対策は、規模の小さな会社ほど手が回りにくい。AX<span class="note">（＝AIトランスフォーメーションの略。AIを使って、会社の仕事の進め方や事業のあり方を大きく変えること）</span>を進めるほど、扱うデータが増え、守るべきものも増える。守りと攻めの両方を手伝うサービスは、中小企業などで需要が高まっている。</p>
+          </div>
+          <div class="meta"><a href="https://sogyotecho.jp/news/20261204skynet/" target="_blank" rel="noopener">創業手帳</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>オープンAI報道で、AIスタートアップへの投資の「選別」が一段と厳しくなる可能性も</h3>
+          <p class="lead">世界最大級のAIスタートアップ、米オープンAIの売上が社内目標を下回っているとの報道（本日既報）は、ほかのAIスタートアップへの投資にも影響を与える可能性がある。日本国内では、今年の上半期にスタートアップの資金調達の総額が前の年より12％増えた一方、伸びの多くは一部の大型の案件によるもので、投資家による「選別」が深まっていると分析されている（12月1日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIの分野をけん引するオープンAIの業績が、AI全体への期待を映す「試金石」として見られているという点にある。オープンAIの売上の伸びが鈍れば、投資家は、ほかのAIのスタートアップに対しても、「本当にもうかるのか」をより厳しく見るようになる可能性がある。評価額<span class="note">（＝投資家が、そのスタートアップにどれくらいの価値があるとみているかを金額で表したもの）</span>が高すぎるとみられれば、資金を集めにくくなる。一方で、はっきりとした使い道と売上の見通しを示せる会社には、引き続き資金が集まるとみられる。バブル<span class="note">（＝実際の価値よりも、期待だけで価格が大きくふくらんでいる状態のこと）</span>かどうかをめぐる議論が、改めて強まりそうだ。</p>
+          </div>
+          <div class="meta"><a href="https://initial.inc/articles/japan-startup-finance-2026h1" target="_blank" rel="noopener">スピーダ スタートアップ情報リサーチ</a> ／ <a href="https://www.oanda.jp/lab-education/market_news/20261204_nikkei_60000_drop/" target="_blank" rel="noopener">OANDA</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>クリックホイールを回して操作、Fosi Audioの音楽プレーヤー「DAP Neo」が日本で発売——2万円前後</h3>
+          <p class="lead">オーディオ機器のFosi Audioは、本体のホイールを回して操作する携帯型の音楽プレーヤー「DAP Neo」を、12月4日に日本で発売した。AV Watchによると、容量16GBのモデルが1万8667円前後、64GBのモデルが2万4222円前後（いずれも税込）で売られる見込みだ。PHILE WEBによると、金属製の本体に2.4インチの液晶を備え、ハイレゾの音源などさまざまな形式の音楽を再生できる。重さは75グラム以下。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、スマホで音楽を聴くのが当たり前の今、あえて「音楽専用の機器」を選ぶ人がいるという点にある。かつてのiPodを思わせるクリックホイール<span class="note">（＝円形の操作部分を指でなぞったり押したりして、曲の選択や音量の調整をする仕組みのこと）</span>は、画面を見なくても手探りで操作しやすい。音楽専用のプレーヤーは、スマホの電池を減らさずに済むうえ、通知に邪魔されずに音楽に集中できる。ハイレゾ<span class="note">（＝ハイレゾリューションの略。CDよりも多くの音の情報を含み、より細やかな音を再現できる音源のこと）</span>の音源に対応した手ごろな機器は、音にこだわる人の入門機として注目されている。</p>
+          </div>
+          <div class="meta"><a href="https://av.watch.impress.co.jp/docs/news/2160686.html" target="_blank" rel="noopener">AV Watch</a> ／ <a href="https://www.phileweb.com/news/d-av/202611/30/66507.html" target="_blank" rel="noopener">PHILE WEB</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>直径88ミリの平面磁界型ドライバー、SENDY AUDIOの最上位ヘッドホン「Peacock PRO」が今日5日に発売——27.5万円</h3>
+          <p class="lead">オーディオブランドSENDY AUDIOのオープン型ヘッドホン「Peacock PRO」が、今日12月5日に発売される。オーディオ情報を伝えるカジェログによると、直径88ミリの平面磁界型のドライバーを搭載した同ブランドの新しい最上位モデルで、希望小売価格は27万5000円（税込）。国内での取り扱いはアユートが担う。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、高級ヘッドホンの世界では、音を出す仕組みの違いが音の特徴を大きく左右するという点にある。平面磁界型<span class="note">（＝薄い膜全体を磁石の力で振動させて音を出す方式のこと。音のゆがみが少なく、細かい音まで再現しやすいとされる）</span>は、一般的なヘッドホンの方式に比べて、繊細で広がりのある音が出やすいとされる。オープン型<span class="note">（＝耳を覆う部分の外側が開いている形のヘッドホンのこと。音がこもりにくく自然に聞こえる一方、音が外に漏れやすい）</span>は、主に自宅でじっくり音楽を聴く人向けだ。同じ週に、2万円前後の音楽プレーヤーや2000円を切るイヤホン（12月4日既報）も発売されており、オーディオ製品の価格帯の幅広さがうかがえる。</p>
+          </div>
+          <div class="meta"><a href="https://kajetblog.com/sendy-audio-peacock-pro/" target="_blank" rel="noopener">カジェログ</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>インドネシア・パプアの独立問題めぐり各地で暴動、2日間で62人死亡——偽情報がきっかけか</h3>
+          <p class="lead">インドネシアの国家警察は4日、東の端にあるパプア地方の独立をめぐる衝突で、今週の2日間に少なくとも62人が死亡したと発表した。AFP通信によると、偽の情報がきっかけとなって各地で暴動が起き、建物や車に火がつけられる被害も報告されている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、パプア地方では、インドネシアからの独立を求める動きが長く続き、たびたび衝突が起きてきたという点にある。パプアは、ニューギニア島の西半分にあたる地域で、1960年代にインドネシアに組み込まれた経緯がある。住民の多くはメラネシア系で、インドネシアの多くの地域とは民族や文化が異なり、差別への不満も根強い。2019年にも、偽の情報をきっかけに大規模な抗議と暴動が起きた。偽情報<span class="note">（＝事実ではない情報のこと。SNSなどで一気に広がり、人々の怒りや不安をあおることがある）</span>が暴力の引き金になる危うさが改めて示された。独立運動<span class="note">（＝ある地域の人々が、所属する国から分かれて自分たちの国をつくろうとする運動のこと）</span>をめぐる対立は、治安の悪化を招きやすい。</p>
+          </div>
+          <div class="meta"><a href="https://www.afpbb.com/articles/-/3665710" target="_blank" rel="noopener">AFPBB News</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>韓国大統領府高官「中朝首脳会談は日本と協議し、対応策を講じるべき課題」——1月の日韓首脳会談で議論へ</h3>
+          <p class="lead">韓国大統領府の高官は、北朝鮮の金正恩総書記と中国の習近平国家主席の首脳会談（12月3日既報）について、日本とともに協議し、対応策を講じるべき課題だとの認識を示した。NHKが4日に伝えた。高官は、1月に調整されている日韓首脳会談で議論されるとの見方を示したという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、中国と北朝鮮が結びつきを強める中で、日本と韓国が足並みをそろえる必要性が高まっているという点にある。中朝首脳会談では、両国が関係の強化や、貿易・インフラでの協力で一致した。北朝鮮の後ろ盾である中国との関係が深まれば、北朝鮮の核やミサイルの開発を止めるための国際的な圧力が弱まるおそれがある。日韓の首脳は、来月上旬にも福井県の温泉地で会談する方向で調整している（12月4日既報）。日米韓の連携<span class="note">（＝日本、米国、韓国の3か国が、北朝鮮への対応などで協力し合うこと）</span>は、東アジアの安全保障<span class="note">（＝外国からの攻撃などから、国の平和と国民の安全を守ること）</span>の要とされる。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261204de86025" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>広島、楽天からFA宣言の太田光捕手を獲得——球団史上初のFAでの補強、FA宣言10人の去就がすべて決着</h3>
+          <p class="lead">プロ野球・広島は3日、楽天から国内フリーエージェント（FA）の権利を使った太田光捕手を獲得したと発表した。デイリースポーツによると、広島がFAで選手を獲得するのは、1993年にFA制度ができてから初めて。日刊スポーツは「歴史が動いた」と伝えた。これで、今オフにFAを宣言した10人の去就がすべて決まった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、広島が、これまでFAで選手を獲得せず、自前で選手を育てることを大切にしてきた球団だという点にある。今オフ、広島からは坂倉将吾捕手がロッテへ移ると報じられており（12月1日既報）、正捕手の穴を埋める必要があった。初めてのFA補強は、チームの方針の転換としても注目される。FA<span class="note">（＝フリーエージェントのこと。一定の年数、一軍で活躍した選手が得られる権利で、ほかの球団とも自由に契約の交渉ができる）</span>で選手を獲得した球団は、元の球団に補償<span class="note">（＝FAで選手を失った球団に対して、獲得した球団がお金や選手を渡すこと）</span>をする必要がある場合がある。床田寛樹投手が球団初の「宣言残留」を選んだことも合わせ、広島にとって歴史的なオフとなった。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/d4b9da028459c406e987fb25115afff693b7ad9c" target="_blank" rel="noopener">デイリースポーツ（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/18a764644708339af525eeaa63b4a2a09dbbcaf7" target="_blank" rel="noopener">日刊スポーツ（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>広島・遠藤淳志は約3倍の5300万円、DeNA・宮下朝陽は2100万円で更改——飛躍の選手に大幅増</h3>
+          <p class="lead">プロ野球の契約更改で、4日も大幅に年俸を上げる選手が相次いだ。時事通信によると、広島の遠藤淳志投手は、3500万円増の年俸5300万円で更改した。中日スポーツによると、DeNAの宮下朝陽内野手は、1200万円増の年俸2100万円で更改した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、プロ野球の年俸が、前の年の活躍をはっきりと反映する仕組みになっているという点にある。中継ぎ投手<span class="note">（＝先発投手の後を受けて、試合の途中から投げる投手のこと。登板の回数が多く、チームを陰で支える役割）</span>は目立ちにくいが、登板の回数が多ければチームへの貢献は大きい。1年の働きで年俸が何倍にもなることがあるのは、プロ野球ならではだ。契約更改<span class="note">（＝シーズン後に、球団と選手が翌年の年俸などの契約を結び直すこと）</span>は12月が最も盛んな時期で、ソフトバンクの前田悠伍投手（12月3日既報）のように、若手の飛躍が目立っている。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=2026120404051&amp;g=spo" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://www.chunichi.co.jp/article/1348923" target="_blank" rel="noopener">中日スポーツ</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">秋の王者の注目選手と今後の日程2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>秋の王者・西武台、柱はドラフト候補の大型左腕——打線は粟飯原・保田・岡戸らがキーマン</h3>
+          <p class="lead">今秋の埼玉県大会で初優勝した西武台（10月7日既報）は、来年に向けてどんなチームなのか。埼玉新聞は県大会の準決勝を前に、西武台について、来年のドラフト候補とされる大型左腕の投手が柱で、打線では粟飯原、保田、岡戸の各選手がキーマンになると紹介していた。西武台はその準決勝で、強豪・花咲徳栄を破った。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、来年の埼玉の高校野球で、西武台が「追われる立場」になるという点にある。秋の県大会で初めて頂点に立った西武台は、春や夏の大会で、ほかの学校から研究され、マークされることになる。大型左腕<span class="note">（＝背が高く体の大きい、左投げの投手のこと。角度のある球を投げられるため、打者にとって打ちにくいとされる）</span>は、プロのスカウトも注目する存在だ。キーマン<span class="note">（＝チームの勝敗を左右する、中心となる重要な選手のこと）</span>となる打者たちが、冬の間にどれだけ力を伸ばすかが、来年の戦いを左右する。関東大会では1回戦で横浜に敗れており（10月19日既報）、その悔しさを糧にできるかも注目点だ。</p>
+          </div>
+          <div class="meta"><a href="https://topics.smt.docomo.ne.jp/article/saitama/region/saitama-20261005071136" target="_blank" rel="noopener">埼玉新聞（dメニューニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>センバツ21世紀枠の地区候補、11日に決定——埼玉推薦の山村学園は選ばれるか</h3>
+          <p class="lead">来春の選抜高校野球大会の21世紀枠をめぐり、12月11日に、全国9地区の候補校が1校ずつ選ばれる（12月4日既報）。埼玉県からは山村学園が推薦されており、関東・東京地区の候補に選ばれるかが注目される。出場する2校は、来年1月29日の選考委員会で決まる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、山村学園が、秋の県大会の準々決勝で浦和学院に初めて勝つなど、実力と取り組みの両方で評価を集めているという点にある。埼玉新聞によると、山村学園は、何度も阻まれてきた強豪・浦和学院に初めて勝ち、準優勝まで勝ち進んだ。21世紀枠<span class="note">（＝選抜高校野球大会で、成績に加えて、困難の克服や地域への貢献、文武両道などを評価して選ばれる特別な出場枠のこと）</span>の地区候補に選ばれれば、全国の候補9校の一つとして最終選考に進む。選考委員会<span class="note">（＝センバツの出場校を決めるために、主催者の毎日新聞社と日本高野連が開く会議のこと）</span>での最終決定まで、選手たちは冬の練習に励む。</p>
+          </div>
+          <div class="meta"><a href="https://topics.smt.docomo.ne.jp/article/saitama/region/saitama-20261004085556" target="_blank" rel="noopener">埼玉新聞（dメニューニュース）</a> ／ <a href="https://www.hb-nippon.com/articles/19386" target="_blank" rel="noopener">高校野球ドットコム</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
