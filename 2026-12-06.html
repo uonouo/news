@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月6日（日）・第94号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 経済</span>
+          <h3>米雇用者数の減少で「追加利上げ」の観測が後退、円相場は1ドル＝160円台後半——来週9〜10日のFOMCに注目</h3>
+          <p class="lead">米国の11月の雇用者数が予想に反して減ったこと（12月5日既報）を受けて、4日のニューヨーク外国為替市場では、ドルを売って円を買う動きが出た。時事通信によると、円相場は前日より15銭円高・ドル安の1ドル＝160円70〜80銭で取引を終えた。ダイヤモンド・ザイによると、米国の中央銀行にあたるFRBが来年さらに金利を引き上げるとの見方が弱まり、ドルが売られた。みんかぶによると、雇用統計の発表後、ドルは一時161円台から160円37銭まで下がった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、米国では今、物価の上昇を抑えるために金利を「上げる」かどうかが焦点になっているという点にある。<strong>【訂正】前号（12月5日）の背景欄で、雇用の悪化により米国の中央銀行が「利下げに動きやすくなる」と書きましたが、FRBは今年9月に金利を引き上げており、市場の焦点は「さらに利上げをするかどうか」でした。おわびして訂正します。</strong>FRB<span class="note">（＝米連邦準備制度理事会のこと。米国の中央銀行にあたり、政策金利を決めて景気や物価を調整する）</span>は、12月9〜10日にFOMC<span class="note">（＝米連邦公開市場委員会のこと。FRBが金利を決めるために定期的に開く会合）</span>を開く。雇用が弱いと、景気を冷やしかねない利上げはしにくくなる。米国の金利が上がりにくくなると、日米の金利差が広がりにくくなり、円安に歯止めがかかる可能性がある。ただ円は1ドル＝160円台と、歴史的な円安の水準が続いている（12月3日既報）。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=2026120500244&amp;g=int&amp;m=rss" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://zai.diamond.jp/articles/-/500259" target="_blank" rel="noopener">ダイヤモンド・ザイ</a> ／ <a href="https://fx.minkabu.jp/news/386302" target="_blank" rel="noopener">みんかぶ</a> ／ <a href="https://www.dir.co.jp/report/research/economics/usa/20260917_026072.pdf" target="_blank" rel="noopener">大和総研</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 国際</span>
+          <h3>核兵器禁止条約の初の再検討会議が閉幕、「実効性を強化」の政治宣言を採択——核保有国などとの「建設的対話」も</h3>
+          <p class="lead">米ニューヨークの国連本部で開かれていた核兵器禁止条約の初めての再検討会議（12月3日既報）は4日、条約の実効性を強化するとした政治宣言を採択して閉幕した。NHKが伝えた。産経新聞によると、宣言は、核兵器を持つ国やその核に頼る国との「建設的な対話」を強めるとした。NBC長崎放送によると、長崎県知事は、日本政府に条約への署名と批准を求めるコメントを出した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、この条約に、核兵器を持つ国も、日本のように米国の「核の傘」に頼る国も入っていないという点にある。核兵器禁止条約<span class="note">（＝核兵器の開発や保有、使用などを全面的に禁じる国際条約のこと。2021年に発効した）</span>は、核兵器を持たない国々が中心となって作った。一方、核保有国は、核兵器を持つことで相手に攻撃を思いとどまらせる核抑止<span class="note">（＝「攻撃すれば核で反撃される」と相手に思わせることで、攻撃を防ごうとする考え方のこと）</span>の考え方を重視している。日本は唯一の戦争被爆国だが、安全保障を米国の核の傘<span class="note">（＝同盟国である米国の核兵器の抑止力によって、自国の安全を守ってもらう仕組みのこと）</span>に頼っており、条約に参加していない。今回の会議にもオブザーバーとして参加しなかった。批准<span class="note">（＝国が条約に正式に加わることを最終的に決める手続きのこと）</span>を求める被爆地の声と、政府の立場の隔たりは続いている。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261205de86658" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.yahoo.co.jp/articles/932d5dc5cd0ab3d70e4ace12029103566459166e" target="_blank" rel="noopener">産経新聞（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/a33a8025e2f0a1857f8e984772bd99a6f98ce840" target="_blank" rel="noopener">NBC長崎放送（Yahoo!ニュース）</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          前号の米国の金利についての説明に誤りがあり、本号で訂正しました。申し訳ありません。今日から西日本と東日本で季節外れの大雨のおそれがあります。映画館の109シネマズは8日と9日に全館休館します。出かける前に最新の情報を確かめてください。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>今日から季節外れの大雨のおそれ、十分な注意を——都心の年間降水量は記録更新か</h3>
+          <p class="lead">6日から、西日本と東日本の日本海側などで季節外れの大雨となるおそれがあり（12月5日既報）、NHKは十分な注意を呼びかけている。土砂災害や低い土地の浸水、川の増水に注意が必要だ。NHKによると、今回の雨で、東京都心の1年間の降水量が記録を更新する可能性もある。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、今年の東京は、すでに記録的に雨の多い1年だったという点にある。ウェザーニュースによると、東京都心では9月の1か月の降水量が696.5ミリと、1958年の記録を上回って過去最多となった。8月27日から10月2日まで、37日連続で雨を観測したことも、統計を取り始めてから最も長い記録だった。降水量<span class="note">（＝雨や雪などが降った量を、地面にたまった水の深さ（ミリ）で表したもの）</span>が多い年は、地盤が緩んでいることもある。冬は日が短く、夜に雨が強まると避難が難しくなる。ハザードマップ<span class="note">（＝大雨や地震などの災害で、被害が出るおそれのある場所や避難場所を示した地図のこと）</span>で、自宅の周りの危険を確かめておきたい。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261205de86794" target="_blank" rel="noopener">NHK</a> ／ <a href="https://weathernews.jp/news/202609/300081/" target="_blank" rel="noopener">ウェザーニュース</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>メール配信サービスのアララ、情報流出は約8200万件で確定——調査結果を公表</h3>
+          <p class="lead">企業向けのメール配信サービス「アララメッセージ」が不正アクセスを受けた問題で、運営するアララは5日、調査結果を公表し、流出した情報は約8200万件で確定したと明らかにした。NHKが伝えた。ScanNetSecurityによると、同社は11月の時点で、約8133万件のメールアドレスが漏えいしたと公表していた。契約していた企業は最大で約380社にのぼるとされる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、自分が直接使っていないサービスから、自分の情報が漏れることがあるという点にある。メール配信サービス<span class="note">（＝企業が、会員などにお知らせや広告のメールをまとめて送るために使う外部のサービスのこと）</span>には、多くの企業が顧客のメールアドレスを預けている。1つのサービスが狙われると、さまざまな企業の顧客の情報がまとめて漏れてしまう。漏れたメールアドレスには、カード会社などを装ったフィッシングメール<span class="note">（＝実在する会社などを装って偽のサイトに誘い込み、IDやパスワード、カード番号などをだまし取ろうとするメールのこと）</span>が届くおそれがある。今週は、健康診断の予約システムなどでも情報漏えいが相次いだ（12月5日既報）。メールの中のリンクから、パスワードなどを入力しないようにしたい。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261205de86801" target="_blank" rel="noopener">NHK</a> ／ <a href="https://scan.netsecurity.ne.jp/article/2026/11/12/56759.html" target="_blank" rel="noopener">ScanNetSecurity</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 政治</span>
+          <h3>臨時国会の会期末まで1週間、会期延長は「確実な情勢」——消費減税と衆院定数削減で与野党の攻防激しく</h3>
+          <p class="lead">12日の会期末まで1週間となった臨時国会で、会期の延長が確実な情勢となっている。テレビ朝日系（ANN）によると、衆議院の議員定数を減らす法案をめぐり、与野党の攻防が激しくなっている。NHKによると、与党は、食料品の消費税を下げる法案について審議を重ねて成立を目指す一方、野党は、関芳弘文部科学相の問題で高市首相の任命責任を追及する構えだ。消費減税の法案を審議する参議院の特別委員会は、7日に首相が出席して開かれる（12月5日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、与党が参議院で過半数を持っておらず、法案を通すには一部の野党の協力が必要だという点にある。参議院の野党6党は、消費減税の法案と定数削減の法案を同時に審議することを認めない方針で一致している。そのため、消費減税の法案を先に成立させてから定数削減の法案の審議に入ると、12日までには時間が足りなくなる。議員定数<span class="note">（＝国会議員の人数を法律で決めたもの。減らすと、選挙区の区割りなどにも影響する）</span>の削減は、与党側が強く求めてきたテーマだ。任命責任<span class="note">（＝大臣を選んで任命した首相が、その大臣の問題について負うべき責任のこと）</span>の追及も続いており、会期を何日延ばすかが次の焦点になる。</p>
+          </div>
+          <div class="meta"><a href="https://news.ksb.co.jp/ann/article/17108888" target="_blank" rel="noopener">テレビ朝日系（ANN）</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261204de86640" target="_blank" rel="noopener">NHK</a> ／ <a href="https://txbiz.tv-tokyo.co.jp/hiru/news/post_353740" target="_blank" rel="noopener">テレ東BIZ</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 経済</span>
+          <h3>政府、医療や防災など「エッセンシャルサービス」へのAI導入を加速へ——行動計画を近く公表</h3>
+          <p class="lead">政府は、医療や防災など、社会を支えるのに欠かせない「エッセンシャルサービス」の分野にAIの導入を進めるため、今後取り組む施策の方向性などをまとめた行動計画を近く公表する。NHKが5日に伝えた。熊本日日新聞によると、政府は10月に関係する省庁の連絡会議を初めて開き、医療や介護、運輸など人手不足が深刻な分野でのAIの活用を話し合い、年内に行動計画をまとめる方針を示していた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、人口が減る中で、社会に欠かせない仕事の担い手が足りなくなっているという点にある。エッセンシャルサービス<span class="note">（＝医療や介護、物流、電気・水道、防災など、人々の生活と社会を維持するのに欠かせない仕事やサービスのこと）</span>は、止まると多くの人の暮らしに直接影響する。こうした分野では、人手不足<span class="note">（＝仕事に必要な人数に対して、働く人が足りない状態のこと）</span>が深刻になっている。AIが書類作りや予約の受け付け、配送ルートの計算などを手伝えば、働く人が本来の仕事に集中できるようになると期待されている。政府は、来年度からの5年間を「集中投資期間」とする成長戦略の案もまとめている（12月5日既報）。一方で、医療などでAIが判断を誤った場合の責任や、個人情報の扱いをどうするかも課題になる。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261205de86700" target="_blank" rel="noopener">NHK</a> ／ <a href="https://kumanichi.com/articles/2048903" target="_blank" rel="noopener">熊本日日新聞</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>AIに「形を見る力」を——立教大学の研究がAIの世界最高峰の国際会議「NeurIPS 2026」に採択、今日から発表</h3>
+          <p class="lead">立教大学は、大学院人工知能科学研究科の修了生2人と瀧雅人准教授による論文が、AI研究の国際会議「NeurIPS 2026」に採択されたと発表した。AFPBB Newsに掲載された発表によると、物体の「形」よりも色や模様、質感に頼って判断しがちな画像認識AIの偏りを改善する研究だ。会議は12月6日から12日まで、オーストラリアのシドニーなどで開かれ、そこで発表される。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIは人間と違う「ものの見方」をしていることがあるという点にある。人間は、ネコの絵を見るとき、まず耳や体の形で判断する。一方、画像認識AI<span class="note">（＝写真や映像に何が写っているかを見分けるAIのこと）</span>は、毛の模様や色に頼って判断しやすく、少し模様が変わるだけで間違えることがある。研究では、輪郭や動きをとらえるのが得意なイベントカメラ<span class="note">（＝画面全体を一定の間隔で撮るのではなく、明るさが変わった部分だけを記録する特殊なカメラのこと）</span>で学んだAIの知識を、ふつうのカラー画像を扱うAIに受け渡す知識蒸留<span class="note">（＝大きなAIや別のAIが学んだ知識を、別のAIに教え込むように受け渡す技術のこと）</span>という方法を使った。その結果、形を重視し、細かなノイズに強いAIができ、医療画像の認識でも効果を確かめたという。NeurIPS<span class="note">（＝ニューラル情報処理システム学会のこと。AIの分野で世界最高峰とされる国際会議の一つ）</span>への採択は、研究の質の高さを示すものとされる。</p>
+          </div>
+          <div class="meta"><a href="https://www.afpbb.com/articles/-/3656098" target="_blank" rel="noopener">AFPBB News（立教大学の発表）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>「速さより安定」の次世代無線LAN「Wi-Fi 8」、TP-Linkが国内で12モデルを発表——第1弾のルーターは来年1月発売</h3>
+          <p class="lead">ネットワーク機器のティーピーリンクジャパンは2日、次世代の無線LANの規格「Wi-Fi 8」に対応した新製品12モデルを発表した。Impress Watchによると、第1弾となる家庭向けのルーター「Archer 8 Ultra」は、12月14日に予約の受け付けを始め、2027年1月28日に発売する。想定の販売価格は14万800円（税込）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、Wi-Fi 8が、これまでの規格と違って「最高速度」よりも「つながりの安定」を重視しているという点にある。Wi-Fi<span class="note">（＝ケーブルを使わずに、スマホやパソコンをインターネットにつなぐ無線LANの規格のこと。数字が大きいほど新しい世代）</span>は、世代が進むたびに通信の速さを競ってきた。しかし、家の中でスマホやテレビ、家電など多くの機器が同時につながるようになり、途切れにくさの方が大事になってきた。PC Worldなどによると、Wi-Fi 8は、通信が途切れたり遅くなったりするのを減らすことを主な目的に設計されている。ルーター<span class="note">（＝家の中の機器とインターネットの間で、データの通り道を振り分ける機械のこと）</span>だけ新しくしても、スマホなどの側が対応していないと、新しい規格の性能は十分に生かせない。対応するスマホなどは、2027年の早い時期に登場する見込みだという。</p>
+          </div>
+          <div class="meta"><a href="https://www.watch.impress.co.jp/docs/news/2161343.html" target="_blank" rel="noopener">Impress Watch</a> ／ <a href="https://www.pcworld.com/article/3225661/tp-links-first-wi-fi-8-router-promises-speed-and-fewer-dropped-connections.html" target="_blank" rel="noopener">PC World</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>109シネマズ、新たに会員情報約170万件が漏えいの可能性——8日と9日は全館休館</h3>
+          <p class="lead">映画館「109シネマズ」を運営する東急レクリエーションは5日、不正アクセスを受けた影響で、新たに会員の個人情報およそ170万件が漏えいした可能性が高いと発表した。NHKが伝えた。8日と9日は、全館を休館する。同社は12月1日、システムが不正アクセスを受けた可能性があると発表し、KAI-YOUによると、過去のキャンペーンに応募した人の情報が最大で約9万1000件漏れた可能性があるとしていた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、サイバー攻撃の被害は、調べるほど広がることが多いという点にある。不正アクセスを受けた会社は、外部の専門の会社と一緒に、どこから入られ、何を持ち出されたのかを調べる。調査が進むと、最初に分かった範囲よりも被害が大きいと判明することがある。109シネマズは、12月1日夕方からオンラインでのチケットの販売を含むすべてのウェブのサービスを止めており、映画館の営業そのものにも影響が広がった。会員情報<span class="note">（＝会員登録の際に入力した氏名やメールアドレス、電話番号などの情報のこと）</span>が漏れた人には、なりすましやフィッシング<span class="note">（＝実在する会社を装って、パスワードやカード番号などをだまし取ろうとする詐欺のこと）</span>のメールが届くおそれがある。同じパスワードを別のサービスでも使っている人は、変更しておきたい。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261205de86881" target="_blank" rel="noopener">NHK</a> ／ <a href="https://kai-you.net/article/97331" target="_blank" rel="noopener">KAI-YOU</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>11月の国内M&amp;Aは128件、取引総額は約2兆8560億円——三井化学によるJSR買収などが押し上げ</h3>
+          <p class="lead">2026年11月に国内で発表された企業の合併・買収（M&amp;A）は128件で、取引の総額は2兆8560億円だった。M&amp;Aの情報を伝えるDellowsが2日に伝えた。三井化学によるJSRの買収が目立ったほか、ペンタブレット大手のワコムが投資ファンドのMBKパートナーズと組んで株式を非公開にする動きもあった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日本企業が、生き残りや成長のために、ほかの会社と一緒になったり、事業を組み替えたりする動きを強めているという点にある。M&amp;A<span class="note">（＝企業の合併と買収のこと。ほかの会社を買ったり、一緒になったりして、事業を広げたり立て直したりする）</span>は、規模を大きくして競争力を高めたり、足りない技術を手に入れたりするために行われる。三井化学とJSRは、どちらも化学や半導体材料に強い会社だ。MBO<span class="note">（＝マネジメント・バイアウトのこと。会社の経営陣が、投資ファンドなどと組んで自社の株を買い取ること）</span>で非公開化<span class="note">（＝株式市場への上場をやめ、誰でも株を買える状態をなくすこと。株主の目を気にせず、長い目で改革を進めやすくなる）</span>すると、短い期間の業績にとらわれずに経営を立て直しやすくなるとされる。</p>
+          </div>
+          <div class="meta"><a href="https://news.dellows.jp/1483044/" target="_blank" rel="noopener">Dellows</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>中古ブランド品の査定から販売まで一手に、ペンギントレードが約25億円を調達——海外展開を加速</h3>
+          <p class="lead">中古ブランド品の査定や卸売、業者向けのオークション、小売を手がけるペンギントレードは、総額約25億円の資金調達を発表した。Kepple（ケップル）によると、株式の発行で約5億円、金融機関からの借り入れで約20億円を調達した。株式は、XTech Venturesなどが引き受けた。資金は、国内外での出店や仕入れ、在庫の拡充、オークションの運営体制の強化などにあてる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、中古のブランド品の市場が、国内だけでなく海外の買い手も巻き込んで広がっているという点にある。中古品を扱う会社は、品物を仕入れて、本物かどうかや状態を見極める査定<span class="note">（＝品物の価値や状態を調べて、値段を決めること）</span>をし、ほかの業者に売ったり、店で一般の客に売ったりする。ペンギントレードは、仕入れからオークション、店での販売までを1社で担うのが特徴だ。借り入れの割合が大きいのは、在庫を多く持つ商売では、仕入れに多くのお金が必要になるためだ。シリーズB<span class="note">（＝スタートアップの資金調達の段階の一つ。事業がある程度軌道に乗り、本格的に拡大するための資金を集める段階）</span>の調達で、事業の拡大を急ぐ。</p>
+          </div>
+          <div class="meta"><a href="https://kepple.co.jp/articles/ulfc66t67" target="_blank" rel="noopener">Kepple</a> ／ <a href="https://sogyotecho.jp/?p=271860" target="_blank" rel="noopener">創業手帳</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>契約書の管理システムのMNTSQが11.2億円を調達——法務の「守り」の領域へ広げる</h3>
+          <p class="lead">契約書の作成から管理までを支えるシステム「MNTSQ CLM」を提供するMNTSQ（モンテスキュー）は2日、合計11億2000万円の資金調達を発表した。創業手帳によると、資金は、システムを使う部署の拡大や、ガバナンス・リスク・コンプライアンスの領域への展開、海外展開などにあてる。同社によると、MNTSQ CLMは2000社以上に導入されている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、会社が結ぶ大量の契約書が、実は会社のリスクを知るための貴重なデータになるという点にある。大きな会社は、取引先と何千、何万という契約を結んでいる。CLM<span class="note">（＝コントラクト・ライフサイクル・マネジメントのこと。契約書の作成、確認、締結、保管、更新までを一つのシステムでまとめて管理すること）</span>のシステムを使うと、どの契約にどんな条件が入っているかをすぐに調べられる。コンプライアンス<span class="note">（＝法律や社会のルールを守って事業を行うこと）</span>やリスク管理に活用すれば、問題のある契約を早く見つけられる。AIで契約書を読み取る技術が進んだことで、法務の仕事を効率化するサービスへの需要が高まっている。</p>
+          </div>
+          <div class="meta"><a href="https://sogyotecho.jp/?p=271843" target="_blank" rel="noopener">創業手帳</a> ／ <a href="https://dealroom.co/news/177729-mntsq-raises-6-97m-to-push-legal-ai-into-enterprise-governance/" target="_blank" rel="noopener">Dealroom</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>PS5のゲームを手元で遊べる「PlayStation Portal」に新モデル、10日発売——名称は「プレーヤー」に、本体ストレージを追加</h3>
+          <p class="lead">ソニー・インタラクティブエンタテインメントの携帯型の機器「PlayStation Portal」の新しいモデル「PlayStation Portal プレーヤー ミッドナイトブラック 日本語専用」が、12月10日に発売される。電撃オンラインによると、希望小売価格は3万9980円（税込）。名前が「リモートプレーヤー」から「プレーヤー」に変わり、本体にストレージ（データの保存場所）が加わった。容量は公表されていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、これまでのPlayStation Portalが、家にあるPS5の画面を手元に「飛ばして」遊ぶ機器だったという点にある。リモートプレイ<span class="note">（＝家にあるゲーム機で動いているゲームを、インターネットなどを通じて別の画面で操作して遊ぶこと）</span>専用だったため、PS5がないと使えなかった。名前から「リモート」が外れ、本体にストレージ<span class="note">（＝データを保存しておくための記憶装置のこと）</span>が加わったことで、使い方が広がるのではないかと注目されている。ただ、本体だけで何ができるようになるのかは、本稿の時点で確認できていない。ゲームの映像をインターネット経由で送るクラウドゲーム<span class="note">（＝ゲームを手元の機器ではなく、遠くにあるサーバーで動かし、映像だけを送って遊ぶ仕組みのこと）</span>の広がりとともに、専用機の役割も変わりつつある。</p>
+          </div>
+          <div class="meta"><a href="https://dengekionline.com/article/202611/93465" target="_blank" rel="noopener">電撃オンライン</a> ／ <a href="https://gamewith.jp/ps5/article/show/4430" target="_blank" rel="noopener">GameWith</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>Wi-Fi 8ルーター「Archer 8 Ultra」、10Gbpsの有線ポートを2つ備える——14日から予約</h3>
+          <p class="lead">ティーピーリンクジャパンが発表したWi-Fi 8対応のルーター「Archer 8 Ultra」は、3つの周波数帯を使うトライバンドで、最大で毎秒約19ギガビットの通信に対応する。Impress Watchによると、有線の接続口として、10Gbpsのものを2つ、2.5Gbpsのものを4つ、1Gbpsのものを1つ備える。予約は12月14日に始まり、発売は2027年1月28日。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、高性能なルーターの価値が、無線の速さだけでなく、有線の接続口の多さや速さにもあるという点にある。トライバンド<span class="note">（＝電波の周波数の帯を3つ使い分けて、多くの機器が同時につながっても混み合いにくくする仕組みのこと）</span>は、家族がそれぞれ動画を見たりゲームをしたりしても速度が落ちにくい。Gbps<span class="note">（＝ギガビーピーエスのこと。1秒間に送れるデータの量を表す単位で、数字が大きいほど速い）</span>の数字が大きい有線の接続口は、10ギガの光回線を契約している家庭や、パソコンと大容量のデータをやりとりする人に向いている。14万円を超える価格は一般の家庭向けとしては高く、まずは最新の機器にこだわる人向けの製品といえる。Wi-Fi 8そのものについては、本日の科学／テック面で詳しく紹介している。</p>
+          </div>
+          <div class="meta"><a href="https://www.watch.impress.co.jp/docs/news/2161343.html" target="_blank" rel="noopener">Impress Watch</a> ／ <a href="https://k-tai.watch.impress.co.jp/docs/news/2161367.html" target="_blank" rel="noopener">ケータイ Watch</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>ロシア、英仏首脳の電話会談の「記録」とされる怪文書で両国の大使を呼び出し——英仏は「偽物」と非難</h3>
+          <p class="lead">ロシア外務省は3日、フランスのマクロン大統領と英国のバーナム首相が10月に行ったとされる電話会談の「記録」をめぐり、両国の大使を呼び出して抗議した。AFP通信によると、英国とフランスは4日、ロシアがウクライナの和平に向けた取り組みから注意をそらすために「時間稼ぎの戦術」を使っていると非難した。EUの欧州委員会も、この文書を「ロシアのプロパガンダの常とう手段そのもの」と批判した。英仏は、文書が本物であることを否定している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、出どころの分からない文書が、国と国の正式な抗議にまで使われたという点にある。ロシアの独立系メディアのメドゥーザなどによると、文書には、英仏がウクライナでの戦争を長引かせようとしていることや、ロシアの飛び地カリーニングラードの封鎖などが書かれていたとされる。文書は、ネット上の投稿サイトに匿名で最初に投稿されたとみられ、ロイター通信も本物かどうかを確認できていないという。大使の呼び出し<span class="note">（＝相手の国の大使を自国の外務省に呼んで、正式に抗議や説明を求めること。強い不満を示す外交の手段）</span>は、重い意味を持つ。偽情報<span class="note">（＝事実ではない情報のこと。わざと広めて世論を動かそうとする場合もある）</span>を使って相手を揺さぶる情報戦<span class="note">（＝武器ではなく、情報を使って相手の国の世論や判断を混乱させようとする争いのこと）</span>が、ウクライナの和平をめぐる駆け引きの中で続いている。</p>
+          </div>
+          <div class="meta"><a href="https://www.afpbb.com/articles/-/3665792" target="_blank" rel="noopener">AFPBB News</a> ／ <a href="https://www.afpbb.com/articles/-/3665794" target="_blank" rel="noopener">AFPBB News</a> ／ <a href="https://meduza.io/en/news/2026/12/03/russia-summoned-the-french-and-british-ambassadors-to-its-foreign-ministry-over-a-fake-macron-burnham-conversation-about-blockading-crimea-and-the-baltic-exclave-of-kaliningrad" target="_blank" rel="noopener">Meduza</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>米当局、ロシア国営テレビの記者をワシントンで拘束——ロシアは「報道への圧力」と反発</h3>
+          <p class="lead">米国の当局は、ロシアの国営テレビ「チャンネル・ワン」のミハイル・アキンチェンコ記者を首都ワシントンで拘束した。ロシアの独立系メディアのメドゥーザなどによると、米国土安全保障省は、連邦捜査局（FBI）の協力を得て記者を逮捕したと説明し、米国の制裁の対象になっているロシアの放送局で働いていたことに触れた。AFP通信によると、強制送還の手続きに入る。ロシア側は、記者の活動を妨げるものだと反発し、即時の釈放を求めている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、米国とロシアの対立の中で、お互いの国の記者が「駆け引きの材料」になりやすいという点にある。ロシアでは、米紙の記者が拘束され、のちに米ロの間の囚人の交換で解放されたことがある。今回、ロシア側は「対抗措置」を示唆しており、ロシアで働く米国の記者などに影響が出ないかが心配されている。制裁<span class="note">（＝国際的なルールに反したとされる国や組織に対して、取引の禁止や資産の凍結などの罰を与えること）</span>の対象の放送局で働くことが、どこまで拘束の理由になるのかは、本稿の時点で確認できていない。強制送還<span class="note">（＝国が、滞在の資格がないなどとされた外国人を、本人の意思に関係なく国外に出すこと）</span>をめぐる今後の米ロの応酬に注目が集まる。</p>
+          </div>
+          <div class="meta"><a href="https://www.afpbb.com/articles/-/3665610" target="_blank" rel="noopener">AFPBB News</a> ／ <a href="https://meduza.io/en/news/2026/12/03/moscow-accuses-u-s-of-obstructing-journalism-after-homeland-security-detained-a-reporter-for-russian-state-tv-s-channel-one" target="_blank" rel="noopener">Meduza</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>井上尚弥とバム・ロドリゲスの対戦交渉が難航——ファイトマネーをめぐり「破談へ」との米報道も</h3>
+          <p class="lead">ボクシングの井上尚弥と、米国のジェシー“バム”ロドリゲスとの対戦をめぐる交渉が難航している。中日スポーツによると、米メディアは「井上尚弥VSバム、破談へ。両陣営が非難の応酬」の見出しで報じた。東京スポーツによると、両陣営は来年3月の対戦を目指して交渉していたが、バム本人はSNSに「逃げ回っていてはこんな結果は残せない」と投稿し、対戦を避けているとの見方に反論した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ボクシングの大きな試合が、強さだけでなくお金の条件で決まることが多いという点にある。ファイトマネー<span class="note">（＝ボクサーが試合に出ることで受け取る報酬のこと。人気や実績、試合の重要さによって大きく変わる）</span>は、両陣営が交渉して決める。井上は、軽い階級で世界の頂点に立つ日本のスター選手で、バムは、それより軽い階級で複数の王座を手にしてきた実力者だ。バムが階級を上げて井上に挑むことになるため、陣営は、そのリスクに見合う報酬を求めているとされる。階級<span class="note">（＝ボクシングで、体重ごとに分けられたクラスのこと。階級を上げると、体の大きな相手と戦うことになる）</span>をまたぐ「夢の対戦」が実現するかどうかは、本稿の時点で決まっていない。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/501f4571f22d0dfb6a4fc9d4b46bee79289e5e9a" target="_blank" rel="noopener">中日スポーツ（Yahoo!ニュース）</a> ／ <a href="https://www.tokyo-sports.co.jp/articles/-/412253" target="_blank" rel="noopener">東京スポーツ</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>阪神・大竹耕太郎が契約更改——移籍後初の負け越しも、4年連続の防御率2点台</h3>
+          <p class="lead">プロ野球・阪神は5日、大竹耕太郎投手の契約更改を発表した。ベースボールチャンネルによると、大竹投手は今季、阪神に移ってから初めて負け越したが、防御率は2023年から4年連続で2点台を保った。来季の年俸は、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、大竹投手が「現役ドラフト」で移籍して花開いた選手だという点にある。大竹投手はもともとソフトバンクの左腕で、出場の機会が少なかったが、2022年の現役ドラフト<span class="note">（＝出場の機会が少ない選手に、ほかの球団で活躍するチャンスを与えるため、各球団が選手を出し合って指名し合う仕組みのこと）</span>で阪神に移ってから、先発投手として活躍してきた。防御率<span class="note">（＝投手が9イニングを投げたときに、平均で何点取られるかを表す数字のこと。低いほど優れている）</span>が2点台なら、先発投手として十分に安定した成績とされる。勝ち負けは打線の援護にも左右されるため、防御率の方が投手の実力を表しやすいとされる。12月は契約更改が最も盛んな時期で、各球団で更改が続いている（12月5日既報）。</p>
+          </div>
+          <div class="meta"><a href="https://www.baseballchannel.jp/npb/304739/" target="_blank" rel="noopener">ベースボールチャンネル</a> ／ <a href="https://www.baseballchannel.jp/npb/304736/" target="_blank" rel="noopener">ベースボールチャンネル</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">21世紀枠と秋の振り返り2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>21世紀枠の都府県推薦46校のうち、私立はわずか8校——その一つが埼玉の山村学園</h3>
+          <p class="lead">来春の選抜高校野球大会の21世紀枠をめぐり、全国の都道府県の高野連が推薦した46校のうち、国公立を除く私立の高校は8校にとどまる。高校野球ドットコムによると、埼玉県から推薦された山村学園（11月28日既報）はその1校で、関東では私立が5校と、昨年の3校から増えた。12月11日に全国9地区の候補校が選ばれ、来年1月29日の選考委員会で出場する2校が決まる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、21世紀枠に選ばれる学校は、これまで公立校が多かったという点にある。21世紀枠<span class="note">（＝選抜高校野球大会で、成績に加えて、困難の克服や地域への貢献、文武両道などを評価して選ばれる特別な出場枠のこと）</span>は、練習の環境が恵まれない中で努力している学校などに、甲子園へのチャンスを広げるためにできた。私立校は、設備や選手の集め方で有利とみられやすく、推薦されにくい傾向がある。その中で山村学園が推薦されたのは、秋の県大会で準優勝した実力に加え、学校の取り組みが評価されたためとみられる。地区候補<span class="note">（＝全国9つの地区から1校ずつ選ばれる、21世紀枠の最終候補のこと）</span>に残れるかが、まず注目される。</p>
+          </div>
+          <div class="meta"><a href="https://www.hb-nippon.com/articles/19386" target="_blank" rel="noopener">高校野球ドットコム</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>秋の県大会を振り返る——浦和学院と昌平は準々決勝で敗れ「センバツ絶望的」、冬の巻き返しへ</h3>
+          <p class="lead">今秋の埼玉県大会の準々決勝では、強豪の浦和学院が山村学園に0-1で敗れ、昌平も西武台に逆転負けした。高校野球ドットコムは当時、両校について「センバツ絶望的」と伝えた。一方、花咲徳栄は2年連続、浦和実は2年ぶりに4強に進んだ。大会は西武台の初優勝で幕を閉じた（10月7日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、秋の大会の結果が、翌春のセンバツに出られるかどうかに直結するという点にある。センバツ<span class="note">（＝毎年3月に甲子園で開かれる選抜高校野球大会のこと。夏の大会と違い、前の年の秋の大会の成績などをもとに出場校が選ばれる）</span>は、秋の県大会で勝ち進んだ学校が出る関東大会などの成績をもとに選ばれる。準々決勝で負けると関東大会に進めず、一般の枠での出場はほぼなくなる。浦和学院は今年の春の県大会で優勝し、夏も決勝まで進んだ埼玉の強豪だ。12月からは対外試合が禁止される期間<span class="note">（＝12月から翌年3月上旬まで、ほかの学校との練習試合や大会を行わない期間のこと）</span>に入っており（12月1日既報）、各校は体づくりに励む。来年の春と夏に向けて、勢力図がどう変わるかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/0b80c123885b01bfff5416f6f961d20550d57dea" target="_blank" rel="noopener">高校野球ドットコム（Yahoo!ニュース）</a> ／ <a href="https://www.hb-nippon.com/articles/13088" target="_blank" rel="noopener">高校野球ドットコム</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
