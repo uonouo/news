@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月8日（火）・第96号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 政治</span>
+          <h3>高市内閣の支持率55.5％、前回から9.4ポイント下落——JNN世論調査、不支持は40.8％に</h3>
+          <p class="lead">JNNが12月5日と6日に行った世論調査で、高市内閣を「支持する」と答えた人は55.5％で、前回の調査から9.4ポイント下がった。Yahoo!ニュースなどが伝えた。「支持しない」は40.8％で、8.3ポイント上がった。女性自身によると、毎日新聞が11月28日と29日に行った調査では、支持率は41％で、不支持率の45％を3か月ぶりに下回った。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、これまで高い支持を集めてきた高市内閣に、陰りが見え始めているという点にある。支持率<span class="note">（＝世論調査で、今の内閣を「支持する」と答えた人の割合のこと。政権の勢いを測る目安になる）</span>は、調査する会社や質問の仕方によって数字が違うため、同じ調査の中での「上がり下がり」を見ることが大切だ。今回、関芳弘文部科学相の政治資金パーティーの問題（12月1日既報）や、食料品の消費税を下げる法案の審議の停滞などが続いていた。不支持<span class="note">（＝世論調査で、今の内閣を「支持しない」と答えること）</span>が支持を上回ると、政権の運営が苦しくなり、党の中からも批判が出やすくなる。会期末の12日を前に、国会での与野党の攻防にも影響しそうだ。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/pickup/6605300" target="_blank" rel="noopener">Yahoo!ニュース（JNN）</a> ／ <a href="https://news.yahoo.co.jp/articles/abdd496e055c2bb1dd14aa1d28655426dfda4f7f" target="_blank" rel="noopener">女性自身（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 経済</span>
+          <h3>日経平均は続落、321円安の5万9623円——一時6万700円台に上がるも、AI・半導体株に売り</h3>
+          <p class="lead">週明け7日の東京株式市場で、日経平均株価は前の取引日より321円37銭（0.54％）安い5万9623円36銭で取引を終え、続落した。株探によると、取引の始まり直後には一時6万700円台まで上がったが、その後はAIや半導体に関連する株の一部が売られた。前の週末の米国市場では、エヌビディアや米オープンAIをめぐる報道で、AI関連の株を中心に売りが出ていた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日本の株価が、米国のAI関連の企業の動きに強く左右されるようになっているという点にある。オープンAIの売上が社内の目標を下回っているとの報道（12月5日既報）や、エヌビディアが四半期報告書を期限までに出せなかった問題（12月7日既報）が、AIへの期待に冷や水を浴びせた。日本でも、ソフトバンクグループや東京エレクトロンなどの半導体関連の株が、日経平均を大きく動かす。日経平均<span class="note">（＝東京証券取引所に上場する代表的な225社の株価をもとに計算する、日本の株式市場の代表的な指標のこと）</span>は、6万円の大台<span class="note">（＝6万円や1万円など、切りのよい区切りの数字のこと。市場の雰囲気を測る目安として意識されやすい）</span>をはさんだ一進一退が続いている。今週は米国の金利を決める会合もあり、値動きが大きくなるおそれがある。</p>
+          </div>
+          <div class="meta"><a href="https://kabutan.jp/news/marketnews/?b=n202612071263" target="_blank" rel="noopener">株探</a> ／ <a href="https://www.niigata-nippo.co.jp/articles/-/956764" target="_blank" rel="noopener">新潟日報（共同通信）</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          高市内閣の支持率が大きく下がりました。会期末まで残りわずかの国会がどう動くか、注目の1週間です。西日本では今日8日にかけて大雨のおそれが続いています。山や川の近くの方は、引き続き気をつけてください。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>前線が8日にかけて停滞、西日本で大雨続く——熊本や鹿児島で土砂災害に厳重警戒、愛媛や島根でも激しい雨のおそれ</h3>
+          <p class="lead">前線が8日にかけて日本付近に停滞し、西日本を中心に大雨が続いている。NHKによると、7日朝には鹿児島県の一部の地域に「レベル4」の土砂災害と大雨の危険警報が出された。熊本県では、地盤が緩んでいる所があるとして、土砂災害への厳重な警戒が呼びかけられた。愛媛県南予では7日夜遅くから8日明け方にかけて警報級の大雨になるおそれがあり、島根県でも雷を伴う激しい雨が見込まれている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、雨が何日も続くと、雨が弱まった後も土砂災害の危険が残るという点にある。6日には西日本で12月としては記録的な暖かさと大雨になり（12月7日既報）、すでに多くの雨が降った地域がある。土の中に水がたまると、少しの雨でも崖が崩れやすくなる。「レベル4」<span class="note">（＝5段階の警戒レベルのうち、危険な場所にいる人全員が避難すべきとされる段階のこと）</span>の危険警報<span class="note">（＝災害の危険が非常に高まったときに気象台が出す新しい名前の警報のこと）</span>が出たら、ためらわずに避難することが求められる。12月の大雨は珍しく、冬の夜は暗く寒いため、早めの行動が大切だ。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261207de87443" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261207de87906" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261207de87531" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261207de87612" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>カキの大量死を受け、広島の3市が養殖の抜本的な見直しを求める要望へ</h3>
+          <p class="lead">広島県で養殖されているカキが大量に死んでいる問題を受けて、県内の3つの市が、カキの養殖のあり方を抜本的に見直すよう求める要望を行う。NHKが7日に伝えた。広島市議会の意見書によると、今年9月以降、養殖のカキが大量に死ぬ被害が出ており、原因の早い解明と、養殖業者が経営を続けられる環境づくりが求められている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、広島県が日本一のカキの産地で、カキの被害が地域の経済に大きく響くという点にある。広島県は、海の水温が高く、塩分も濃い状態に同時にさらされたことで、カキが生理障害<span class="note">（＝生き物の体の働きがうまくいかなくなり、弱ったり死んだりすること）</span>を起こしたと推定している。地球温暖化で海の水温が上がると、これまでのやり方では養殖が難しくなるおそれがある。養殖<span class="note">（＝魚や貝などを、いけすや筏（いかだ）などで人の手で育てること）</span>の方法や場所を見直すには、国や県の支援も欠かせない。冬はカキの最盛期で、値段や品不足など、消費者にも影響が出るかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261207de87887" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.city.hiroshima.lg.jp/_res/projects/default_project/_page_/001/039/531/ikensho-046.pdf" target="_blank" rel="noopener">広島市議会</a> ／ <a href="https://www.pref.hiroshima.lg.jp/uploaded/attachment/671641.pdf" target="_blank" rel="noopener">広島県</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 政治</span>
+          <h3>高市首相、関文科相の罷免は「いま、その予定はない」——消費減税法案の参院特別委で野党が追及</h3>
+          <p class="lead">食料品の消費税を下げる法案を審議する参議院の特別委員会が7日、高市首相が出席して開かれた。朝日新聞によると、首相は、関芳弘文部科学相を罷免する考えがあるかを問われ、「いま、その予定はない」と否定した。首相は、関氏が国会や記者会見で、できる限りの説明をしてきたとも述べた。立憲民主党の小西洋之氏の質問に答えた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、関文科相の問題が、消費減税の法案の審議にまで影響しているという点にある。野党は、関氏が開いた政治資金パーティー<span class="note">（＝政治家が、資金を集めるために開く会合のこと。参加する企業や個人から、パーティー券の代金として資金を受け取る）</span>に招かれた官僚と、参加した企業の関係を問題にしている。罷免<span class="note">（＝首相が、大臣をその職から辞めさせること）</span>を求める野党に対し、首相は応じない姿勢を示した。法案は、食料品の消費税率を2027年4月から2年間、8％から1％に下げる内容で、会期末の12日までの成立が焦点だ。会期の延長も確実な情勢と伝えられている（12月6日既報）。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/739925cb8143cfc95a00184d79292dbea91c2220" target="_blank" rel="noopener">朝日新聞（Yahoo!ニュース）</a> ／ <a href="https://sp.m.jiji.com/article/show/3925566" target="_blank" rel="noopener">時事通信</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 経済</span>
+          <h3>来年の食品値上げ、4月までにすでに4144品目——12月は167品目、うち調味料が132品目</h3>
+          <p class="lead">食品の値上げの動きを調べている調査によると、2027年の食品の値上げは、4月までにすでに4144品目が判明している。共同通信PRワイヤーで公表された資料によると、12月に値上げされる食品は167品目で、そのうち132品目が調味料だった。来年1月からは、飲料や菓子、パンなどの値上げも予定されている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、値上げの波が、来年も続く見通しだという点にある。値上げの主な理由は、原材料の値上がりや、包装の資材、物を運ぶ費用、人件費<span class="note">（＝働く人に払う給料などの費用のこと）</span>の上昇だ。円安<span class="note">（＝円の価値がほかの通貨に比べて下がること。輸入品の値段が上がりやすくなる）</span>が続くと、海外から仕入れる原材料が高くなり、値上げにつながりやすい。食料品の消費税を下げる法案が成立すれば、2027年4月から店で払う金額は下がる見込みだが、値上げが続けば効果が薄れるおそれもある。家計の負担をどう和らげるかが、政治の大きな課題になっている。</p>
+          </div>
+          <div class="meta"><a href="https://kyodonewsprwire.jp/corp/shioj/12770/" target="_blank" rel="noopener">共同通信PRワイヤー</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>名古屋大学とパナソニックHD、縦型の窒化ガリウム半導体でEVの走行実証に「世界で初めて」成功</h3>
+          <p class="lead">名古屋大学は4日、パナソニックホールディングスとの共同研究で、縦型の窒化ガリウム（GaN）のパワー半導体を使って電気自動車（EV）を走らせる実証に、世界で初めて成功したと発表した。マイナビニュースによると、ノーベル物理学賞を受賞した天野浩特別教授らのグループが、出力50kVAのインバーターを開発し、EVのモーターの制御に使った。200アンペアの大きな電流を流しながら、電気の損失を抑えられるという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、EVの電気をむだなく使うために、半導体の素材を変えようとしているという点にある。パワー半導体<span class="note">（＝電気の流れを切り替えたり、電圧や電流の大きさを変えたりして、電力を効率よく制御する半導体のこと）</span>は、今はシリコンという素材で作られることが多い。窒化ガリウム<span class="note">（＝ガリウムと窒素からなる素材のこと。青色LEDにも使われ、電気の損失が少ないパワー半導体の素材として期待されている）</span>を使えば、熱として失われる電気が減り、部品を小さく軽くできる。インバーター<span class="note">（＝電池から出る直流の電気を、モーターを回すための交流の電気に変える装置のこと）</span>が小さくなれば、EVの航続距離を延ばすことにもつながる。天野氏らは2019年にも、横型のGaNを使ってEVを動かしており、今回はより大きな電流に向く「縦型」での成功となった。</p>
+          </div>
+          <div class="meta"><a href="https://news.mynavi.jp/techplus/article/20261204-5481223/" target="_blank" rel="noopener">マイナビニュース</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>会話を録音してAIが文字起こし・要約、Nothingのイヤホン「Ear (note)」が今日8日に登場</h3>
+          <p class="lead">英国のNothingは、録音した音声をAIで文字に起こし、要約できるイヤホン「Ear (note)」を発表した。デジタルトゥデイによると、対面での会話や電話、オンライン会議、音声のメモを記録でき、発売日は12月8日とされる。イヤホンを着けると通話や会議を録音し、充電ケースを机に置くと、ケースのマイクが部屋の中の会話を録音する仕組みだ。価格は、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIで会議の記録を自動で作る「AIボイスレコーダー」が新しい製品の分野として広がっているという点にある。文字起こし<span class="note">（＝録音した話し声を、文字の文章に書き起こすこと）</span>は、これまで人が時間をかけて行っていたが、AIを使えば数分で終わる。イヤホンに録音の機能を組み込めば、専用の機器を持ち歩かずに済む。一方で、相手に知らせずに会話を録音することには、プライバシー<span class="note">（＝個人の私生活や個人に関する情報を、他人に勝手に知られたり使われたりしない権利のこと）</span>の面で問題がある。録音する際は、相手の同意を得るなどのマナーが求められる。</p>
+          </div>
+          <div class="meta"><a href="https://www.digitaltoday.co.kr/jp/view/131054/nothing-unveils-ear-note-ai-earbuds-that-record-meetings-and-calls" target="_blank" rel="noopener">デジタルトゥデイ</a> ／ <a href="https://9to5google.com/2026/11/24/nothing-ear-note-ai-recorder-teaser/" target="_blank" rel="noopener">9to5Google</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>サイバー攻撃による情報漏えい、今年は10月末までに約3.8億件——すでに去年1年間の約7.6倍</h3>
+          <p class="lead">調査会社のMM総研によると、国内でサイバー攻撃によって漏えいした情報の件数は、今年は10月31日までに3億7621万件にのぼり、2025年の1年間の4953万件の約7.6倍に達した。Web担当者Forumが伝えた。10月だけで1億8544万件と、1〜10月の合計の約半分を占めた。パスワードなどの認証情報の漏えいも、延べ約1億6100万件と、去年の約31倍に増えた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、1回の攻撃で漏れる情報の量が、桁違いに大きくなっているという点にある。事案の数は去年の約1.5倍だが、漏えいの件数は約7.6倍に増えた。多くの企業から預かった情報を扱うサービスが狙われると、1回で数千万件の情報が漏れることがある。今月だけでも、メール配信サービスのアララで約8200万件（12月6日既報）、映画館の109シネマズで約170万件（12月6日既報）の漏えいが明らかになった。認証情報<span class="note">（＝IDやパスワードなど、本人であることを確かめるための情報のこと）</span>が漏れると、別のサービスにも不正にログインされるおそれがある。同じパスワードを使い回さないことや、2段階認証<span class="note">（＝パスワードに加えて、スマホに届く番号なども入力して本人確認をする仕組みのこと）</span>を使うことが身を守る基本になる。なお、この集計には漏えいした可能性があるものも含まれている。</p>
+          </div>
+          <div class="meta"><a href="https://webtan.impress.co.jp/n/2026/11/11/53577" target="_blank" rel="noopener">Web担当者Forum</a> ／ <a href="https://www.itmedia.co.jp/mobile/spv/2611/04/news072.html" target="_blank" rel="noopener">ITmedia</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>「auひかり」が来年1月から値上げ、年間でおよそ4000円の負担増——通信や物流でも値上げ相次ぐ</h3>
+          <p class="lead">KDDIの光回線サービス「auひかり」が、2027年1月から値上げされる。アスキーによると、対象のプランでは月額の利用料が330円上がり、1年間でおよそ4000円の負担増になる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、食品だけでなく、通信などの「毎月払うサービス」でも値上げが広がっているという点にある。光回線<span class="note">（＝光ファイバーのケーブルを使ったインターネットの回線のこと。速くて安定しているため、家庭のネット接続で広く使われている）</span>の会社は、設備の維持や電気代、人件費の上昇を理由に料金を見直している。毎月の値上げ額は小さく見えても、1年、数年と積み重なると大きな負担になる。固定費<span class="note">（＝通信費や家賃、サブスクの料金など、毎月決まって出ていく費用のこと）</span>を見直すときは、使っていないオプションがないかや、ほかの会社との料金の比較を確かめておきたい。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/739bc427f817472ce5d7589aa86b522ef3eda838" target="_blank" rel="noopener">アスキー（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>日本円のステーブルコインを発行するJPYC、横浜銀行グループから3億円の融資を受ける</h3>
+          <p class="lead">日本円と連動する「ステーブルコイン」を発行するJPYCは、横浜銀行グループのベンチャーキャピタル、横浜キャピタルから、総額3億円の新株予約権付きの融資を受けた。創業手帳などが伝えた。ペイメントナビによると、JPYCは4月にも横浜キャピタルから出資を受けており、資金面と資本面の両方で横浜銀行グループの支援を受ける形になる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、銀行のグループが、新しいデジタルのお金の会社を支え始めているという点にある。ステーブルコイン<span class="note">（＝1コイン＝1円のように、法定通貨と価値が連動するように作られたデジタルの通貨のこと。値動きの激しい暗号資産と違い、価値が安定している）</span>は、ネット上での支払いや送金を安く速くできると期待されている。新株予約権付きの融資<span class="note">（＝お金を貸すと同時に、将来その会社の株を決められた値段で買える権利をつける資金の出し方のこと）</span>は、貸す側にとって、会社が成長すれば株主になれる利点がある。JPYCは、日本円のステーブルコインの普及と、ブロックチェーン上での金融サービスの実用化に資金をあてる方針だ。</p>
+          </div>
+          <div class="meta"><a href="https://sogyotecho.jp/?p=271767" target="_blank" rel="noopener">創業手帳</a> ／ <a href="https://paymentnavi.com/?p=187142" target="_blank" rel="noopener">ペイメントナビ</a> ／ <a href="https://thebridge.jp/2026/12/jpyc-yokohama-capital-loan" target="_blank" rel="noopener">BRIDGE</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>先週のスタートアップの資金調達、核融合や中古品から小さな「種まき」の調達まで——Compalyzeまとめ</h3>
+          <p class="lead">企業の情報を集めるCompalyzeは、11月28日から12月4日までの1週間に公表された国内の資金調達をまとめた。核融合のスターライトエンジンの25.45億円（12月7日既報）や、ペンギントレードの約25億円（12月6日既報）といった大きな案件のほか、biontoの8000万円、グッドバトンの1億円、MIXIなどからの2億円といった比較的小さな調達も並んだ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、スタートアップの資金調達には、会社の成長の段階に応じて大きさの違う「段階」があるという点にある。設立したばかりの会社は、数千万円から1億円程度のシード<span class="note">（＝会社を立ち上げたばかりの、最初の段階の資金調達のこと。「種（シード）まき」にたとえられる）</span>の調達で、まず製品を作る。事業が軌道に乗ると、数億円から数十億円のシリーズA、Bと、より大きな調達に進む。大きな案件ばかりが話題になりがちだが、小さな調達の数は、新しい会社がどれだけ生まれているかを示す目安になる。なお、Compalyzeの集計には、借り入れによる調達も含まれている。</p>
+          </div>
+          <div class="meta"><a href="https://compalyze.co.jp/journal/weekly-funding-20261128" target="_blank" rel="noopener">Compalyze</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>ニコンのAPS-Cミラーレス上位機「Z70」、12月25日発売——約4102万画素、最高約120コマ/秒の連写</h3>
+          <p class="lead">ニコンは、APS-Cサイズのセンサーを積んだミラーレスカメラの上位機「Z70」を12月25日に発売する。リアルサウンドによると、APS-Cのミラーレスカメラとして世界最高の約4102万画素で、最高で1秒間に約120コマの連続撮影ができる。デジカメWatchによると、約120コマ/秒で撮る場合は画面の中央を切り出す形になり、記録される画素数は約690万画素になる。日本での予約は12月10日午前10時から始まる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、「速さ」と「細かさ」の両立が、カメラの大きな課題になっているという点にある。APS-C<span class="note">（＝カメラのセンサー（光を受ける部品）の大きさの規格の一つ。フルサイズより小さく、カメラを小さく安くしやすい）</span>は、野鳥や飛行機、モータースポーツのように、遠くのものを大きく写したい人に向いている。連写<span class="note">（＝シャッターを押している間、続けて何枚も写真を撮ること。動きの速い被写体の決定的な瞬間をとらえやすい）</span>のコマ数が多いと、決定的な瞬間を逃しにくい。ただし、最高速度で撮るときは画素数が大きく減るため、カタログの数字だけでなく条件も確かめたい。同じ時期には富士フイルムの「X-T6」も発売され（12月7日既報）、年末のカメラ商戦が盛り上がりそうだ。</p>
+          </div>
+          <div class="meta"><a href="https://realsound.jp/tech/2026/12/post-2603093.html" target="_blank" rel="noopener">リアルサウンド</a> ／ <a href="https://dc.watch.impress.co.jp/docs/news/2161541.html" target="_blank" rel="noopener">デジカメWatch</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>耳をふさがないイヤーフック型、BONXの通話用ヘッドセット「Grip2」が12月中に発売——1万7600円</h3>
+          <p class="lead">仲間とのグループ通話に使う機器を手がけるBONXは、新しいヘッドセット「BONX Grip2」を12月中に日本で発売する。ノートブックチェックなどによると、価格は1万7600円（税込）。耳をふさがないオープンイヤーの構造と、耳に掛けるイヤーフック型を新たに採用し、重さは約12グラム。連続通話の時間は、前の機種の約7時間から最大10時間に延びた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、「周りの音を聞きながら話せる」ことが、仕事や遊びの場で求められているという点にある。BONXの製品は、スキーやスノーボードの仲間との会話や、店舗や工場で働く人どうしの連絡に使われている。オープンイヤー<span class="note">（＝耳の穴をふさがずに音を聞く方式のこと。周りの音も聞こえるため、安全を確かめながら使える）</span>の構造なら、お客さんの声や車の音にも気づける。防水・防じんの性能を示すIP55<span class="note">（＝ほこりが入りにくく、あらゆる方向からの水の噴射にも耐えられる程度の性能を示す規格のこと）</span>にも対応し、屋外でも使いやすい。発売の正確な日付は、本稿の時点で確認できていない。</p>
+          </div>
+          <div class="meta"><a href="https://notebookcheck.net/Bonx-Grip2-Bluetooth-headset-offers-10-hour-talk-time.1464460.0.html" target="_blank" rel="noopener">Notebookcheck</a> ／ <a href="https://smartscope.blog/blog/bonx-grip2-december-2026-release-date-key-changes-2026/" target="_blank" rel="noopener">SmartScope</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>レバノンでヒズボラ支持者の抗議が広がる——政府の決定に反発、軍と衝突も</h3>
+          <p class="lead">レバノンで、イスラム教シーア派の組織ヒズボラの支持者による政府への抗議が続いている。アル・モニターなどによると、政府が12月1日に、ヒズボラに関係する爆発物の密輸事件の被告13人を、特別な裁判所に送ると決めたことがきっかけだ。ヒズボラは、この決定を「反逆」だと非難した。4日には「怒りの日」と名付けた抗議が4日連続で行われ、首都ベイルートの主要な道路や空港の近くが封鎖され、レバノン軍とヒズボラの支持者が衝突した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ヒズボラが、レバノンの中で「国の中の国」とも呼ばれるほど大きな力を持つ組織だという点にある。ヒズボラ<span class="note">（＝レバノンのイスラム教シーア派の政治・軍事組織のこと。イランの支援を受け、独自の武装部隊を持つ）</span>は、政党として議会に議席を持つ一方で、国の軍とは別に武器を持ち、イスラエルと何度も戦ってきた。レバノン政府は、ヒズボラの武装解除<span class="note">（＝武装した組織から武器を取り上げ、戦う力をなくすこと）</span>を進めようとしており、両者の対立が強まっている。レバノンの政情が不安定になれば、イスラエルとの停戦にも影響するおそれがある。</p>
+          </div>
+          <div class="meta"><a href="https://www.al-monitor.com/originals/2026/12/anti-government-protesters-gather-across-lebanon-day-rage-called-hezbollah" target="_blank" rel="noopener">Al-Monitor</a> ／ <a href="https://www.cyprus-mail.com/2026/12/04/anti-government-protesters-gather-across-lebanon-in-day-of-rage-called-by-hezbollah" target="_blank" rel="noopener">Cyprus Mail</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>米FOMCが9〜10日に開催へ——雇用の悪化で「追加利上げ」の観測が後退、ドル円は160円台</h3>
+          <p class="lead">米国の中央銀行にあたるFRBは、12月9日と10日に金利を決める会合（FOMC）を開く。外為どっとコムによると、11月の米国の雇用者数が6000人減ったにもかかわらず、ドル円は1ドル＝160円台で推移しており、FOMCの判断が焦点となっている。ダイヤモンド・ザイによると、雇用統計の悪化を受けて、FRBが来年さらに金利を引き上げるとの観測は後退した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、米国の金利の行方が、円相場や日本の株価を大きく動かすという点にある。FRBは今年9月に利上げをしており、市場では、さらに利上げをするかどうかが注目されてきた（12月6日既報）。FOMC<span class="note">（＝米連邦公開市場委員会のこと。FRBが政策金利を決めるために定期的に開く会合）</span>で利上げが見送られれば、米国の金利が上がりにくくなり、ドルを買う動きが弱まる可能性がある。一方、日本銀行も17〜18日に会合を開き、利上げするとの見方が強い（12月7日既報）。日米の中央銀行の判断が続く今月は、為替が大きく動く場面もありそうだ。</p>
+          </div>
+          <div class="meta"><a href="https://www.gaitame.com/media/entry/2026/12/05/110000" target="_blank" rel="noopener">外為どっとコム</a> ／ <a href="https://zai.diamond.jp/articles/-/500259" target="_blank" rel="noopener">ダイヤモンド・ザイ</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>ヤクルト・山田哲人は現状維持の5億円で更改——7年契約の6年目、今季はけがで30試合の出場</h3>
+          <p class="lead">プロ野球・ヤクルトは7日、山田哲人内野手の契約更改を発表した。時事通信によると、7年契約の6年目を終えた山田選手は、現状維持の年俸5億円で更改した。今季は、けがの影響で30試合の出場にとどまった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、複数年契約では、成績が悪くても年俸が下がらないことがあるという点にある。山田選手は、打率3割・30本塁打・30盗塁を同じ年に達成する「トリプルスリー」を3度記録した、球界を代表する選手だ。ヤクルトとは、2020年のオフに7年の長期契約を結んでいる。複数年契約<span class="note">（＝2年以上の期間について、あらかじめ年俸などの条件を決めておく契約のこと）</span>は、選手にとっては収入が安定し、球団にとっては主力の選手を引き留められる利点がある。一方、けがなどで活躍できない年が続くと、球団の負担が重くなる面もある。契約が残り1年となる来季、山田選手が復活できるかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/df96465f9de46c291c821025c4ea801ef40afcc7" target="_blank" rel="noopener">時事通信（Yahoo!ニュース）</a> ／ <a href="https://baseballchannel.jp/npb/304889" target="_blank" rel="noopener">ベースボールチャンネル</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>【振り返り】阪神・佐藤輝明、カブスと6年総額1億2000万ドルで契約——今季は打撃三冠</h3>
+          <p class="lead">本紙で伝えきれていなかった今オフの大型移籍を振り返る。ポスティングシステムで米大リーグへの移籍を目指していた阪神の佐藤輝明内野手は、カブスと6年総額1億2000万ドル（約190億円）で契約した。MLB公式サイトによると、11月下旬に合意が報じられ、その後、カブスが正式に発表した。佐藤選手は今季、打率3割6厘、39本塁打、106打点で打撃の三冠を獲得し、セ・リーグのMVPにも2年連続で選ばれていた（11月26日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日本の打者への評価が、大リーグで大きく高まっているという点にある。ポスティングシステム<span class="note">（＝海外FAの権利を持たない日本の選手が、所属球団の同意を得て大リーグの球団と交渉できる制度のこと。移籍が決まると、元の球団に譲渡金が支払われる）</span>で移籍する場合、阪神には契約の規模に応じたお金が入る。報道によると、日本人の野手として初めて総額1億ドルを超える契約とされる。打撃の三冠<span class="note">（＝打率・本塁打・打点の3つの部門で、同じシーズンにリーグの1位になること。三冠王とも呼ばれる）</span>を取った打者が抜ける阪神は、来季の打線の組み直しが課題になる。大リーグでは、選手会と経営側の対立によるロックアウト（12月3日既報）が続いている。</p>
+          </div>
+          <div class="meta"><a href="https://www.mlb.com/cubs/news/teruaki-sato-cubs-contract" target="_blank" rel="noopener">MLB.com</a> ／ <a href="https://baseballking.jp/ns/713552/" target="_blank" rel="noopener">BASEBALL KING</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">プロへ進む球児と今週の日程2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>花咲徳栄のエース・黒川凌大はオリックスの育成1位——埼玉からプロの世界へ</h3>
+          <p class="lead">今年の夏の甲子園で先発した花咲徳栄の黒川凌大投手（12月7日既報）は、10月のプロ野球ドラフト会議の育成ドラフトで、オリックスから1位で指名された。高校野球ドットコムによると、甲子園に出場した選手が育成ドラフトの上位で指名される例が目立った。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、「育成選手」として入団した選手が、プロで大きく羽ばたく例も多いという点にある。育成ドラフト<span class="note">（＝通常のドラフトとは別に、まずは「育成選手」として選手を指名する仕組みのこと。育成選手は2軍以下の試合にしか出られない）</span>で入った選手は、背番号が3けたで、1軍の試合に出るには、支配下登録<span class="note">（＝球団が1軍の試合に出られる選手として登録すること。各球団70人までと決められている）</span>を勝ち取る必要がある。元ソフトバンクの千賀滉大投手のように、育成出身で大リーグまで進んだ選手もいる。黒川投手は、春と夏の甲子園で花咲徳栄のマウンドを守ってきた。プロの舞台での成長が期待される。</p>
+          </div>
+          <div class="meta"><a href="https://www.hb-nippon.com/articles/18574" target="_blank" rel="noopener">高校野球ドットコム</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>21世紀枠の地区候補発表まであと3日——11日、山村学園は関東・東京地区の候補に選ばれるか</h3>
+          <p class="lead">来春の選抜高校野球大会の21世紀枠をめぐり、12月11日に全国9地区の候補校が1校ずつ選ばれる。埼玉県から推薦された山村学園（11月28日既報）は、関東・東京地区の候補に選ばれるかが注目される。全国の推薦46校のうち、私立は山村学園を含む8校にとどまる（12月6日既報）。出場する2校は、来年1月29日の選考委員会で決まる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、21世紀枠が、成績だけでなく学校の取り組みも評価する特別な枠だという点にある。21世紀枠<span class="note">（＝選抜高校野球大会で、成績に加えて、困難の克服や地域への貢献、文武両道などを評価して選ばれる特別な出場枠のこと）</span>は、まず都道府県の高野連が推薦し、全国9つの地区でそれぞれ1校の候補が選ばれ、最後に2校が出場校となる。山村学園は秋の県大会の準々決勝で浦和学院に初めて勝ち、準優勝した。地区候補<span class="note">（＝全国9つの地区から1校ずつ選ばれる、21世紀枠の最終候補のこと）</span>に選ばれれば、埼玉の高校が来春の甲子園に立つ可能性が広がる。</p>
+          </div>
+          <div class="meta"><a href="https://www.hb-nippon.com/articles/19386" target="_blank" rel="noopener">高校野球ドットコム</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
