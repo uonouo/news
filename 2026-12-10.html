@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月10日（木）・第98号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 国際</span>
+          <h3>北朝鮮が弾道ミサイル少なくとも2発を発射、日本海に落下——日本のEEZの外とみられ、被害の情報なし</h3>
+          <p class="lead">防衛省は9日午後、北朝鮮から弾道ミサイルの可能性があるものが発射されたと相次いで発表した。時事通信などによると、北朝鮮は内陸部から少なくとも2発の弾道ミサイルを東の方向に発射し、いずれも日本海に落下したと推定される。日本政府の関係者によると、いずれも日本の排他的経済水域（EEZ）の外に落ちたとみられる。NHKによると、海上保安庁は、これまでのところ船舶への被害は確認されていないとしている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、北朝鮮が、中国との結びつきを強めた直後にミサイルを撃ったという点にある。北朝鮮の金正恩総書記は今月、中国を訪れ、習近平国家主席と首脳会談を行ったばかりだ（12月3日既報）。弾道ミサイル<span class="note">（＝ロケットのように打ち上げられ、放物線を描いて飛ぶミサイルのこと。核兵器を積める種類もある）</span>の発射は、国連安全保障理事会の決議で北朝鮮に禁じられている。報道によると、飛んだ距離は1発目が約530キロ、2発目が870キロを超えたとされ、低く飛んだり、途中で軌道を変えたりする変則軌道<span class="note">（＝ふつうの放物線とは違う、途中で上下に曲がるような予測しにくい飛び方のこと。迎撃が難しくなる）</span>の可能性も含めて、日米韓で分析している。EEZ<span class="note">（＝排他的経済水域のこと。海岸から約370キロの範囲で、その国が魚や資源を優先的に利用できる海域）</span>の中に落ちれば、漁船などが危険にさらされる。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=2026120900977&amp;g=pol" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261209de89050" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.daily.co.jp/society/world/2026/12/09/0021119861.shtml" target="_blank" rel="noopener">デイリースポーツ（共同通信）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 政治</span>
+          <h3>消費減税法案、自民が11日の採決を提案も立憲は拒否——会期延長の公算、野党は特別委での否決を目指す</h3>
+          <p class="lead">食料品の消費税を下げる法案をめぐり、参議院の特別委員会で9日、約4時間の質疑が行われた。時事通信によると、自民党は11日に特別委員会で採決し、同じ日に本会議で成立させる案を示したが、立憲民主党は拒否した。東京新聞によると、参議院の野党5党は採決で否決を目指すことで一致した。特別委員会の構成は与党19人に対し野党20人で、否決される可能性もある。会期の延長は避けられない情勢で、自民党内では16〜18日までとする案が浮上している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、参議院では与党が少数のため、野党がまとまれば法案を否決できるという点にある。法案は、食料品の消費税率を2027年4月から2年間、8％から1％に下げる内容で、衆議院はすでに通過している（11月7日既報）。参議院で否決されても、衆議院で出席議員の3分の2以上が再び賛成すれば成立する再可決<span class="note">（＝参議院で否決された法案を、衆議院で3分の2以上の賛成で改めて可決し、成立させる仕組みのこと）</span>という方法もあるが、そのためには時間が必要になる。会期延長<span class="note">（＝国会の会期を、議決によって決められた日数だけ延ばすこと）</span>の幅が小さいのは、年内に予定されている来年度予算案の編成などへの影響を抑えたいためだ。11日の動きが最大のヤマ場になる。</p>
+          </div>
+          <div class="meta"><a href="https://www.nippon.com/ja/articles/-/58660" target="_blank" rel="noopener">時事通信（nippon.com）</a> ／ <a href="https://www.tokyo-np.co.jp/article/533868" target="_blank" rel="noopener">東京新聞</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          北朝鮮がまたミサイルを撃ちました。国会では、消費減税の法案が11日に採決されるかどうかの瀬戸際です。9日は日本航空の空港のシステムが止まり、多くの便が欠航しました。年末の旅行や帰省の前に、予約の確認方法を知っておくと安心です。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>日本航空など国内航空会社で空港のシステムに不具合、国内線で欠航相次ぐ——委託先のITインフラの「設定変更」が原因か</h3>
+          <p class="lead">9日、日本航空（JAL）や全日空（ANA）など国内の航空会社で、空港の搭乗口や保安検査場などで使う旅客向けのシステムに不具合が起き、欠航や遅れが相次いだ。ITmediaによると、JALでは国内線116便が欠航した。ANAは国内線2便が欠航し、午後1時半ごろに復旧したとしている。システムはその後復旧し、原因は、委託先のITインフラの「設定変更」にあったとされる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、別々の航空会社が、同じ外部の会社のシステムに頼っているという点にある。キーマンズネットによると、JALとANAでは不具合の内容が異なるものの、共通の委託先が関係しているとみられる。航空会社の予約や搭乗の手続きは、世界の多くの航空会社が使う大手のIT企業のシステムで動いていることが多い。委託先<span class="note">（＝会社が、仕事の一部を任せている外部の会社のこと）</span>で1つの不具合が起きると、複数の航空会社に一斉に影響が出てしまう。システム障害<span class="note">（＝コンピューターのシステムが正しく動かなくなり、サービスが止まったり遅れたりすること）</span>で欠航した場合、払い戻しや別の便への振り替えは航空会社の窓口やサイトで案内される。年末年始の旅行の前に、各社のアプリやサイトでの確認方法を知っておきたい。</p>
+          </div>
+          <div class="meta"><a href="https://www.itmedia.co.jp/business/articles/2612/09/news078.html" target="_blank" rel="noopener">ITmedia ビジネスオンライン</a> ／ <a href="https://kn.itmedia.co.jp/kn/article/2612/09/2000003883/" target="_blank" rel="noopener">キーマンズネット</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>落雷で乗客が取り残された大阪の観覧車、安全対策を強めて1年ぶりに再開へ</h3>
+          <p class="lead">大阪府吹田市で、落雷によって観覧車が止まり、乗客が長時間取り残された事故があった観覧車が、安全対策を強めたうえで、約1年ぶりに営業を再開する。NHKが9日に伝えた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、高い場所で止まる乗り物では、「止まった後にどう助けるか」が安全の大きな課題になるという点にある。観覧車は、ゴンドラが高い位置にあるため、止まると乗客は自分で降りられない。落雷<span class="note">（＝雷が地上の建物や物に落ちること。電気の設備が壊れ、機械が止まる原因になる）</span>で電気の設備が壊れると、予備の電源<span class="note">（＝停電などで主な電気が使えなくなったときに、代わりに電気を送る設備のこと）</span>がなければ動かせなくなる。夏や冬の天気の急変では、閉じ込められた乗客の体調が心配になる。再開に向けて、運営会社は設備を見直した。遊園地などの乗り物を利用するときは、天気の急変にも気を配りたい。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261209de89000" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 経済</span>
+          <h3>日経平均は657円安と大幅反落、再び6万円割れ——東京エレクトロンが8％超安、FOMCを前に慎重な動き</h3>
+          <p class="lead">9日の東京株式市場で、日経平均株価は前の日より657円34銭（1.10％）安い5万9354円99銭で取引を終え、大きく値下がりした。日本経済新聞によると、前の日の米国市場で半導体の株が売られた流れを受けて、AIや半導体に関連する株が売られた。フィスコによると、東京エレクトロンが8％を超えて値下がりし、日経平均を最も押し下げた。株探によると、米国の金利を決める会合（FOMC）の結果の発表を前に、買いが戻りにくかった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日経平均が、一部の大きな半導体関連の会社の株価に大きく左右される仕組みになっているという点にある。日経平均は、株価の高い会社の値動きの影響を受けやすい。フィスコによると、東京エレクトロンとアドバンテストの2社だけで、日経平均を約631円押し下げた。値がさ株<span class="note">（＝1株あたりの株価が高い銘柄のこと。日経平均の計算では、こうした株の値動きの影響が大きくなる）</span>が売られると、日経平均は大きく下がる。日経平均は前の日に6万円を回復したばかりだった（12月9日既報）。FOMC<span class="note">（＝米連邦公開市場委員会のこと。米国の中央銀行にあたるFRBが金利を決める会合）</span>の結果は、日本時間の11日未明に発表される。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOFL095ND0Z01C26A2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://finance.yahoo.co.jp/news/detail/9669736dcbe399ba5da4a7c48b5b6ca139109528" target="_blank" rel="noopener">フィスコ（Yahoo!ファイナンス）</a> ／ <a href="https://kabutan.jp/news/marketnews/?b=n202612090910" target="_blank" rel="noopener">株探</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 政治</span>
+          <h3>衆院の議員定数を減らす法案、参院での審議入りの見通し立たず——会期延長でも成立は不透明</h3>
+          <p class="lead">衆議院の議員定数を減らす法案は、参議院で審議に入る見通しが立っていない。産経新聞によると、臨時国会は会期を延長する公算が大きくなっているが、定数削減の法案の審議入りは見通せない状態だ。自民党内からは、野党による関芳弘文部科学相への追及が続くことを懸念する声も出ている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、与党が、消費減税と定数削減という2つの法案を、同じ国会で成立させようとしているという点にある。参議院の野党は、2つの法案を同時に審議する並行審議<span class="note">（＝2つ以上の法案を、同じ時期に同時に審議すること）</span>を認めない方針で一致している（12月5日既報）。そのため、消費減税の法案の結論が出るまで、定数削減の法案の審議に入れない。議員定数<span class="note">（＝国会議員の人数を法律で決めたもの。減らすと、選挙区の区割りなどにも影響する）</span>の削減は、日本維新の会が強く求めてきたテーマで、成立しなければ自民党と維新の関係にも影響しかねない。会期を延長しても、残された時間は限られている。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/d0e2aef83afe578e68202e59a901aba5e55fa817" target="_blank" rel="noopener">産経新聞（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>マイクロソフト、12月の月例更新を公開——CVEベースで1329件の脆弱性に対応</h3>
+          <p class="lead">米マイクロソフトは8日（米国時間）、12月の月例のセキュリティー更新を公開した。マイナビニュースによると、CVEベースで1329件の脆弱性への対応が行われた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、パソコンのセキュリティーを守るために、更新プログラムを早めに入れることが大切だという点にある。マイクロソフトは、毎月第2火曜日（米国時間）に、WindowsやOfficeなどの弱点を直す更新プログラムをまとめて配る。これを月例更新<span class="note">（＝ソフトウェアの会社が、毎月決まった日に配る修正プログラムのこと。マイクロソフトの場合は「パッチチューズデー」とも呼ばれる）</span>という。脆弱性<span class="note">（＝ソフトウェアの設計やプログラムのミスなどでできた、セキュリティー上の弱点のこと。悪用されると不正アクセスなどにつながる）</span>は、公表されると攻撃者に狙われやすくなる。CVE<span class="note">（＝公表された脆弱性の一つひとつに付けられる、世界共通の識別番号のこと）</span>で1000件を超える対応は非常に多い。会社や家庭のパソコンでは、「Windows Update」で更新を確かめておきたい。</p>
+          </div>
+          <div class="meta"><a href="https://news.mynavi.jp/article/20261209-5520263/" target="_blank" rel="noopener">マイナビニュース</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>九州電力・東芝・ソニー系が発電所の跡地にAIデータセンター構想——中古のGPUも活用へ</h3>
+          <p class="lead">九州電力、東芝、ソニーグループの会社が、発電所の跡地にAI向けのデータセンターをつくる構想を明らかにした。マイナビニュースによると、中古のGPUを活用することも計画している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIのデータセンターにとって、大量の電気を確保できる場所が何より大切だという点にある。データセンター<span class="note">（＝大量のコンピューターを集めて動かす施設のこと。AIの計算やネットのサービスを支える）</span>は、大量の電気を使い、コンピューターを冷やすための設備も必要になる。発電所の跡地には、電気を送るための送電線などの設備がすでにあるため、新たに建てるよりも早く、安く電気を引き込めるとされる。GPU<span class="note">（＝画像処理装置のこと。もとは画像の処理用だが、AIの計算に欠かせない半導体として使われている）</span>は高価で、手に入りにくい。中古品を使えば、費用を抑えられる可能性がある。AIの普及で電気の需要が急増する中、電力会社にとっても新しい事業の機会になっている。</p>
+          </div>
+          <div class="meta"><a href="https://news.mynavi.jp/techplus/article/20261209-5519209/" target="_blank" rel="noopener">マイナビニュース</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>富士通、AI事業の売上を2035年度に1.5兆円へ——独自の半導体「MONAKA」やフィジカルAIの事業化を加速</h3>
+          <p class="lead">富士通は、AI関連の事業で、2035年度に売上高1兆5000億円を目指す方針を示した。マイナビニュースによると、自社で開発する半導体「MONAKA」や、ロボットなど現実の世界で動く「フィジカルAI」の事業化を急ぐ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日本の大手IT企業が、AIを次の成長の柱に据えようとしているという点にある。富士通は、スーパーコンピューター「富岳」の開発などで知られ、半導体の設計の技術を持っている。MONAKA<span class="note">（＝富士通が開発しているデータセンター向けの高性能なCPUのこと。電気を少なく使って計算できることを目指している）</span>は、AIを動かすデータセンターの省エネに役立つと期待されている。フィジカルAI<span class="note">（＝ロボットや自動運転車などに組み込まれ、現実の世界で物を動かしたり判断したりするAIのこと）</span>は、人手不足に悩む工場や物流の現場で需要が高まっている。米国の巨大IT企業が先行するAIの分野で、日本の会社がどこまで存在感を示せるかが問われる。</p>
+          </div>
+          <div class="meta"><a href="https://news.mynavi.jp/techplus/article/20261209-5520303" target="_blank" rel="noopener">マイナビニュース</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>日産、AIで経営をどう変えるか——1万人超が使うデータ基盤とCEO直下の専門組織</h3>
+          <p class="lead">日産自動車が、AIを使って経営のあり方を変えようとしている。マイナビニュースによると、日産のデータ基盤は約30ペタバイトのデータを扱い、1万人を超える社員が使っている。日産は2026年4月、AIの活用を進める専門の組織を、CEOの直下に設けた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、業績の立て直しを迫られている日産が、AIを使った効率化に力を入れているという点にある。データ基盤<span class="note">（＝会社の中にある販売や生産、顧客などの大量のデータを集めて、整理し、誰でも分析に使えるようにした仕組みのこと）</span>が整っていると、AIに質の良いデータを学ばせることができる。ペタバイト<span class="note">（＝データの量の単位のこと。1ペタバイトは約100万ギガバイトで、非常に大きなデータ量を表す）</span>単位のデータを扱えるのは、世界中で車を作って売る大企業ならではだ。CEOの直下に組織を置くのは、部署の壁を越えて、会社全体でAIの活用を素早く進めるためとみられる。自動車業界では、電気自動車への転換と並んで、AIの活用が競争力を左右するようになっている。</p>
+          </div>
+          <div class="meta"><a href="https://news.mynavi.jp/techplus/article/20261209-5512357/" target="_blank" rel="noopener">マイナビニュース</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>ネット通販向けの配送サービスの楽配システム、累計の資金調達額が1億円に——エンジェル投資家とみずほ銀行から</h3>
+          <p class="lead">大阪府吹田市の楽配システムは9日、エンジェル投資家からの出資とみずほ銀行からの融資を合わせて、創業以来の資金調達の累計額が1億円に達したと発表した。PR TIMESに掲載された発表によると、資金は、ネット通販の事業者への導入の拡大や、代理店のネットワークの拡充にあてる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ネット通販の広がりで、荷物を届ける「最後の部分」の効率化が大きな課題になっているという点にある。ネット通販の荷物は年々増え、トラックの運転手の不足も深刻になっている。エンジェル投資家<span class="note">（＝創業したばかりの会社に、自分のお金で出資する個人の投資家のこと。経験豊富な経営者などが多い）</span>は、会社の立ち上げの時期を支える存在だ。銀行からの融資<span class="note">（＝銀行がお金を貸すこと。株を渡す出資と違い、利息をつけて返す必要がある）</span>と組み合わせることで、会社の持ち分を大きく手放さずに資金を集められる。1億円という額は大型の調達ではないが、地方のスタートアップが着実に事業を広げる例といえる。</p>
+          </div>
+          <div class="meta"><a href="https://prtimes.jp/main/html/rd/p/000000008.000182727.html" target="_blank" rel="noopener">PR TIMES</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>AI面接のPeopleX、推定の評価額は約214億〜235億円——Compalyzeが決算公告などから分析</h3>
+          <p class="lead">企業の情報を分析するCompalyzeは9日、AIを使った面接のサービスなどを手がけるPeopleXの推定の評価額が、約214億〜235億円になるとの分析を公開した。分析によると、同社が公表した決算公告では株主資本がマイナス10.44億円で、2026年8月には15億円分の新株予約権が株式に変わっていた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、赤字のスタートアップでも、将来の成長への期待から高い値段がつくことがあるという点にある。評価額<span class="note">（＝投資家が、その会社にどれくらいの価値があるとみているかを金額で表したもの）</span>は、今の利益ではなく、将来どれだけ稼げるかを見込んで決まることが多い。株主資本<span class="note">（＝会社の資産から借金などを引いた、株主のものといえる部分のこと。マイナスは「債務超過」と呼ばれ、借金が資産を上回る状態）</span>がマイナスでも、成長のために先にお金を使う段階のスタートアップでは珍しくない。決算公告<span class="note">（＝株式会社が、決算の内容を法律に基づいて世の中に公表すること）</span>などの公開情報から会社の姿を読み解く分析は、投資を考える人や、就職・転職を考える人の参考にもなる。</p>
+          </div>
+          <div class="meta"><a href="https://compalyze.co.jp/journal/peoplex-ai-interview-valuation" target="_blank" rel="noopener">Compalyze</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>メガネなしで立体映像、ソニーの6インチ「空間再現ディスプレイ」ELF-MN1が明日11日発売——直販5万3900円</h3>
+          <p class="lead">ソニーは、特別なメガネやヘッドセットを使わずに立体的な映像を見られる6インチの小型ディスプレイ「ELF-MN1」を、12月11日に発売する。ソニーの製品ページによると、価格はオープンで、直販サイトでは税込5万3900円。スマートフォンやパソコンとUSB-Cでつないで、アバターやキャラクターを立体で表示したりできる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、これまで業務用だった立体ディスプレイが、個人でも手の届く大きさと値段になったという点にある。ソニーの空間再現ディスプレイ<span class="note">（＝見る人の目の位置をカメラでとらえ、左右の目に違う映像を見せることで、画面の中に物が浮かんでいるように見せるディスプレイのこと）</span>は、これまで主に企業のデザインや展示などに使われてきた。ITmediaによると、小型のELF-MN1は、スマホやパソコンの中にいる「推し」のキャラクターを手元で立体的に楽しむといった使い方も想定している。アバター<span class="note">（＝ネット上やゲームの中で、自分の分身として使うキャラクターのこと）</span>を使った配信やゲームの広がりで、立体の表示の新しい需要が生まれつつある。</p>
+          </div>
+          <div class="meta"><a href="https://www.sony.jp/spatial-reality-display/products/ELF-MN1/" target="_blank" rel="noopener">ソニー</a> ／ <a href="https://www.itmedia.co.jp/mobile/spv/2610/29/news060.html" target="_blank" rel="noopener">ITmedia Mobile</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>ペン付きで2.4Kの12.61インチ、OnePlusのタブレット「Pad Go 2r」がインドで発表</h3>
+          <p class="lead">中国のスマートフォンメーカーOnePlusは、タブレット「OnePlus Pad Go 2r」をインドで12月9日に発表した。ノートブックチェックによると、12.61インチの2.4Kの画面と、1万1000mAhの電池を備え、スタイラスペンが同梱される。91mobilesによると、同社のタブレットでペンが箱に入るのは初めて。日本での発売は、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、手ごろな値段のタブレットでも、勉強やメモに使える「ペン付き」が広がっているという点にある。スタイラスペン<span class="note">（＝タブレットやスマホの画面に、紙に書くように文字や絵を書き込めるペンのこと）</span>は、これまで別売りのことが多く、合わせると値段が高くなりがちだった。2.4K<span class="note">（＝横約2400画素ほどの、きめの細かい画面の解像度のこと）</span>の画面なら、電子書籍や教科書の細かい文字も読みやすい。インドでは、学生がオンラインで学ぶ道具としてタブレットの需要が大きい。中国のメーカーは、インドなどの新興国の市場で、性能の割に安い製品で存在感を高めている。</p>
+          </div>
+          <div class="meta"><a href="https://notebookcheck.net/OnePlus-officially-announces-12-61-inch-2-4K-tablet-with-11-000-mAh-battery-and-bundled-stylus.1470585.0.html" target="_blank" rel="noopener">Notebookcheck</a> ／ <a href="https://www.91mobiles.com/hub/oneplus-pad-go-2r-official-launch-india-december-9th-confirmed/" target="_blank" rel="noopener">91mobiles</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>フランス、大型原子炉8基の追加建設へ——マクロン大統領「エネルギーはAI競争のボトルネック」</h3>
+          <p class="lead">フランスのマクロン大統領は、大型の原子炉8基を追加で建設する計画を発表する意向を示した。電力の情報を伝えるセレクトラによると、2022年にマクロン氏が発表した6基と合わせて、新しい原子炉は14基になる見通しだ。マクロン氏は、巨大なデータセンターが大量の電気を使う中で、エネルギーは「AI競争のボトルネックの一つ」だと主張している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIの普及が、各国のエネルギー政策を変えるほどの電力需要を生んでいるという点にある。フランスは、発電量の約7割を原子力でまかなう「原発大国」だ。原子力<span class="note">（＝ウランなどの原子核が分裂するときに出る熱を使って発電する方法のこと。発電時に二酸化炭素をほとんど出さない）</span>の電気は、天候に左右されず安定して作れるため、24時間動き続けるデータセンターに向いている。ボトルネック<span class="note">（＝全体の流れの中で、最も狭く詰まりやすく、全体の速さを制限してしまう部分のこと）</span>という言葉には、電気が足りなければAIの開発でも競争に負けるという危機感が表れている。一方で、新しい原子炉の建設には、費用の高さや工期の遅れなどの課題も指摘されている。</p>
+          </div>
+          <div class="meta"><a href="https://selectra.jp/energy/news/france-nuclear-8-reactors-macron" target="_blank" rel="noopener">セレクトラ</a> ／ <a href="https://www.aol.com/articles/france-harness-nuclear-power-ai-095948056.html" target="_blank" rel="noopener">AOL</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>米特使クシュナー氏「次の課題は欧州とロシアの直接対話」——4年間途絶えた連絡の再開を目指す</h3>
+          <p class="lead">ウクライナでの戦争の終結に向けた交渉を担う、トランプ大統領の娘婿のクシュナー特使は、米国の外交の次の課題は、欧州とロシアの間で直接の連絡を確立することだと述べた。ウクライナのUNNなどによると、クシュナー氏は1日の米上院外交委員会への非公開の説明の後、欧州とロシアは4年間連絡を取っておらず、互いに強い不信感があると指摘した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ウクライナの和平が、ウクライナとロシアだけでなく、欧州全体の安全保障<span class="note">（＝外国からの攻撃などから、国の平和と国民の安全を守ること）</span>の問題になっているという点にある。2022年にロシアがウクライナに侵攻して以降、欧州の国々はロシアと対立し、対話の窓口はほとんど閉ざされてきた。報道によると、クシュナー氏は、かつてのNATO・ロシア理事会<span class="note">（＝NATO（北大西洋条約機構）とロシアが、安全保障について話し合うために2002年に作った協議の場のこと）</span>のような仕組みを参考にしている。一方、欧州の主要国は、ロシアとの安全保障の合意は停戦が成立した後でなければできないとしている。ロシアが英仏の首脳の会談の「記録」とされる文書で大使を呼び出すなど（12月6日既報）、欧州とロシアの溝は深い。</p>
+          </div>
+          <div class="meta"><a href="https://unn.ua/en/news/the-us-is-preparing-direct-talks-between-russia-and-europe-on-ending-the-war-in-ukraine-kushner-reveals-washingtons-next-steps" target="_blank" rel="noopener">UNN</a> ／ <a href="https://news.liga.net/en/politics/news/trumps-son-in-law-and-top-negotiator-explains-the-big-deal-being-prepared-to-end-russias-war" target="_blank" rel="noopener">Liga.net</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>プロ野球の現役ドラフト、12人の移籍が決定——阪神は西武の山村崇嘉、広島は巨人の泉圭輔を獲得</h3>
+          <p class="lead">出場の機会が少ない選手の移籍を活発にするためのプロ野球の「現役ドラフト」が9日に行われ、12球団が1人ずつ、計12人の移籍が決まった。ベースボールチャンネルなどによると、阪神は西武から山村崇嘉内野手を、広島は巨人から泉圭輔投手を獲得した。2巡目の指名は成立しなかった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、この制度が、才能がありながら出番に恵まれない選手に「新しいチャンス」を与えるためのものだという点にある。現役ドラフト<span class="note">（＝出場の機会が少ない選手に、ほかの球団で活躍するチャンスを与えるため、各球団が選手を出し合って指名し合う仕組みのこと）</span>は今年で5回目で、阪神の大竹耕太郎投手のように、移籍して主力になった選手もいる（12月6日既報）。一方で、移籍した選手の中には、思うような結果を出せずに戦力外となる選手もいる。2巡目<span class="note">（＝1巡目の指名の後に、希望する球団の間で続けて行われる2回目の指名のこと）</span>が成立しなかったのは、各球団がさらに選手を出し合うことに慎重だったためとみられる。新天地で誰が花開くか、来季が注目される。</p>
+          </div>
+          <div class="meta"><a href="https://www.baseballchannel.jp/npb/305209/" target="_blank" rel="noopener">ベースボールチャンネル</a> ／ <a href="https://www.chunichi.co.jp/article/1351214" target="_blank" rel="noopener">中日スポーツ</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>俳優の北村総一朗さん死去、91歳——「踊る大捜査線」の署長役などで親しまれる</h3>
+          <p class="lead">ドラマ「踊る大捜査線」などに出演した俳優の北村総一朗さんが11月25日に亡くなった。91歳だった。NHKが9日に伝えた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、北村さんが、主役を支える「名脇役」として長く親しまれてきた俳優だという点にある。北村さんは、1997年に始まったフジテレビのドラマ「踊る大捜査線」で、湾岸署の署長を演じた。署長と副署長、刑事課長の3人の上司がそろって登場する場面は、ユーモアのある掛け合いで人気を集め、映画化されたシリーズでも演じ続けた。名脇役<span class="note">（＝主役ではないが、作品に欠かせない役を印象深く演じる俳優のこと）</span>として、多くのドラマや映画、舞台に出演した。訃報<span class="note">（＝人が亡くなったという知らせのこと）</span>を受けて、作品を懐かしむ声が広がっている。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261209de89249" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">21世紀枠の地区候補、明日決定2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>21世紀枠の地区候補、明日11日に決定——山村学園は関東・東京地区の8校の中から選ばれるか</h3>
+          <p class="lead">来春の選抜高校野球大会の21世紀枠をめぐり、明日12月11日に、全国9地区の候補校が1校ずつ選ばれる。埼玉県からは山村学園が推薦されており、関東・東京地区では、茨城、栃木、千葉、東京、群馬、山梨、神奈川の推薦校と合わせた8校の中から1校が選ばれる（11月28日既報）。高校野球ドットコムによると、関東・東京地区の推薦校のうち私立は5校で、昨年の3校から増えた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、21世紀枠の選考では、一般に公立校が有利とされてきたという点にある。21世紀枠<span class="note">（＝選抜高校野球大会で、成績に加えて、困難の克服や地域への貢献、文武両道などを評価して選ばれる特別な出場枠のこと）</span>は、練習の環境が恵まれない学校などに甲子園への道を開くためにできた制度だ。高校野球ドットコムによると、関東・東京地区では、神奈川の湘南が初めて推薦されるなど、公立校にも注目が集まっている。山村学園は、秋の県大会の準々決勝で強豪の浦和学院に初めて勝ち、準優勝した実績がある。地区候補<span class="note">（＝全国9つの地区から1校ずつ選ばれる、21世紀枠の最終候補のこと）</span>に選ばれれば、来年1月29日の選考委員会での最終決定を待つことになる。</p>
+          </div>
+          <div class="meta"><a href="https://www.hb-nippon.com/articles/19464" target="_blank" rel="noopener">高校野球ドットコム</a> ／ <a href="https://www.hb-nippon.com/articles/19386" target="_blank" rel="noopener">高校野球ドットコム</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>埼玉はまだ21世紀枠での甲子園出場なし——山村学園が「第1号」になれるか</h3>
+          <p class="lead">高校野球ドットコムによると、埼玉県と群馬県は、これまでに21世紀枠でセンバツに出場した学校がまだない。そのため、両県の推薦校の行方は注目されるという。埼玉県からは今年、山村学園が推薦されている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、埼玉が、浦和学院や花咲徳栄などの強豪の私立校がそろう「野球どころ」でありながら、21世紀枠とは縁がなかったという点にある。21世紀枠は2001年のセンバツから始まり、これまでに全国の多くの学校が、この枠で甲子園の土を踏んできた。埼玉の学校は、一般の選考<span class="note">（＝秋の地区大会の成績などをもとに、出場校を選ぶ通常の枠のこと）</span>で甲子園に出ることが多く、21世紀枠で選ばれた例はない。山村学園が地区候補、さらに出場校に選ばれれば、埼玉の高校野球の歴史に新しい1ページを加えることになる。結果は、明日以降の本紙でお伝えする。</p>
+          </div>
+          <div class="meta"><a href="https://www.hb-nippon.com/articles/19464" target="_blank" rel="noopener">高校野球ドットコム</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
