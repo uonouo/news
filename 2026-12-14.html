@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月14日（月）・第102号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 政治</span>
+          <h3>消費減税法案、今日14日に参院本会議で採決——成立の公算、成立すれば食料品の税率は2027年4月から2年間1％に</h3>
+          <p class="lead">参議院の特別委員会で否決された食料品の消費税を下げる法案は、今日14日の参議院本会議で採決される。共同通信によると、参議院の議院運営委員会の理事会が日程を決め、法案は成立する公算が大きい。毎日新聞によると、政府・与党は、本会議で委員会の結論をくつがえす「逆転可決」を目指す。共同通信によると、成立すれば、今は8％の飲食料品の税率が、2027年4月から2年間に限って1％になる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、参議院で否決されても、衆議院で再び可決すれば法案は成立するという二段構えの仕組みがあるという点にある。参議院では与党の議席が過半数に4議席足りないが、日本保守党の2議席や、複数の無所属議員が賛成に回る可能性がある（12月13日既報）。共同通信によると、たとえ本会議で否決されても、衆議院の本会議で出席議員の3分の2以上の賛成で再可決<span class="note">（＝参議院で否決された法案を、衆議院で3分の2以上の賛成で改めて可決し、成立させる仕組みのこと）</span>して成立させる公算が大きい。軽減税率<span class="note">（＝生活に欠かせない食料品などの消費税率を、ほかの物より低くする仕組みのこと。今は食料品が8％、ほかは10％）</span>の対象の食料品が、さらに1％まで下がる。一方で、2年間で多くの税収が減るため、その財源をどうするかが今後の課題になる。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/63f93930441948b64ff08eb0cff5ad1440fcdf7f" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/365ac8e2533ad4ed57880face71434d413e83695" target="_blank" rel="noopener">毎日新聞（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 社会</span>
+          <h3>愛媛・佐田岬沖に訓練中の小型機が墜落、3人の捜索続く——大分空港を離陸</h3>
+          <p class="lead">11日、パイロットの訓練のため3人が乗って大分空港を離陸した小型機が、愛媛県の佐田岬の沖合で行方が分からなくなった。NHKによると、国土交通省は、小型機が佐田岬の沖合に墜落したと明らかにした。海上保安庁は13日も、機体とみられるものが見つかった海域を中心に、乗っていた3人の捜索を続けた。熊本日日新聞（共同通信）によると、機体は大分に拠点がある本田航空の双発のプロペラ機で、教官2人と訓練生1人が乗っていたとみられる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、パイロットを育てる訓練の飛行が、日本の空の安全や航空業界の人材の確保に深く関わっているという点にある。航空会社などのパイロットになるには、小型機を使った長い時間の飛行訓練が必要だ。双発<span class="note">（＝エンジンを2つ積んでいる航空機のこと。1つが止まっても飛び続けやすい）</span>の機体は、訓練で広く使われている。国の運輸安全委員会<span class="note">（＝航空機や鉄道、船の事故の原因を調べ、再発を防ぐための調査を行う国の機関のこと）</span>は、事故の原因を調べることになる。佐田岬は、愛媛県の西の端に細長く突き出た半島で、海の流れが速い場所としても知られる。3人の一刻も早い発見が望まれる。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261212de90714" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261211de90482" target="_blank" rel="noopener">NHK</a> ／ <a href="https://kumanichi.com/articles/2067617" target="_blank" rel="noopener">熊本日日新聞（共同通信）</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          今日は消費減税の法案が参議院の本会議で採決される山場です。今年の世相を表す「今年の漢字」も、今日京都の清水寺で発表される予定です。競馬では、女性の調教師が初めてJRAのG1を制しました。今週は日本銀行の会合もあり、注目のニュースが続きます。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>一時、自力で航行できなくなった客船「飛鳥II」、横浜港に到着——乗客・乗組員1300人余りにけがなし</h3>
+          <p class="lead">相模湾で一時、自力で航行できなくなった客船「飛鳥II」が、13日の午後、横浜港に到着した。NHKによると、乗客と乗組員の合わせて1300人余りに、けがなどはなかった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、大きな客船が海の上で動けなくなると、多くの人の安全に関わるという点にある。飛鳥IIは、日本を代表する大型のクルーズ船<span class="note">（＝船の旅そのものを楽しむための客船のこと。宿泊や食事、娯楽の設備を備え、複数の港を巡る）</span>で、年末年始などには多くの乗客が船の旅を楽しむ。船が自力で進めなくなると、潮の流れや風で流され、岸に近づいて座礁<span class="note">（＝船が浅い場所に乗り上げて動けなくなること）</span>する危険もある。今回はけが人が出ずに港に着いたが、なぜ航行できなくなったのか、原因の究明が求められる。年末年始の旅行シーズンを前に、乗り物の安全の確保が改めて問われている。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261213de90835" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>東京・足立区の女性殺害事件、傷は11か所——死亡した知人の男性との関連を捜査</h3>
+          <p class="lead">東京・足立区のアパートで12日、20代の女性が死亡しているのが見つかった事件で、女性には刃物による刺し傷などが合わせて11か所あったことが分かった。NHKが警視庁への取材として伝えた。警視庁は、死亡した知人の男性との関連を調べている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、親しい間柄の人からの暴力が、命に関わる事件につながることがあるという点にある。警察は、事件の詳しい経緯や、女性と男性の関係を調べている。日本では、交際相手などからの暴力や、しつこくつきまとうストーカー<span class="note">（＝特定の人に好意や恨みを持って、しつこくつきまとったり、待ち伏せしたりする人のこと）</span>の被害の相談が毎年多く寄せられている。こうした被害に悩んだときは、警察や配偶者暴力相談支援センター<span class="note">（＝配偶者や交際相手からの暴力に悩む人の相談に乗り、保護などの支援を行う公的な窓口のこと）</span>に早めに相談することが大切だ。事件の全容は、本稿の時点で明らかになっていない。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261213de90786" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 経済</span>
+          <h3>今週の注目——18日に日銀が金利を判断、1.5％への利上げの公算大</h3>
+          <p class="lead">今週は、日本銀行が17日と18日に金融政策決定会合を開き、18日に結果を発表する。ロイターによると、政策金利を今の1.25％から1.5％に引き上げる公算が大きく、政府も容認する姿勢だという（12月13日既報）。国会は23日まで会期が延長されており、消費減税の法案に続いて、衆議院の定数を減らす法案の行方も焦点となる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日銀の利上げが、私たちの住宅ローンや預金の金利に直接つながるという点にある。政策金利<span class="note">（＝中央銀行が決める、世の中の金利のもとになる金利のこと。上げると、住宅ローンや預金の金利も上がりやすい）</span>が上がると、変動金利の住宅ローン<span class="note">（＝借りている途中で、世の中の金利に合わせて金利が変わるタイプの住宅ローンのこと。政策金利が上がると返済額が増えることがある）</span>を組んでいる人の返済額が増える可能性がある。一方で、預金の利息は増えやすくなり、円安に歯止めがかかれば、輸入品の値上がりが和らぐことも期待される。米国のFRBは先週、利上げを決めた（12月11日既報）。日米の中央銀行の判断が出そろう今週は、為替や株価が大きく動く可能性がある。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/2b7fb8c3af3c155742ac4a77a6b28320fb7751ed" target="_blank" rel="noopener">ロイター（Yahoo!ニュース）</a> ／ <a href="https://news.ksb.co.jp/ann/article/17127739" target="_blank" rel="noopener">テレビ朝日系（ANN）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 社会政策</span>
+          <h3>冬休み前に、大学生のボランティアが歌舞伎町で少年たちに注意を呼びかけ——「闇バイト」などの犯罪に巻き込まれないように</h3>
+          <p class="lead">冬休みを前に、大学生のボランティアが東京・新宿の歌舞伎町で、集まる少年たちに注意を呼びかけた。NHKが13日に伝えた。報道によると、「闇バイト」などの犯罪に巻き込まれないよう呼びかけたという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、若者が、気軽な気持ちで重大な犯罪に加担させられる危険が身近にあるという点にある。闇バイト<span class="note">（＝SNSなどで「高収入」「簡単な仕事」とうたって人を集め、詐欺の受け子や強盗などの犯罪の実行役をさせる違法な仕事のこと）</span>は、一度応募すると、身分証の情報などを握られて脅され、抜け出せなくなることが多い。歌舞伎町の一角には、家や学校に居場所のない若者が集まり、犯罪に巻き込まれたり、被害に遭ったりするケースが問題になってきた。同じ世代に近い大学生が声をかけることで、若者が耳を傾けやすくなる効果が期待されている。休みの時期は、生活のリズムが崩れ、こうした誘いに乗りやすくなるとされ、周りの大人の見守り<span class="note">（＝子どもや若者の様子に気を配り、困ったときに手を差し伸べられるようにしておくこと）</span>も大切になる。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261213de90954" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>半導体の最先端技術が集う国際会議「IEDM 2026」が開幕——TSMCの1.4ナノの半導体や、176層の次世代メモリーなどの発表へ</h3>
+          <p class="lead">半導体などの電子デバイスの研究で世界最高峰とされる国際会議「IEDM 2026」が、12月12日から16日まで米サンフランシスコで開かれている。マイナビニュースによると、台湾のTSMCの1.4ナノメートル世代の製造技術や、韓国のSKハイニックスの176層の次世代メモリーなど、注目の先端技術の発表が予定されている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、半導体の回路を細かくするほど、性能が上がり、電気を使う量も減らせるという点にある。ナノメートル<span class="note">（＝長さの単位で、1ナノメートルは1ミリメートルの100万分の1のこと。半導体の回路の細かさを表すのに使われる）</span>の数字が小さいほど、より細かく、性能の高い半導体を作れることを意味する。日本のラピダスが目指す2ナノメートルより、さらに一歩先の技術となる。また、メモリー<span class="note">（＝データを記憶しておくための半導体のこと。層を重ねるほど、同じ大きさで多くのデータを記憶できる）</span>の分野では、記憶する部分を何層にも積み重ねて容量を増やす技術の競争が激しい。AIの普及で、より高性能で省エネの半導体の需要が高まる中、各社の技術の競争が加速している。</p>
+          </div>
+          <div class="meta"><a href="https://news.mynavi.jp/techplus/article/20261209-5512699/" target="_blank" rel="noopener">マイナビニュース</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>IBM、次世代の半導体の技術「High NA EUV」と3次元のトランジスタ「Nanostack」を披露——SEMICON Japan 2026</h3>
+          <p class="lead">米IBMは、東京で開かれた半導体の展示会「SEMICON Japan 2026」で、次世代の半導体の技術を披露した。マイナビニュースによると、より細かい回路を描ける露光の技術「High NA EUV」や、トランジスタを縦に積み重ねる「Nanostack」を紹介した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、半導体を細かくする技術が、平面で回路を細くするだけでなく、「縦に積む」方向にも進んでいるという点にある。EUV<span class="note">（＝極端紫外線のこと。とても波長の短い光を使って、半導体の基板に極めて細かい回路を焼き付ける技術）</span>の露光装置は、最先端の半導体づくりに欠かせない。High NA EUVは、その性能をさらに高め、より細かい回路を描けるようにしたものだ。トランジスタ<span class="note">（＝電気の流れをオン・オフするスイッチの役割を持つ、半導体の最も基本的な部品のこと。数が多いほど高性能になる）</span>を縦に積み重ねれば、同じ面積により多くの部品を詰め込める。IBMは、日本のラピダスに2ナノメートルの技術を提供しており、日本の半導体の復活にも関わっている。</p>
+          </div>
+          <div class="meta"><a href="https://news.mynavi.jp/techplus/article/20261210-5524945/" target="_blank" rel="noopener">マイナビニュース</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>半導体の製造装置の市場、2028年に2790億ドルへ——AIの需要を追い風に5年連続の成長か、SEMIが予測</h3>
+          <p class="lead">半導体の業界団体SEMIは9日、世界の半導体の製造装置の市場の予測を発表した。マイナビニュースによると、2028年の市場規模は2790億ドル（約44兆円）に達し、AIの需要を追い風に5年連続で成長する見通しだ。7月の予測から495億ドル上方修正した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、半導体を作るための「装置」の分野で、日本の会社が世界で大きな存在感を持っているという点にある。半導体の製造装置<span class="note">（＝半導体の材料の基板に回路を焼き付けたり、削ったり、洗ったりする、半導体づくりに使う機械のこと）</span>では、東京エレクトロンやアドバンテスト、スクリーンなどの日本の会社が世界の上位に入っている。AIの普及でデータセンター向けの半導体の需要が急増し、各国の半導体メーカーが工場への投資を増やしている。上方修正<span class="note">（＝以前に出した予測や見通しを、より良い方向に引き上げること）</span>は、その勢いが予想以上に強いことを示す。一方で、AI関連の株価は最近、大きく揺れており（12月12日既報）、投資が続くかを見極める動きもある。</p>
+          </div>
+          <div class="meta"><a href="https://news.mynavi.jp/techplus/article/20261209-5513027/" target="_blank" rel="noopener">マイナビニュース</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>女性調教師として初めてJRAのG1を制した前川恭子調教師——開業2年目、「競馬界の壁」を破る</h3>
+          <p class="lead">13日の阪神ジュベナイルフィリーズ（G1）を制したジーティーマイカを管理する前川恭子調教師は、JRAの歴史で初めて、女性の調教師としてG1を勝った。テレ東スポーツによると、前川調教師は開業2年目。ウマニティによると、田畑利彦オーナーもJRAのG1で初勝利となり、「もううれしくてうれしくて」と喜んだ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、競馬の世界が、長く男性中心の職場だったという点にある。調教師<span class="note">（＝競走馬を預かって育て、体調を整え、どのレースに出すかを決める、厩舎（きゅうしゃ）の責任者のこと）</span>は、多くの厩舎のスタッフをまとめる経営者でもある。JRAの女性の調教師はこれまでごくわずかで、G1<span class="note">（＝競馬のレースの格付けで最も高い等級のこと。日本ダービーや有馬記念など、各世代や部門の頂点を決めるレース）</span>を勝つのは初めて。騎手の世界でも女性の活躍が目立つようになっており、競馬の世界の多様化が進んでいる。馬主や厩舎の経営にとっても、G1の勝利は大きな賞金と名誉をもたらす。</p>
+          </div>
+          <div class="meta"><a href="https://www.tv-tokyo.co.jp/sports/articles/2026/12/044561.html" target="_blank" rel="noopener">テレ東スポーツ</a> ／ <a href="https://umanity.jp/racedata/race_newsdet.php?nid=11884188" target="_blank" rel="noopener">ウマニティ</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>AIの消費電力とメモリーの使用量を約10分の1に——femtoAIがNIと協業、FPGA向けのAI開発で</h3>
+          <p class="lead">AIの技術を開発するスタートアップのfemtoAIは、計測機器などの米NI（ナショナルインスツルメンツ）と、FPGA向けのAIの開発で協業する。マイナビニュースによると、AIの消費電力とメモリーの使用量を約10分の1に減らせるという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIを「軽く」することが、さまざまな機械にAIを組み込むための鍵になっているという点にある。巨大なデータセンターでなくても、工場の機械や計測機器の中でAIを動かせれば、通信の遅れなしに素早く判断できる。FPGA<span class="note">（＝作った後でも、回路の中身を書き換えられる半導体のこと。用途に合わせて柔軟に使える）</span>は、こうした機械の中でよく使われる。AIの計算を工夫して、必要な電力や記憶の容量を減らす技術は、エッジAI<span class="note">（＝データセンターではなく、機械や機器の中など「現場」でAIを動かすこと）</span>の広がりを後押しする。AIの電力の消費の多さが課題となる中、省エネの技術を持つスタートアップへの注目が高まっている。</p>
+          </div>
+          <div class="meta"><a href="https://news.mynavi.jp/techplus/article/20261204-5479355/" target="_blank" rel="noopener">マイナビニュース</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>12月上旬のスタートアップの資金調達、核融合とAI/SaaSが目立つ——Channel Corporationは約35億円</h3>
+          <p class="lead">12月上旬に発表されたスタートアップの資金調達では、核融合やロボティクスなどのディープテックと、AIやSaaSの分野が目立った。起業家で投資家のJun氏のまとめによると、AIのチャットのサービスを手がけるChannel Corporationは約35億円を調達し、これまでの累計は約96億円になった。核融合のスターライトエンジンは、追加で約25億4500万円を調達した（12月7日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、投資家のお金が、すぐに利益が出る事業と、長い時間がかかる大きな挑戦の両方に向かっているという点にある。ディープテック<span class="note">（＝核融合や量子コンピューター、新素材など、科学の研究に基づく高度な技術で、社会の大きな課題の解決を目指す分野のこと）</span>は、実用化まで時間がかかるが、成功すれば大きな影響を持つ。一方、SaaS<span class="note">（＝ソフトウェア・アズ・ア・サービスのこと。ソフトをインターネット経由で、月額などの料金で使えるようにしたサービス）</span>は、利用者が増えると安定した収入が見込める。Channel Corporationは、企業がお客さんとチャットでやりとりする仕組みを提供している。AIの活用で、問い合わせへの対応を自動化するサービスの需要が高まっている。</p>
+          </div>
+          <div class="meta"><a href="https://x.com/onojunichiro/status/2129758809723994367" target="_blank" rel="noopener">Jun氏（X）</a> ／ <a href="https://compalyze.co.jp/journal/weekly-funding-20261128" target="_blank" rel="noopener">Compalyze</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>血圧を測れる腕時計「HUAWEI WATCH D3」、日本ではクラウドファンディングのMakuakeで登場へ——最大22％引き</h3>
+          <p class="lead">ファーウェイの血圧を測れるスマートウォッチ「HUAWEI WATCH D3」が、クラウドファンディングのサイト「Makuake」で日本に登場する。スマートウォッチライフによると、ベルトの中の袋で腕を締めつけて血圧を自動で測る仕組みで、厚さ11.3ミリ、重さ40グラムと前の機種より薄くなった。Makuakeでは最大22％引きで購入できるという。GGC Japanによると、プロジェクトは12月15日に始まる予定だ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、新製品を、まずクラウドファンディングで売り出す方法が広がっているという点にある。クラウドファンディング<span class="note">（＝インターネットを通じて、多くの人から少しずつお金を集める仕組みのこと。支援した人は、お礼として製品などを受け取れることが多い）</span>を使えば、メーカーは事前にどれくらい売れそうかを確かめられ、支援する人は一般の発売より安く手に入れられることがある。WATCH D3は、ふつうの血圧計と同じように腕を締めつけて測る方式で、光だけで測る腕時計より正確に近い値が得られるとされる（12月9日既報）。ただし、病気の診断には、医療機器<span class="note">（＝病気の診断や治療に使うことが国に認められた機器のこと）</span>での測定と医師の判断が必要だ。</p>
+          </div>
+          <div class="meta"><a href="https://www.smartwatchlife.jp/96528/" target="_blank" rel="noopener">スマートウォッチライフ</a> ／ <a href="https://ggc-japan.com/daily-gadget-news-20261212/" target="_blank" rel="noopener">GGC Japan</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>富士フイルム「X-T6」の発売日が決定、クリスマスに間に合う——公式サイトの価格は本体のみ35万900円</h3>
+          <p class="lead">富士フイルムの新しいミラーレスカメラ「X-T6」の発売日が決まった。ギズモード・ジャパンによると、クリスマスに間に合う日程で、富士フイルムの公式サイトでの価格は本体のみで35万900円（税込）、3年の保証が付く。GGC Japanによると、発売日は12月23日。ヨドバシカメラやマップカメラなどの販売店で予約を受け付けている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、高価なカメラでも、年末の贈り物や自分へのご褒美として買う人が多いという点にある。X-T6は、約4020万画素のセンサーを積んだ、4年ぶりの新しいモデルだ（12月7日既報）。ミラーレスカメラ<span class="note">（＝一眼レフカメラの中にある鏡（ミラー）をなくし、小さく軽くしたレンズ交換式のカメラのこと）</span>の新製品は、年末商戦<span class="note">（＝クリスマスや年末年始のプレゼント、ボーナスによる買い物などで、物がよく売れる12月ごろの販売の時期のこと）</span>に間に合わせることが重要とされる。人気の機種は、発売直後に品薄になることもあるため、確実に手に入れたい人は予約しておくとよい。今月は、ニコンも「Z70」を12月25日に発売する（12月8日既報）。</p>
+          </div>
+          <div class="meta"><a href="https://www.gizmodo.jp/article/2612-fujifilm-x-t6-release-date/" target="_blank" rel="noopener">ギズモード・ジャパン</a> ／ <a href="https://ggc-japan.com/daily-gadget-news-20261212/" target="_blank" rel="noopener">GGC Japan</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>キーウで車爆弾、ウクライナ軍の准将ら4人死亡——ザポリージャではバスへの攻撃で少なくとも25人死亡</h3>
+          <p class="lead">ウクライナの首都キーウの中心部で11日、車が爆発し、軍の准将ら4人が死亡した。タイムズ・オブ・イスラエルなどによると、ウクライナの検察当局は、テロ行為として捜査を始めた。全面侵攻が始まってから、キーウで軍の高官が狙われたのは初めてとみられる。また南東部のザポリージャでは、ロシアによる2件のバスへの攻撃で、少なくとも25人が死亡したとウクライナ当局が発表した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、和平に向けた話し合いが進む一方で、戦闘や攻撃はなお続いているという点にある。米ロの首脳は、年末年始などにウクライナでの戦闘を一時的に止めることで合意したと伝えられた（12月13日既報）。しかしその直前にも、市民を巻き込む攻撃が相次いだ。ゼレンスキー大統領は、バスへの攻撃を「まったく異常だ」と非難した。ロシアは、民間人を標的にしていることを否定している。准将<span class="note">（＝軍の階級の一つで、将官の中で最も下の位のこと。部隊をまとめる指揮官などを務める）</span>が首都の中心で殺害されたことは、ウクライナの国内の治安<span class="note">（＝社会の秩序や安全が保たれている状態のこと）</span>への不安を高めている。</p>
+          </div>
+          <div class="meta"><a href="https://www.timesofisrael.com/kyiv-car-bomb-kills-4-including-top-army-commander-russian-strike-on-bus-kills-20/" target="_blank" rel="noopener">The Times of Israel</a> ／ <a href="https://www.arabnews.pk/world/russian-strikes-on-ukraine-buses-kill-25-as-putin-agrees-to-holiday-truce-3009678" target="_blank" rel="noopener">Arab News</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>ウクライナ、エネルギー施設への攻撃で停電が続く——国連機関「子どもにとって最も命が脅かされる冬に」</h3>
+          <p class="lead">ウクライナでは、ロシアによるエネルギー施設への攻撃で、ほぼ毎日のように停電が起きている。NHKによると、国連機関は、「子どもたちにとって、侵攻が始まって以降、最も命が脅かされる冬になるおそれがある」と警鐘を鳴らしている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、冬のウクライナでは、電気が止まると暖房も使えなくなり、命に直結するという点にある。ウクライナの冬は、気温が氷点下を大きく下回る日も多い。発電所や送電の設備が攻撃されると、家の暖房や水道、病院の機械などが止まってしまう。エネルギー施設<span class="note">（＝発電所や送電線、変電所など、電気やガスを作って届けるための設備のこと）</span>への攻撃は、市民の生活を直接苦しめるため、EUは戦争犯罪に当たる可能性があると非難している（12月7日既報）。体の弱い子どもやお年寄りは、寒さの影響を特に受けやすい。人道支援<span class="note">（＝戦争や災害で苦しむ人々の命や暮らしを守るために、食料や医療、暖房器具などを届ける支援のこと）</span>の必要性が高まっている。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261213de90731" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>GPファイナル男子はマリニンが大会4連覇、羽生結弦以来——三浦佳生は5位</h3>
+          <p class="lead">中国・重慶で行われたフィギュアスケートのGPファイナルの男子は、米国のイリア・マリニン選手が、フリーで195.33点、合計298.23点で優勝し、大会4連覇を果たした。nozanoza-noteによると、4連覇は2013〜16年の羽生結弦さん以来。日本の三浦佳生選手は、合計239.16点で5位だった。大会の前に体調を崩しており、ジャンプにミスが出たと報じられている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、マリニン選手が、男子フィギュアの「絶対王者」として君臨しているという点にある。マリニン選手は、世界で初めて試合で4回転アクセル<span class="note">（＝前向きに踏み切って空中で4回転半する、フィギュアスケートで最も難しいとされるジャンプのこと）</span>を成功させた選手で、圧倒的な技術力を持つ。4連覇<span class="note">（＝同じ大会で4回続けて優勝すること）</span>は、日本の羽生結弦さんと並ぶ偉業だ。女子では島田麻央選手が優勝し、日本勢が表彰台を独占した（12月13日既報）。男子では、三浦選手がSPの5位から巻き返せなかった。日本の男子は、来年の世界選手権に向けて、マリニン選手との差をどう縮めるかが課題になる。</p>
+          </div>
+          <div class="meta"><a href="https://nozanoza-note.com/gpfinal2026/" target="_blank" rel="noopener">nozanoza-note</a> ／ <a href="https://kokolog.net/11007.html" target="_blank" rel="noopener">kokolog</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>阪神ジュベナイルフィリーズ、1番人気ジーティーマイカが無傷の3連勝で2歳女王に——松山弘平騎手は連覇</h3>
+          <p class="lead">競馬の2歳の牝馬の頂点を決める阪神ジュベナイルフィリーズ（G1）が13日、阪神競馬場で行われ、1番人気のジーティーマイカが勝った。テレ東スポーツによると、デビューから無傷の3連勝で2歳女王となった。SPAIA競馬によると、2着は6番人気のシルバーウィル、3着は2番人気のプルヴィナル。東スポ競馬によると、騎乗した松山弘平騎手はこのレースを連覇した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、2歳の女王を決めるこのレースが、来年の牝馬のクラシックを占う大事な一戦だという点にある。牝馬<span class="note">（＝メスの馬のこと。オスの馬は牡馬（ぼば）という）</span>の3歳の頂点を争う桜花賞などのクラシック<span class="note">（＝3歳の馬だけが出られる、伝統と格式のある特別なレースのこと。一生に一度しか出られない）</span>に向けて、このレースの勝ち馬は有力な候補になる。ジーティーマイカは、女性の調教師として初めてJRAのG1を制した前川恭子調教師が育てた馬だ（本日のビジネス面）。デビューから負けなしの勢いが、来年の春も続くかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://www.tv-tokyo.co.jp/sports/articles/2026/12/044561.html" target="_blank" rel="noopener">テレ東スポーツ</a> ／ <a href="https://news.yahoo.co.jp/articles/3b2ad86f81f5e3c4ff5face5131b4171781c8f6f" target="_blank" rel="noopener">SPAIA競馬（Yahoo!ニュース）</a> ／ <a href="https://tospo-keiba.jp/breaking_news/78895" target="_blank" rel="noopener">東スポ競馬</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">冬の取り組みと今後の日程2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>昌平の野球部員が子どもたちに野球を教える——19・20日に野球教室を開催</h3>
+          <p class="lead">埼玉県杉戸町の昌平高校の硬式野球部は、12月19日と20日に、子どもたち向けの野球教室を開く。昌平高校の案内によると、当日は野球部員が子どもたちと一緒にグラウンドに立ち、キャッチボールやバッティング、守備などを楽しく体験できる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、野球をする子どもが減る中で、高校の野球部が地域の子どもたちに野球の楽しさを伝える取り組みが広がっているという点にある。少子化<span class="note">（＝生まれる子どもの数が減り、子どもの割合が少なくなること）</span>や、ほかのスポーツの人気の高まりで、野球をする子どもは減っている。高校生が先生役になると、子どもたちにとっては身近な「憧れのお兄さん」から教わる機会になり、高校生にとっても、教えることで自分たちの技術を見直すきっかけになる。昌平は、近年、甲子園を目指す埼玉の有力校の一つで、今秋の県大会では準々決勝で西武台に敗れた（12月6日既報）。12月からは対外試合ができないオフシーズン<span class="note">（＝12月から翌年3月上旬まで、高校野球で対外試合が禁止される期間のこと）</span>で、地域との交流に力を入れる学校も多い。</p>
+          </div>
+          <div class="meta"><a href="https://www.shohei.sugito.saitama.jp/contents/info_s/95638/" target="_blank" rel="noopener">昌平高校</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>高校野球は「アウトオブシーズン」——対外試合の解禁は3月の第1金曜日、次の大きな日程は1月29日のセンバツ選考</h3>
+          <p class="lead">高校野球は12月1日から、対外試合が禁止される「アウトオブシーズン」に入っている。高校野球の年間の日程をまとめた1189labによると、この期間は翌年3月の第1金曜日まで続く。次の大きな日程は、来年1月29日の選抜高校野球大会の選考委員会で、関東の一般の枠などの出場校が決まる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、冬の間に選手の体をつくり、けがを防ぐための期間が、ルールで決められているという点にある。アウトオブシーズン<span class="note">（＝高校野球で、12月から翌年3月上旬まで、ほかの学校との練習試合や大会を行わない期間のこと）</span>は、選手の体を休めたり、走り込みや筋力トレーニングで体を鍛えたりするための大切な時期だ。冬の練習の成果は、春の県大会や、夏の甲子園を目指す戦いで表れる。埼玉の高校では、今秋の県大会で優勝した西武台と準優勝の山村学園が関東大会に出場しており（10月7日既報）、来年1月29日の選考委員会<span class="note">（＝センバツの出場校を決めるために、主催者の毎日新聞社と日本高野連が開く会議のこと）</span>での一般の枠の選考が注目される。</p>
+          </div>
+          <div class="meta"><a href="https://1189lab.net/2026schedule/" target="_blank" rel="noopener">1189lab</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
