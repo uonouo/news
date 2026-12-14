@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月15日（火）・第103号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 政治</span>
+          <h3>消費減税法が成立、参院本会議で47年ぶりの「逆転可決」——賛成126・反対117、食料品の税率は2027年4月から2年間1％に</h3>
+          <p class="lead">食料品の消費税率を下げる法律が、14日の参議院本会議で賛成126票、反対117票の賛成多数で可決され、成立した。11日の参議院の特別委員会では1票差で否決されていたが（12月12日既報）、読売新聞によると、本会議で委員会の結論をくつがえす「逆転可決」<span class="note">（＝委員会で否決された法案を、全議員が参加する本会議で可決すること）</span>は47年ぶり。TBSによると、今は8％の食料品の税率が、来年4月から2年間に限って1％に下がる。日刊スポーツによると、37年前に消費税が導入されて以来、税率を下げるのは初めてで、日本経済新聞によると、首相は「物価上昇の負担軽減」につなげると述べた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、国会では「委員会」と「本会議」の2段階で法案を審議するという仕組みにある。委員会<span class="note">（＝分野ごとに少人数の議員が集まり、法案をくわしく審議する場のこと）</span>で賛否を決めたあと、全議員が参加する本会議<span class="note">（＝衆議院・参議院それぞれの全議員が集まり、最終的に法案の可否を決める場のこと）</span>で最終的に決める。ふつうは委員会の結論がそのまま本会議でも通るため、結論が逆になるのはきわめてまれだ。与党は参議院で過半数に届いていないが、日本保守党や無所属の議員が賛成に回った（12月13日既報）。参議院で可決されたため、衆議院で3分の2以上の賛成でやり直す「再可決」も必要なくなった。軽減税率<span class="note">（＝食料品など生活に欠かせない物の消費税率を、ほかの物より低くする仕組みのこと。今は食料品が8％、ほかは10％）</span>の対象の食料品が、さらに1％に下がる。今後は、2年間で減る税収の穴をどう埋めるかや、2年後に税率をどうするかが課題になる。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/78c5b375146ae6806beb299423e7faf7f0242876" target="_blank" rel="noopener">読売新聞（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/2020dbc1de9c6e9ce90cd8ed433d2069da156742" target="_blank" rel="noopener">TBS NEWS DIG（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/9ee1790fa016a309ac92f537bf9a0828d1aa3ad9" target="_blank" rel="noopener">日刊スポーツ（Yahoo!ニュース）</a> ／ <a href="https://www.nikkei.com/article/DGXZQOUA141E60U6A211C2000000/" target="_blank" rel="noopener">日本経済新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 社会</span>
+          <h3>「ルフィ」事件のリーダー格・渡辺優樹被告に死刑判決——強盗致死罪で裁判員裁判初、東京地裁</h3>
+          <p class="lead">「ルフィ」などと名乗る指示役が各地で強盗を起こさせた事件で、東京地裁は14日、強盗致死などの罪に問われたリーダー格の渡辺優樹被告（42）に、求刑<span class="note">（＝裁判で検察が「この刑にすべきだ」と求めること）</span>どおり死刑を言い渡した。東京新聞によると、強盗致死罪で死刑が選ばれたのは裁判員裁判<span class="note">（＝くじで選ばれた市民が、裁判官と一緒に有罪か無罪か、どんな刑にするかを決める裁判のこと）</span>で初めて。日本テレビによると、裁判長は渡辺被告が「権力とも呼べる力を有していた」と述べた。起訴状によると、2023年1月に東京都狛江市の住宅で住人の女性をバールで殴って死亡させ、腕時計を奪った事件などに関わったとされる。被告側は、期間の決まった刑（有期刑）を求めていた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、「強盗致死」と「強盗殺人」の違いにある。強盗殺人<span class="note">（＝強盗の際に、殺すつもりで人を殺した罪のこと）</span>に対して、強盗致死<span class="note">（＝強盗の際の暴行などで、殺すつもりはなかったが結果的に人を死なせてしまった罪のこと）</span>は、殺意がない点で区別される。どちらも法律上は死刑を選べるが、殺意のない強盗致死で死刑が選ばれることはこれまでほとんどなかった。今回の判決は、実行役ではなく、離れた場所から指示を出していた人物の責任を特に重く見た点が大きい。この事件では、SNSで「闇バイト」<span class="note">（＝SNSなどで「高収入」「簡単な仕事」とうたって人を集め、詐欺や強盗などの犯罪をさせるもののこと）</span>として集められた若者たちが実行役にされた。被告側が控訴<span class="note">（＝判決に不服がある場合に、上の裁判所に裁判のやり直しを求めること）</span>するかどうかは、本稿の時点で確認できていない。</p>
+          </div>
+          <div class="meta"><a href="https://www.tokyo-np.co.jp/article/534825" target="_blank" rel="noopener">東京新聞</a> ／ <a href="https://news.yahoo.co.jp/articles/e8e38bee10d0384a177c32e9dc1651ba174e3bfa" target="_blank" rel="noopener">日テレNEWS（Yahoo!ニュース）</a> ／ <a href="https://www.nikkei.com/article/DGXZQOUD1073H0Q6A211C2000000/" target="_blank" rel="noopener">日本経済新聞</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          食料品の消費税を下げる法律が、参議院の本会議で47年ぶりの「逆転可決」で成立しました。日銀の短観では企業の景況感の良さが続いていることが示され、17・18日の日銀の会合に注目が集まります。中国の甘粛省では大きな地震の被害が出ています。夜空では、ふたご座流星群が今朝の明け方まで見ごろです。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 事故</span>
+          <h3>磐越道の部活バス事故、運転手の鑑定留置が終了——検察は近く起訴する方針</h3>
+          <p class="lead">今年5月、福島県の磐越自動車道で、部活動の遠征中だった新潟県の北越高校の生徒を乗せたマイクロバスが事故を起こし、生徒1人が死亡、17人がけがをした。新潟日報などによると、福島地検郡山支部は14日、自動車運転処罰法違反（過失致死傷）の疑いで逮捕された運転手の若山哲夫容疑者（69）の鑑定留置が終わったと発表した。BSN新潟放送によると、検察は刑事責任を問えると判断し、近く起訴する方針。鑑定留置は5月から約6か月半にわたって続いていた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、「鑑定留置」が、罪に問えるかどうかを決める大事な手続きだという点にある。鑑定留置<span class="note">（＝容疑者の精神状態などを専門の医師に調べてもらうため、一定の期間、病院などに留め置くこと）</span>では、事故のときに容疑者が自分の行動の善し悪しを判断できる状態だったか（刑事責任能力<span class="note">（＝自分の行為が悪いことだと分かり、それに従って行動をコントロールできる力のこと。これがないと罰せられない）</span>）を調べる。日本の法律では、責任能力がまったくない場合は罰せられず、著しく弱い場合は刑が軽くなる。検察は鑑定の結果をもとに、起訴<span class="note">（＝検察が裁判所に「この人を裁判にかけてほしい」と求めること）</span>するかどうかを決める。過失致死傷<span class="note">（＝不注意によって人を死なせたり、けがをさせたりした罪のこと）</span>の疑いで、運転の状況や体調などが裁判で詳しく調べられることになる。死傷した生徒の人数は、報道によって18人とも21人ともされている。</p>
+          </div>
+          <div class="meta"><a href="https://www.niigata-nippo.co.jp/articles/-/961153" target="_blank" rel="noopener">新潟日報</a> ／ <a href="https://news.yahoo.co.jp/articles/6f2bc03b085d3e89ed6d82ab5e240a0a300d8f8d" target="_blank" rel="noopener">BSN新潟放送（Yahoo!ニュース）</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261214de91513" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ くらし</span>
+          <h3>雪道で多重事故が相次ぐ——北海道の富良野で軽トラックがスリップか、男性が重体</h3>
+          <p class="lead">北海道の富良野市と旭川市で14日、多重事故が相次ぎ、あわせて男女5人が病院に運ばれた。このうち富良野市の事故では、軽トラックがスリップしたとみられ、男性1人が重体となっている。旭川市でも3台が関係する事故が起きた。また熊本県の九州自動車道でも14日、宮原サービスエリア付近でトラックやワゴン車など6台が関係する事故があり、NHKによると4人が病院に運ばれた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、冬の道路には、見た目では分かりにくい危険があるという点にある。雪が踏み固められたり、とけた雪が夜に凍ったりすると、路面がつるつるのアイスバーン<span class="note">（＝路面が氷のように凍って、非常に滑りやすくなった状態のこと）</span>になる。特に、路面が黒くぬれているように見えて実は凍っている「ブラックアイスバーン」は、運転手が気づきにくく危険だ。滑りやすい路面では、ブレーキを踏んでから止まるまでの距離が乾いた路面より何倍も長くなる。冬用タイヤ<span class="note">（＝スタッドレスタイヤなど、雪や氷の上でも滑りにくいように作られたタイヤのこと）</span>を使うことに加え、車間距離を広くとり、急ブレーキや急ハンドルを避けることが大切だ。年末に向けて帰省などで車を使う人が増えるため、雪の多い地域へ向かう人は特に注意が必要になる。</p>
+          </div>
+          <div class="meta"><a href="https://news.livedoor.com/topics/detail/33056827/" target="_blank" rel="noopener">ライブドアニュース</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261214de91045" target="_blank" rel="noopener">NHK（熊本）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 経済</span>
+          <h3>日銀短観、大企業・製造業の景況感が7期連続で改善——プラス27、約35年半ぶりの高さ</h3>
+          <p class="lead">日本銀行が14日に発表した12月の短観で、大企業・製造業の業況判断指数（DI）はプラス27と、9月の前回調査から3ポイント上がった。時事通信によると、改善は7期連続で、AI（人工知能）関連の需要がけん引した。OANDAによると、1991年5月以来、約35年半ぶりの高い水準で、市場の予想（プラス26）も上回った。大企業・非製造業もプラス36と1ポイント改善した。一方、3か月後の見通しは、大企業・製造業でプラス23と悪くなると見込まれている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、短観が「企業の肌感覚」を数字にした、日本の景気を測る代表的な物差しだという点にある。短観<span class="note">（＝日本銀行が年4回、全国の約1万社に景気の実感などをたずねる調査のこと。正式には「全国企業短期経済観測調査」）</span>の中心となる業況判断指数（DI）<span class="note">（＝景気が「良い」と答えた企業の割合から「悪い」と答えた企業の割合を引いた数字のこと。プラスが大きいほど景気が良いと感じる企業が多い）</span>は、プラスなら「良い」と感じる企業の方が多いことを示す。今回の結果は、日銀が17・18日の金融政策決定会合<span class="note">（＝日銀が政策金利などの方針を決める会議のこと）</span>で、政策金利を1.5％に引き上げるかどうか（12月13日既報）を判断する材料の一つになる。企業の景況感が良ければ、利上げ<span class="note">（＝お金を借りるときの金利を引き上げること。物価の上がりすぎを抑える効果がある）</span>を後押しする要因になる。ただ、先行きの悪化の見通しは、AIの需要が続くかどうかへの不安も示している。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=2026121400284&g=eco" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://www.oanda.jp/lab-education/market_news/tankan-dec-2026-review/" target="_blank" rel="noopener">OANDA</a> ／ <a href="https://373news.com/news/national/detail/2026121401000252" target="_blank" rel="noopener">南日本新聞（共同通信）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 市場</span>
+          <h3>日経平均、1118円高の5万8683円で反発——AI・半導体株に買い戻し、売買代金は8か月ぶりの少なさ</h3>
+          <p class="lead">14日の東京株式市場で、日経平均株価は大幅に反発し、前週末比1118円95銭高の5万8683円56銭で取引を終えた。株探によると、AI・半導体関連の銘柄を中心に買い戻され、上げ幅は一時1400円を超えた。前週末11日には2249円下がっており（12月12日既報）、その半分ほどを取り戻した形だ。一方、取引の規模を示す売買代金は約6兆4991億円と、8か月ぶりの低い水準にとどまった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、株価が上がった「幅」だけでなく、どれだけ取引されたかという「量」も合わせて見る必要があるという点にある。売買代金<span class="note">（＝その日に市場で売り買いされた株の金額の合計のこと）</span>が少ないまま株価が大きく上がった場合、多くの投資家がそろって強気になったとは言い切れない。前週末の急な下げのあとに、安くなった株を買い戻す動き<span class="note">（＝値下がりで売られた株を、安くなったところで買い直すこと）</span>が中心だったとみられる。節目の5万9000円付近では、損を取り戻せた投資家の売り（戻り待ちの売り<span class="note">（＝以前に高い値段で買った人が、株価が戻ってきたところで売ろうとすること）</span>）に押された。今週は17・18日に日銀の会合があり、利上げが決まるかどうかで株価が大きく動く可能性がある。</p>
+          </div>
+          <div class="meta"><a href="https://kabutan.jp/news/marketnews/?b=n202612140972" target="_blank" rel="noopener">株探（大引け）</a> ／ <a href="https://www.niigata-nippo.co.jp/articles/-/961085" target="_blank" rel="noopener">新潟日報（共同通信）</a> ／ <a href="https://tbladvisory.com/20261214nk/" target="_blank" rel="noopener">世界一やさしい投資の学校</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 宇宙</span>
+          <h3>ふたご座流星群、今朝の明け方まで見ごろ——三日月で月明かりの影響が少なく</h3>
+          <p class="lead">ウェザーニュースによると、ふたご座流星群は、日本時間の14日夜から15日の明け方にかけて、最も多くの流れ星が見られる「極大」を迎えると予想されていた。条件の良い空では、15日の0時から2時ごろに1時間あたり60個ほどの流れ星が見られる見込みとされた。月は細い三日月で、明るい月の光に邪魔されにくい。夜が明けるまでの間は、まだ流れ星を見るチャンスがある。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、流星群が「宇宙のちりの帯」を地球が通り抜けるときに起きる現象だという点にある。流れ星<span class="note">（＝宇宙にある小さなちりが地球の大気に飛び込み、空気とぶつかって高温になり光る現象のこと）</span>は、ちりが多い場所を地球が通ると、たくさん見られる。ふたご座流星群のちりは、「フェートン」という小惑星<span class="note">（＝太陽のまわりを回る、岩でできた小さな天体のこと）</span>がまき散らしたものと考えられている。流れ星は、ふたご座の方向にある放射点<span class="note">（＝流れ星が飛び出してくるように見える、空の一点のこと）</span>から四方八方に流れるように見えるため、一点を見つめるより、空全体を広く見渡すとよい。三大流星群<span class="note">（＝毎年たくさんの流れ星が見られる、1月の「しぶんぎ座」、8月の「ペルセウス座」、12月の「ふたご座」の3つの流星群のこと）</span>の一つで、寒さ対策をして、街の明かりが少ない場所で見るのがおすすめだ。</p>
+          </div>
+          <div class="meta"><a href="https://weathernews.jp/news/202612/060151/" target="_blank" rel="noopener">ウェザーニュース</a> ／ <a href="https://starwalk.space/ja/news/geminid-meteor-shower" target="_blank" rel="noopener">Star Walk</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ サイバー</span>
+          <h3>英政府、エネルギー部門へのサイバー攻撃でロシアFSBの「第16センター」に制裁——関与は「ほぼ確実」</h3>
+          <p class="lead">英国政府は14日、6月に英国のエネルギー部門で起きたサイバー攻撃を、ロシアの情報機関、連邦保安局（FSB）の「第16センター」が実行したことは「ほぼ確実」だとして、資産凍結などの制裁を科すと発表した。共同通信によると、英政府は、攻撃の影響は限られており、英国のエネルギー供給を脅かすものではなかったとしている。この部門は、2025年12月にポーランドの電力網を狙ったサイバー攻撃も実行したとされる。共同通信によると、ロシアのペスコフ大統領報道官は「全く根拠がない」として関与を否定した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、電気やガスなど、くらしに欠かせない設備が、国どうしの争いの中でサイバー攻撃の標的になっているという点にある。こうした設備は重要インフラ<span class="note">（＝電気・ガス・水道・通信・交通など、止まると社会全体に大きな被害が出る設備やサービスのこと）</span>と呼ばれる。ロシアは、ウクライナへの侵攻を続ける一方で、ウクライナを支援する欧州の国々に対して、武力ではない方法で圧力をかけているとされる。軍事攻撃とサイバー攻撃や情報操作などを組み合わせるやり方は、ハイブリッド戦争<span class="note">（＝武力による攻撃だけでなく、サイバー攻撃、うその情報の拡散、経済的な圧力などを組み合わせて相手国を弱らせる戦い方のこと）</span>と呼ばれる。資産凍結<span class="note">（＝制裁の対象となった組織や人が、その国にある預金などの財産を使えないようにすること）</span>は、相手に経済的な不利益を与え、「攻撃は見逃さない」という姿勢を示すねらいがある。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/95410d0e980f6092f16db8d7de225b2195f13b3e" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://www.jiji.com/jc/article?k=20261214049702a&g=afp&m=rss" target="_blank" rel="noopener">時事通信（AFP）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 投資</span>
+          <h3>ソフトバンクG株が一時11％高——オープンAIの「2027年前半の上場」報道で</h3>
+          <p class="lead">14日の東京株式市場で、ソフトバンクグループの株価は前週末比194円（5.85％）高の3512円で取引を終え、取引の途中では11％余り上がる場面もあった。CRYPTO TIMESなどによると、米ビジネスインサイダーが日本時間12日、オープンAIが2027年の前半に株式を上場することを視野に入れていると報じたことが材料になった。オープンAIはコメントを控えており、上場の時期が正式に発表されたわけではない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ソフトバンクグループが、ChatGPTを開発したオープンAIに巨額の出資をしている大株主だという点にある。オープンAIはまだ株式を上場していない会社で、その価値は株式市場で日々の値段がつくわけではない。上場（IPO<span class="note">（＝会社の株式を証券取引所で誰でも売買できるようにすること。「新規株式公開」とも呼ぶ）</span>）すれば、株価という形で会社の価値がはっきり示され、出資者は株を売って利益を得ることもできるようになる。投資家は、ソフトバンクグループが将来、オープンAIへの投資から大きな利益を得られる（投資回収<span class="note">（＝投資したお金を、利益とともに取り戻すこと）</span>）と期待して株を買った。一方で、今月はオープンAIの売上が社内の目標を下回ったとの報道で株価が大きく下がったこともあり（12月5日既報）、報道一つで株価が大きく上下する状態が続いている。</p>
+          </div>
+          <div class="meta"><a href="https://crypto-times.jp/news-softbank-group-openai-ipo-report-1214/" target="_blank" rel="noopener">CRYPTO TIMES</a> ／ <a href="https://kabutan.jp/stock/news?code=9984&b=n202612140688" target="_blank" rel="noopener">株探（フィスコ）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 企業</span>
+          <h3>パナソニックHD、米ブルーヨンダーの上場方針を撤回——約8633億円で買収、グループ内の連携強化へ</h3>
+          <p class="lead">パナソニックホールディングス（HD）は14日、2021年に約8633億円で買収した米ソフトウエア会社ブルーヨンダーを中心とする事業について、株式の上場を目指す方針を取り下げたと発表した。ロイターによると、同日の取締役会で決め、グループ内での連携を強める戦略に切り替える。産経新聞によると、楠見雄規社長は当面は上場できる状況ではないとの考えを示した。ビジネス＋ITによると、ブルーヨンダーの事業は今後、買収にかけたお金の回収を目指す。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ブルーヨンダーが、モノの流れを効率よく管理するソフトを手がける会社だという点にある。ブルーヨンダーのソフトは、サプライチェーン管理（SCM<span class="note">（＝原材料の調達から生産、物流、販売まで、モノの流れ全体をまとめて管理し、無駄を減らすこと）</span>）と呼ばれる分野で使われている。パナソニックは、家電などのモノを売るだけでなく、ソフトとデータで稼ぐ会社に変わろうとして、この会社を巨額で買収した。子会社を上場させれば、その事業の価値を市場に示したり、新たな資金を集めたりできる。しかし、産経新聞によると、期待したほど収益が上がっておらず、AI開発への投資も利益を圧迫している。上場をやめてグループ内で生かす方針に変えたことは、大型の買収をどう利益につなげるかの難しさを示している。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/308dbe2889f2a572c738592b15b26801fee02319" target="_blank" rel="noopener">ロイター（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/bbaa0b6ec79a992d9170a03856701299ac1b5d19" target="_blank" rel="noopener">産経新聞（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/b2674a5c698b115c57da63cdf10bf816e1c928c6" target="_blank" rel="noopener">ビジネス＋IT（Yahoo!ニュース）</a> ／ <a href="https://www.nikkei.com/article/DGXZQOUF143TJ0U6A211C2000000/" target="_blank" rel="noopener">日本経済新聞</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 資金調達</span>
+          <h3>ドローン測量などを手がけるFLIGHTS、シリーズAで総額約12億円の調達を完了</h3>
+          <p class="lead">ドローン関連のスタートアップ、FLIGHTSは14日、シリーズAの資金調達の締め切り（ファイナルクローズ）を終え、シリーズA全体で総額約12億円を調達したと発表した。PR TIMESに掲載された同社の発表によると、最後の調達では新たに6者が引き受け先に加わり、融資も実行された。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、建設や測量の現場で、ドローンを使って地形などを立体的なデータにする技術の需要が高まっているという点にある。長野県の資料によると、FLIGHTSは、建設業の現場で信頼性の高い3次元データ<span class="note">（＝縦・横・高さの情報を持つ、立体的なデジタルデータのこと）</span>を作る取り組みを進めている。建設業界では、人手不足や働き方改革のため、測量や点検の手間を減らすことが求められている。シリーズA<span class="note">（＝スタートアップの資金調達の段階の一つ。事業が軌道に乗り始め、本格的に成長させるための資金を集める段階のこと）</span>では、複数回に分けてお金を集めることがあり、最初の区切りをファーストクローズ、最後をファイナルクローズ<span class="note">（＝一連の資金調達の受け付けを締め切り、調達を完了させること）</span>と呼ぶ。株を渡して出資を受けるだけでなく、融資を組み合わせることで、経営者の持ち株が減りすぎないようにする狙いもある。</p>
+          </div>
+          <div class="meta"><a href="https://www.excite.co.jp/news/article/Prtimes_2026-12-14-18381-206/" target="_blank" rel="noopener">エキサイトニュース（PR TIMES）</a> ／ <a href="https://www.pref.nagano.lg.jp/keieishien/sangyo/shokogyo/sogyo/documents/250930_flights.pdf" target="_blank" rel="noopener">長野県資料</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 資金調達</span>
+          <h3>大型トラックの完全自動運転を目指すロボトラック、約22億円を調達——シリーズAは計59億円に</h3>
+          <p class="lead">大型トラック向けの完全自動運転システムを開発するスタートアップのロボトラックは10日、総額約22億円の資金調達を発表した。LOGISTICS TODAYによると、第三者割当増資<span class="note">（＝特定の相手に新しく株を発行して買ってもらい、資金を集める方法のこと）</span>が約7億円、融資が約15億円で、増資は東京海上日動火災保険やNTTドコモ・ベンチャーズなどが引き受けた。7月末に公表した52億円とあわせ、シリーズAの調達額は計59億円になる。同社は2028年度に製品・サービスの提供を始めることを目指している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日本の物流が、トラック運転手の不足という大きな課題を抱えているという点にある。2024年4月から、トラック運転手の残業時間に上限が設けられ、1人の運転手が運べる量が減った。これは「物流の2024年問題」<span class="note">（＝運転手の働きすぎを防ぐルールが始まったことで、運べる荷物の量が減り、物流が滞るおそれがあるという問題のこと）</span>と呼ばれる。高速道路などで人が運転しなくても走れるトラックが実現すれば、運転手不足を補える。完全自動運転<span class="note">（＝決められた条件の中で、人がまったく運転に関わらずに車が自ら走ること。「レベル4」などと呼ばれる）</span>の実現には、安全性の確認や法律の整備など多くの課題があり、多額の開発資金が必要になる。保険会社や通信会社が出資しているのは、事故時の補償や、遠くから車を見守る通信の技術で協力できるからだ。</p>
+          </div>
+          <div class="meta"><a href="https://www.logi-today.com/1031060" target="_blank" rel="noopener">LOGISTICS TODAY</a> ／ <a href="https://sogyotecho.jp/news/20261211robotruck/" target="_blank" rel="noopener">創業手帳</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ ARグラス</span>
+          <h3>XREAL、ARグラス入りの「福袋2027」を14日から販売——3万6380円から、300セット限定</h3>
+          <p class="lead">ARグラスを手がけるXREALは、ARグラスとアクセサリーなどを組み合わせた「XREAL福袋2027」を、14日の正午から販売している。ケータイ Watchなどによると、販売は来年1月15日までで、全部で300セット限定、公式オンラインショップとAmazonで扱う。価格は3万6380円からで、上位の「XREAL 1S」入りの福袋は5万6780円。いずれもARグラスを単体で買うより安い価格に設定されている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ARグラスが、スマホやゲーム機の画面を目の前に大きく映し出せる「かけるディスプレイ」として広がり始めているという点にある。AR<span class="note">（＝「拡張現実」のこと。現実の景色に、デジタルの映像や情報を重ねて表示する技術）</span>グラスは、見た目はサングラスに近く、スマホやパソコンなどにつなぐと、目の前に大画面があるように見える。電車や飛行機の中など、大きなテレビを置けない場所でも映画やゲームを楽しめるのが特徴だ。福袋<span class="note">（＝中身をまとめて袋に入れ、通常より安く売る年末年始の商品のこと。最近は中身を公開して売るものも多い）</span>は、新しいジャンルの製品を試してもらうきっかけとして、メーカーにとっても利用者を増やす手段になる。数に限りがあるため、気になる人は早めの確認が必要だ。</p>
+          </div>
+          <div class="meta"><a href="https://k-tai.watch.impress.co.jp/docs/news/2164125.html" target="_blank" rel="noopener">ケータイ Watch</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ イヤホン</span>
+          <h3>会話を録音・文字起こしするNothingのイヤホン「Ear (note)」、米国で15日に発売——199ドル</h3>
+          <p class="lead">英国のNothingが発表した、会話を録音してAIで文字に起こせるイヤホン「Ear (note)」が、米国で15日に発売される。テクノエッジによると、米国での価格は199ドルで、文字起こしが無制限になる上位プランの1年分が付いてくる。充電ケースの側面のボタンで録音でき、対面の会議はケースで、通話はイヤホンで記録する。本紙は12月8日既報で「発売日は12月8日とされる」と伝えたが、テクノエッジによると発売は15日。ギズモード・ジャパンによると、日本での発売や価格は決まっていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、「AIレコーダー」と呼ばれる、録音した会話をAIがまとめてくれる機器が、新しい製品分野として広がっているという点にある。AIレコーダー<span class="note">（＝会議や会話を録音し、AIが自動で文字に起こしたり要約したりする機器のこと）</span>は、会議のメモ取りの手間を減らせるとして、仕事で使う人を中心に注目されている。Ear (note)は、ふだん使うイヤホンにこの機能を組み込んだのが特徴だ。録音したデータは専用アプリ「Essential」で文字起こし（文字起こし<span class="note">（＝録音された話し言葉を、文字の文章に書き起こすこと）</span>）、要約、やるべきことの抽出ができる。ただし、無料で使える文字起こしの時間には上限があり、たくさん使うには月額や年額の料金がかかる。会話を録音する際は、相手の同意を得るなどのマナーにも注意が必要だ。</p>
+          </div>
+          <div class="meta"><a href="https://www.techno-edge.net/article/2026/12/10/5962.html" target="_blank" rel="noopener">テクノエッジ</a> ／ <a href="https://news.yahoo.co.jp/articles/bce24365771c13e50be2b46c4d7b127c374b6b9f" target="_blank" rel="noopener">CNET Japan（Yahoo!ニュース）</a> ／ <a href="https://www.gizmodo.jp/article/nothing-ear-note-ai-recorder/" target="_blank" rel="noopener">ギズモード・ジャパン</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 中国</span>
+          <h3>中国・甘粛省でM5.8の地震、60人以上が死亡——未明の揺れで家屋が倒壊</h3>
+          <p class="lead">中国内陸部の甘粛省で14日未明、マグニチュード（M）5.8の地震が起きた。新華社によると、震源は甘粛省白銀市の会寧県で、震源の深さは10キロ。同日午後1時までに甘粛省で59人が死亡、116人がけがをし、隣の寧夏回族自治区でも2人が死亡した。NHKは62人の死亡が確認されたと伝えている。在中国日本大使館によると、日本人が被害にあったという情報はない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、地震の規模を示すマグニチュードがそれほど大きくなくても、条件によっては大きな被害が出るという点にある。マグニチュード<span class="note">（＝地震そのもののエネルギーの大きさを示す数字のこと。1増えるとエネルギーは約32倍になる）</span>5.8は、日本でもときどき起きる規模だ。しかし、震源が浅いと地上の揺れが強くなりやすい。さらに、地震が多くの人が寝ている未明に起き、建物が倒れて逃げ遅れた人が多かったとみられる。中国の内陸部では、耐震性<span class="note">（＝建物が地震の揺れに耐えて、壊れにくい性質のこと）</span>の低い古い家屋が多い地域もあり、過去にも大きな被害が出てきた。甘粛省では2023年12月にもM6.2の地震があり、多くの犠牲者が出た。冬の寒さの中で、家を失った人たちの避難生活の支援も課題になる。</p>
+          </div>
+          <div class="meta"><a href="https://jp.news.cn/20261214/afc1cba81a0e4a11a23c0caa90854aa1/c.html" target="_blank" rel="noopener">新華社</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261214de91148" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.jiji.com/jc/article?k=2026121400901&g=int" target="_blank" rel="noopener">時事通信</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ ウクライナ</span>
+          <h3>ロシア国防省、クリスマスと年末年始などに一時停戦と発表——ウクライナ全土への攻撃を停止</h3>
+          <p class="lead">ロシア国防省は14日、ウクライナ全土に対する攻撃を一時的に止めると発表した。東京新聞（共同通信）によると、対象は、クリスマスに合わせた12月24日からと、年末年始の31日から、ロシア正教のクリスマスに合わせた来年1月6日からの、それぞれ48時間。米ロ首脳が年末年始などの一時的な停戦で合意したと伝えたが（12月13日既報）、産経新聞によると、トランプ米大統領が11日に発表した停戦の期間にはクリスマスが入っておらず、ロシア側が加えた形になった。ロシア側は、違反があれば対抗措置をとると警告している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、今回の停戦が戦争そのものを終わらせるものではなく、期間を限った「休戦」だという点にある。ロシアがウクライナに侵攻<span class="note">（＝軍隊が他国の領土に攻め込むこと）</span>してから、2026年で4年以上がたった。これまでも祝日などに合わせた一時停戦<span class="note">（＝期間を区切って、戦闘を一時的に止めること）</span>が試みられたが、守られずに失敗したことが何度もある。共同通信は、今回も実現するかどうかは不透明だと伝えている。ロシア正教<span class="note">（＝キリスト教の一派で、ロシアで多くの人が信仰している教会のこと。古い暦を使うため、クリスマスを1月7日に祝う）</span>のクリスマスに合わせた停戦は、ロシア国内向けの意味合いもある。ウクライナ側がどう受け止めたかは、本稿の時点で確認できていない。</p>
+          </div>
+          <div class="meta"><a href="https://www.tokyo-np.co.jp/article/534867" target="_blank" rel="noopener">東京新聞（共同通信）</a> ／ <a href="https://news.yahoo.co.jp/articles/2ea78b5d31d8444c6ae89d4fec5b5ee2f35a132a" target="_blank" rel="noopener">産経新聞（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/ac710135ccb3f2899357c27add0cc77df1d321f6" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 映画</span>
+          <h3>映画『VIVANT』が2週連続1位、興収100億円を突破——『劇場版 薬屋のひとりごと』は2位で初登場</h3>
+          <p class="lead">興行通信社が発表した12月11日から13日の週末の映画ランキングで、『VIVANT』が2週連続で1位になった。シネマトゥデイによると、週末3日間の動員は149万5000人、興行収入は23億4700万円。KAI-YOUによると、累計の興行収入は105億円を超え、日本の実写映画で歴代4位になった。初登場の『劇場版 薬屋のひとりごと』が2位に入った。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、実写の日本映画で興行収入100億円を超えるのは、めったにない大記録だという点にある。興行収入<span class="note">（＝映画館で売れたチケットの売上の合計のこと。「興収」と略される）</span>が100億円を超える作品の多くは、アニメ映画や海外の大作で、日本の実写映画では数えるほどしかない。『VIVANT』は、TBSの「日曜劇場」で放送されて話題になったドラマの映画版で、ドラマを見ていた多くのファンが劇場に足を運んでいる。公開から2週目で100億円を超えた勢いは異例で、今後どこまで記録を伸ばすかが注目される。年末年始は映画館の書き入れ時<span class="note">（＝一年の中で、特にお客が多く、売上が大きくなる時期のこと）</span>で、話題作どうしの争いが続く。</p>
+          </div>
+          <div class="meta"><a href="https://www.cinematoday.jp/news/N0158538" target="_blank" rel="noopener">シネマトゥデイ</a> ／ <a href="https://news.yahoo.co.jp/articles/c6e7675b8027eb2ea692f8b12526a4061b2d80f0" target="_blank" rel="noopener">KAI-YOU（Yahoo!ニュース）</a> ／ <a href="https://www.oricon.co.jp/news/2499532/full/" target="_blank" rel="noopener">ORICON NEWS</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 卓球</span>
+          <h3>卓球のWTTファイナルズ香港、女子シングルスは孫穎莎が優勝——早田ひなは準々決勝で敗退</h3>
+          <p class="lead">香港で13日まで行われた卓球の「WTTファイナルズ香港2026」で、女子シングルスは中国の孫穎莎が優勝した。混合ダブルスでは、中国の王楚欽・孫穎莎組が、台湾の林昀儒・鄭怡静組を3－1で破り、この大会で初めて優勝した。日本の早田ひなは、1回戦で中国の王曼昱に4－3で逆転勝ちしたが、準々決勝で中国の王芸迪に2－4で敗れ、ベスト8だった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、この大会が、1年間の成績が特に良い選手だけが出られる「年間王者決定戦」だという点にある。WTT<span class="note">（＝「ワールド・テーブルテニス」のこと。国際卓球連盟が作った、世界を転戦するプロの大会の仕組み）</span>ファイナルズには、その年のランキング<span class="note">（＝大会の成績に応じてつけられる、選手の順位のこと）</span>などで選ばれた一握りの選手しか出場できない。そのため、1回戦から世界のトップ選手どうしの対戦になる。早田が1回戦で破った王曼昱は世界のトップクラスの選手で、この勝利は大きな成果といえる。一方で、優勝や決勝の顔ぶれを見ると、中国の強さが改めて示された。日本の選手たちにとって、2028年のロサンゼルス五輪に向けて、中国の壁をどう越えるかが引き続き大きな課題になる。</p>
+          </div>
+          <div class="meta"><a href="https://www.butterfly.co.jp/takurepo/tournament/detail/029261.html" target="_blank" rel="noopener">卓球レポート</a> ／ <a href="https://news.yahoo.co.jp/articles/d530708e8881da5f11c9ee48abec8fc2d27ff7fa" target="_blank" rel="noopener">Rallys（Yahoo!ニュース）</a> ／ <a href="https://takkyu-hajime.com/getting-started/wtt-finals/" target="_blank" rel="noopener">卓球はじめの一歩</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">センバツへの道と名門の冬2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>センバツの出場校決定まであと1か月半——秋の埼玉王者・西武台は、関東大会で神宮王者の横浜に敗れる</h3>
+          <p class="lead">来春のセンバツ（選抜高校野球大会）の出場校は、来年1月29日の選考委員会で決まる。秋の埼玉県大会で初優勝した西武台は、関東大会に出場したが、のちに明治神宮大会で優勝した神奈川の横浜に敗れた（11月26日既報）。秋の神宮大会で関東の横浜が優勝したことで、関東地区の一般の枠が1つ増えた（11月26日既報）。優勝校に敗れた戦いぶりが選考でどう評価されるかが焦点になる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、センバツの出場校が、夏の甲子園のように「予選で勝った学校」ではなく、「選考で選ばれた学校」で決まるという点にある。センバツ<span class="note">（＝毎年3月に甲子園で開かれる、高校野球の全国大会のこと。出場校は選考委員会で選ばれる）</span>では、秋の地区大会の成績を主な材料に、地域ごとに決められた数の学校が選ばれる。秋の明治神宮大会<span class="note">（＝秋の各地区大会で優勝した高校が集まり、日本一を争う大会のこと）</span>で優勝した学校の地区には、出場枠が1つ上乗せされる「神宮枠」<span class="note">（＝明治神宮大会で優勝した高校がいる地区に、センバツの出場枠を1つ追加する仕組みのこと）</span>がある。関東大会で勝ち進めなかった学校でも、負けた相手の強さや試合の内容によっては選ばれる可能性がある。埼玉からは、21世紀枠の候補に推薦された山村学園は地区の候補に選ばれなかった（12月12日既報）ため、一般の枠での選考に注目が集まる。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/df188ac27bdea8d6115218901a81470821ba199b" target="_blank" rel="noopener">Yahoo!ニュース（関東の枠の増加）</a> ／ <a href="https://www.kanaloco.jp/sports/baseball/hsbaseball/article-1323417.html" target="_blank" rel="noopener">カナロコ（横浜の神宮大会優勝）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>名門・浦和学院、冬の巻き返しへ——2021年秋から森大監督、22年春はセンバツ4強</h3>
+          <p class="lead">埼玉の高校野球を代表する名門の浦和学院は、今年は夏の埼玉大会の決勝で花咲徳栄に3－7で敗れ（12月7日既報）、秋の県大会では準々決勝で山村学園に敗れた（12月6日既報）。チームを率いるのは森大監督で、父の森士・前監督が2021年夏の大会をもって退任したあと、同年秋に監督に就いた。森大監督のもとで、2022年春のセンバツでベスト4に進み、2023年夏にも甲子園に出場している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、浦和学院が、長年「埼玉の頂点」を争ってきた強豪であり、今年は春夏秋のいずれも甲子園に届かなかったという点にある。浦和学院は、甲子園への出場を何度も重ね、2013年春のセンバツでは全国制覇も果たした学校だ。森士・前監督が長く率いて強豪に育て、息子の森大監督がそのあとを継いだ。高校野球では、12月から3月上旬までは他校との試合が禁じられるアウト・オブ・シーズン<span class="note">（＝日本高野連の決まりで、毎年12月1日から翌年3月の第1金曜日まで、学校の外のチームとの練習試合などが禁止される期間のこと）</span>に入る。この冬の間の体づくりや練習が、来春の県大会や夏の甲子園をかけた戦いでの巻き返しにつながるかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://ja.wikipedia.org/wiki/%E6%A3%AE%E5%A4%A7_(%E9%87%8E%E7%90%83)" target="_blank" rel="noopener">Wikipedia（森大）</a> ／ <a href="https://monthly-charge.com/2025%E5%B9%B45%E6%9C%88%E5%8F%B7/24406/" target="_blank" rel="noopener">月刊チャージ（森大監督インタビュー）</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
