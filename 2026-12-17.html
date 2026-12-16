@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月17日（木）・第105号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 外交</span>
+          <h3>米中首脳会談、半導体分野での協力で合意と新華社——トランプ氏は中国への半導体の輸出拡大に意欲</h3>
+          <p class="lead">米国のトランプ大統領と中国の習近平国家主席は、現地時間15日夕方（日本時間16日朝）、G20サミットの閉幕後に、フロリダ州ドラルにあるトランプ氏のリゾートで夕食をとりながら会談した。時事通信によると、中国の国営通信社の新華社は、両首脳が半導体の分野で協力することで合意したと伝えた。財経新聞によると、新華社は、トランプ氏が中国への半導体の輸出を拡大する意欲を示したとも報じた。ロイターによると、両首脳は日本や朝鮮半島の情勢についても話し合った。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、半導体が、米国と中国の対立の最前線にある「戦略物資」だという点にある。半導体<span class="note">（＝スマホやパソコン、AIなどの頭脳にあたる電子部品のこと。最先端のものは軍事にも使われる）</span>のうち、AIに使う高性能なものについて、米国は安全保障上の理由から中国への輸出を厳しく制限してきた。今回「協力で合意」と伝えられたことで、米中の緊張がやわらぐとの期待が市場に広がり、16日の東京市場では関連する株が買われた。ただ、どの製品が対象になるのかなどの詳しい内容は明らかになっておらず、伝えているのは主に中国側の報道で、米国側の説明は本稿の時点で確認できていない。両国が互いに関税の引き上げなどを止めている貿易休戦<span class="note">（＝対立する国どうしが、追加の関税などの措置を一定の期間止めておく取り決めのこと）</span>の期限は来年1月10日で、延長が正式に決まったかどうかも本稿の時点で確認できていない。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=2026121600774&g=flash&m=rss" target="_blank" rel="noopener">時事通信（速報）</a> ／ <a href="https://news.yahoo.co.jp/articles/6efb1c50b5b436b20ad061ee616f0bccc0f3e116" target="_blank" rel="noopener">ロイター（Yahoo!ニュース）</a> ／ <a href="https://www.zaikei.co.jp/article/20261217/882732.html" target="_blank" rel="noopener">財経新聞</a> ／ <a href="https://www.afpbb.com/articles/-/3667631" target="_blank" rel="noopener">AFPBB News</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 国際</span>
+          <h3>G20サミットが首脳宣言を採択して閉幕——AIや重要な鉱物で「行き過ぎた規制」を抑える内容、全会一致はならず</h3>
+          <p class="lead">米国で開かれた主要20か国・地域（G20）首脳会議（サミット）は、現地時間15日、首脳宣言を採択して閉幕した。テレビ朝日系（ANN）によると、議長国の米国が主導した宣言には、AIや重要な鉱物について、行き過ぎた規制を抑える内容が盛り込まれた。重要な鉱物では、中国を念頭に「不要な輸出規制の回避」が明記され、各国が自国の事情に応じてエネルギー源を選ぶ権利も確認された。時事通信によると、宣言は全会一致での採択とはならなかった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、G20の首脳宣言は、本来は参加国の全員が賛成してまとめるのが原則だという点にある。首脳宣言<span class="note">（＝首脳会議の成果として、参加国の首脳が合意した内容をまとめた文書のこと）</span>が全会一致にならなかったことは、各国の意見の違いが大きかったことを示している。AIをめぐっては、国際的な規制を求める欧州と、企業の自主規制を重んじる米国の間で立場が分かれていた（12月16日既報）。ANNによると、トランプ大統領は、AIを国際的に管理する体制は「断固拒否する」と表明した。重要鉱物<span class="note">（＝レアアース（希土類）など、電気自動車や半導体、兵器などの製造に欠かせない鉱物のこと。中国が生産の多くを握っている）</span>では、中国が輸出を絞ることで他国に圧力をかけてきたことが背景にある。来年は英国が議長国を務める。</p>
+          </div>
+          <div class="meta"><a href="https://news.ksb.co.jp/ann/article/17136083" target="_blank" rel="noopener">ANN（KSB瀬戸内海放送）</a> ／ <a href="https://www.jiji.com/jc/article?k=2026121600187&g=flash" target="_blank" rel="noopener">時事通信（速報）</a> ／ <a href="https://www.jiji.com/jc/article?k=2026121500985&g=pol" target="_blank" rel="noopener">時事通信</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          G20サミットが閉幕し、米中首脳は半導体での協力に合意したと伝えられました。一方でキーウではミサイル攻撃で多くの人が亡くなり、年末の一時停戦を前に緊張が続きます。今日17日から日銀の会合が始まり、明日18日の昼ごろに結果が発表される予定です。フィギュアの「りくりゅう」ペアには、うれしい知らせがありました。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 事件</span>
+          <h3>金沢大学の准教授を酒気帯び運転の疑いで逮捕——追突事故を起こして発覚</h3>
+          <p class="lead">中日新聞によると、石川県警金沢東署は16日、道路交通法違反（酒気帯び運転）の疑いで、金沢市に住む金沢大学の准教授（65）を現行犯逮捕した。准教授は車で追突事故を起こし、そこから酒気帯び運転が発覚した。准教授は容疑を認めているという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、「酒気帯び運転」と「酒酔い運転」の違いと、飲酒運転がなぜ厳しく罰せられるかにある。酒気帯び運転<span class="note">（＝体内のアルコールが一定の基準（呼気1リットルあたり0.15ミリグラム）以上の状態で運転すること）</span>は、見た目で酔っていなくても成り立つ。これに対して酒酔い運転<span class="note">（＝アルコールの影響で、まっすぐ歩けないなど正常な運転ができないおそれがある状態で運転すること）</span>は、さらに重い罪になる。少量の酒でも、判断力や反応の速さは落ち、事故の危険が高まる。現行犯逮捕<span class="note">（＝罪を犯している最中や、犯した直後の人を、逮捕状なしでその場で逮捕すること）</span>された今回のように、事故をきっかけに発覚する例も多い。忘年会など酒を飲む機会が増える年末は、各地の警察が取り締まりを強めている。</p>
+          </div>
+          <div class="meta"><a href="https://www.chunichi.co.jp/article/1354233" target="_blank" rel="noopener">中日新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 火災</span>
+          <h3>石川・かほく市で住宅が全焼、住人の男性がやけど——ストーブのある部屋から出火か</h3>
+          <p class="lead">中日新聞によると、16日午前7時10分ごろ、石川県かほく市の住宅から火が出て、木造2階建て約254平方メートルが全焼した。火はおよそ1時間後に消し止められた。住人の65歳の男性が顔や背中にやけどを負い、病院に運ばれた。ストーブのある部屋から火が出たとみられている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、冬は暖房器具が原因の火事が増える季節だという点にある。ストーブの近くに洗濯物や布団、紙などの燃えやすい物を置くと、熱で火がつくことがある。石油ストーブに火をつけたまま給油すると、こぼれた灯油に引火する危険もある。消防庁などは、ストーブの周りに物を置かない、寝る前や外出時には必ず消す、給油は火を消してから行う、といった注意を呼びかけている。住宅用火災警報器<span class="note">（＝火事の煙や熱を感じると、大きな音で知らせる装置のこと。法律で全ての住宅に設置が義務づけられている）</span>が正しく作動するかを、定期的に確かめておくことも大切だ。</p>
+          </div>
+          <div class="meta"><a href="https://www.chunichi.co.jp/article/1354240" target="_blank" rel="noopener">中日新聞</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 市場</span>
+          <h3>日経平均は165円安の5万8033円、一時1394円安から下げ幅を縮める——ソフトバンクGが7.2％高</h3>
+          <p class="lead">16日の東京株式市場で日経平均株価は続落し、前日比165円10銭安の5万8033円11銭で取引を終えた。前日の米国株安を受けて朝から売られ、午前9時10分には下げ幅が1394円に達した。午後は、米中首脳が半導体の分野で協力することで合意したとの報道などを受けて買い戻され、ソフトバンクグループは7.2％高と大きく上がった。一方、より多くの銘柄の動きを示すTOPIXは0.99％安と、日経平均より大きく下がった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日経平均とTOPIXの動きの違いを見ると、市場全体の様子が分かるという点にある。日経平均<span class="note">（＝東京証券取引所の代表的な225社の株価をもとに計算する指数のこと。株価の高い一部の銘柄の影響を受けやすい）</span>は、ソフトバンクグループのように値段の高い銘柄が大きく上がると、全体が下支えされる。これに対してTOPIX<span class="note">（＝東京証券取引所プライム市場などの幅広い銘柄の時価総額をもとに計算する指数のこと。市場全体の動きを表しやすい）</span>は、東京市場のより多くの会社の値動きを反映する。今回はTOPIXの方が大きく下がっており、多くの銘柄は売られていたことが分かる。日中の値動きの幅<span class="note">（＝一日のうちの最も高い株価と最も低い株価の差のこと）</span>が大きいのは、海外のニュースに市場が敏感に反応している表れだ。</p>
+          </div>
+          <div class="meta"><a href="https://www.niigata-nippo.co.jp/articles/-/962649" target="_blank" rel="noopener">新潟日報（共同通信）</a> ／ <a href="https://tbladvisory.com/20261216nk/" target="_blank" rel="noopener">世界一やさしい投資の学校</a> ／ <a href="https://www.oanda.jp/lab-education/market_news/mn_1049208_202612161753/" target="_blank" rel="noopener">OANDA</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 金融</span>
+          <h3>日銀の会合が今日17日から、政策金利を1.5％に引き上げる見通し——結果は18日の昼ごろ発表</h3>
+          <p class="lead">日本銀行は今日17日から2日間、金融政策決定会合を開く。時事通信（nippon.com）によると、日銀は、政策金利を今の1.25％から0.25ポイント引き上げて1.5％にする見通しで、実現すれば9月以来、3か月ぶりの利上げとなる（12月13日既報）。松井証券によると、金利の先物取引の動きからみると、市場は利上げをほぼ確実と見ている。結果は18日の昼ごろに発表される予定だ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、政策金利が、私たちの預金や住宅ローンの金利の「おおもと」になっているという点にある。政策金利<span class="note">（＝日銀が金融政策の目標として決める、銀行どうしがお金を貸し借りするときの短い期間の金利のこと）</span>が上がると、銀行の預金金利や、変動金利<span class="note">（＝世の中の金利の動きに合わせて、途中で金利が変わる住宅ローンなどの金利のこと）</span>の住宅ローンの金利も上がりやすくなる。日銀が利上げを続けているのは、物価が上がり続ける中で、景気の過熱や物価の上がりすぎを防ぐためだ。日銀の短観では、大企業の景況感の良さが示されており（12月15日既報）、利上げを後押しする材料とみられる。会合の後の植田総裁の記者会見で、次の利上げの時期について何を語るかも注目される。</p>
+          </div>
+          <div class="meta"><a href="https://www.nippon.com/ja/articles/-/58731" target="_blank" rel="noopener">nippon.com（時事通信）</a> ／ <a href="https://www.matsui.co.jp/money-satellite/column/fx/cl-2026121401_fx.html" target="_blank" rel="noopener">松井証券 マネーサテライト</a> ／ <a href="https://www.bloomberg.com/jp/news/articles/2026-12-11/TPTMJHKJH6VB00" target="_blank" rel="noopener">Bloomberg</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 半導体</span>
+          <h3>ソニー、カメラのイメージセンサーの新しい積層技術を発表へ——センサーの裏側に複数の回路チップを重ねる</h3>
+          <p class="lead">EE Times Japanによると、ソニーセミコンダクタソリューションズは、米国で開かれている半導体の国際会議「IEDM 2026」で、カメラのイメージセンサーの新しい作り方を発表する。センサーを作ったウエハーの裏側に、複数の小さな回路チップを積み重ねる方式で、センサーの面積を大きくせずに機能を増やせるという。試作品では、光の信号をデジタルに変える回路（ADC）を同時に動かせる数を、4から12へと3倍に増やした。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、スマホやデジタルカメラの「目」にあたるイメージセンサーで、ソニーが世界のトップを走っているという点にある。イメージセンサー<span class="note">（＝レンズから入った光を電気の信号に変えて、画像にする半導体の部品のこと）</span>は、画素の部分と、信号を処理する回路の部分を重ねる積層型<span class="note">（＝複数の半導体のチップを上下に重ね合わせて、1つの部品として働かせる構造のこと）</span>の技術で性能を高めてきた。ADC<span class="note">（＝「アナログ・デジタル変換器」のこと。光の強さのような連続した信号を、コンピューターが扱える数字に変える回路）</span>を同時にたくさん動かせれば、画像を読み出す速さが上がり、動きの速い被写体もゆがみなく撮りやすくなる。IEDMは、TSMCなどの最先端技術の発表で注目を集めている会議だ（12月14日既報）。</p>
+          </div>
+          <div class="meta"><a href="https://eetimes.itmedia.co.jp/ee/articles/2612/15/news081.html" target="_blank" rel="noopener">EE Times Japan</a> ／ <a href="https://sumahodigest.com/?p=78564" target="_blank" rel="noopener">スマホダイジェスト</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 研究</span>
+          <h3>みかんの皮の粉末で、高齢の犬の認知機能のスコアが改善——東京大学が発表</h3>
+          <p class="lead">東京大学大学院農学生命科学研究科は16日、みかんの皮の粉末が、シニア犬（高齢の犬）の認知機能のスコアと、昼と夜の活動のリズムを改善したとする研究成果を発表した。研究の詳しい方法や、どのくらいの量を与えたかなどの内容は、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ペットの犬も長生きするようになり、人と同じように「認知症」が問題になっているという点にある。犬の認知機能不全症候群<span class="note">（＝年をとった犬に起きる、認知症に似た状態のこと。夜鳴きや、同じ場所をぐるぐる歩く、飼い主が分からなくなるなどの症状がある）</span>は、昼と夜が逆転して夜中に鳴き続けるなど、飼い主の負担も大きい。みかんの皮には、ポリフェノール<span class="note">（＝植物に含まれる成分の一種で、体の細胞を傷つける働きを抑える作用があるとされるもの）</span>の一種など、健康への効果が研究されている成分が含まれている。ただし、人が食べるみかんの皮をそのまま犬に与えてよいかは別の問題で、ペットの食べ物を変えるときは獣医師に相談することが大切だ。</p>
+          </div>
+          <div class="meta"><a href="https://www.a.u-tokyo.ac.jp/" target="_blank" rel="noopener">東京大学 農学生命科学研究科</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 投資</span>
+          <h3>ソフトバンクG株が7.2％高、一時10％超——米中の半導体協力の報道や、AIインフラ計画への期待で</h3>
+          <p class="lead">16日の東京株式市場で、ソフトバンクグループの株価は前日比7.2％高の3766円で取引を終えた。CRYPTO TIMESによると、米中首脳が会談で半導体の分野で協力することで合意したと新華社が伝えたことが追い風になった。日本経済新聞によると、午後には上昇率が一時10％を超え、米オラクルと共に進めるAIのインフラの整備計画「スターゲート」に関わるソフトバンクグループに買いが集まった。14日には、オープンAIの上場をめぐる報道でも大きく上がっていた（12月15日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ソフトバンクグループの株価が、AIをめぐるニュースに特に敏感に反応する銘柄になっているという点にある。同社は、ChatGPTを開発したオープンAIに巨額の出資をし、米国でAI用の巨大なデータセンターを建てる計画「スターゲート」<span class="note">（＝ソフトバンクグループ、オープンAI、オラクルなどが進める、米国でAI向けの大規模なデータセンターなどを整備する計画のこと）</span>にも加わっている。AIインフラ<span class="note">（＝AIを動かすために必要な、データセンターや半導体、電力などの設備のこと）</span>への投資が順調に進むと見られれば、同社の価値も上がると考えられている。逆に、AIへの期待がしぼむような報道が出ると大きく下がることもあり、値動きの激しさには注意が必要だ。</p>
+          </div>
+          <div class="meta"><a href="https://crypto-times.jp/news-nikkei-softbank-group-rebound-tsmc-texas-1216/" target="_blank" rel="noopener">CRYPTO TIMES</a> ／ <a href="https://www.nikkei.com/article/DGXZQOFL163CT0W6A211C2000000/" target="_blank" rel="noopener">日本経済新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ M&A</span>
+          <h3>アクセンチュアによるグローバルセキュリティエキスパートのTOBが成立——1株8500円、非公開化へ</h3>
+          <p class="lead">コンサルティング大手のアクセンチュアは、情報セキュリティの会社、グローバルセキュリティエキスパート（GSX）に対する株式の公開買い付け（TOB）が成立したと発表した。M&A Onlineによると、買い付けの価格は1株8500円、期間は11月2日から12月15日までで、GSXを完全子会社にして上場をやめる（非公開化する）ことが目的だ。GSXはTOBに賛成し、株主に応じるよう勧めていた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、サイバー攻撃の増加で、セキュリティの専門家の人材や技術を持つ会社の価値が高まっているという点にある。TOB<span class="note">（＝株式の公開買い付けのこと。買う価格や期間を公表して、市場の外で多くの株主から株をまとめて買い取る方法）</span>は、会社を買収するときによく使われる。非公開化<span class="note">（＝上場をやめて、株式を証券取引所で売り買いできないようにすること）</span>すれば、短期的な株価を気にせずに長い目で経営できる利点がある。GSXは、企業向けにセキュリティの教育やコンサルティングを手がける。M&A Onlineによると、アクセンチュアは2015年以降、セキュリティの分野で多くの会社を買収しており、日本でのセキュリティ事業を強化する狙いがあるとみられる。</p>
+          </div>
+          <div class="meta"><a href="https://prtimes.jp/main/html/rd/p/000000497.000019290.html" target="_blank" rel="noopener">PR TIMES</a> ／ <a href="https://maonline.jp/news/20261030j" target="_blank" rel="noopener">M&A Online</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 資金調達</span>
+          <h3>京都大学発のエネルギー技術のライノフラックス、シリーズAの第1弾で29億円を調達</h3>
+          <p class="lead">バイオマス（植物などの生物資源）から電気を取り出す技術を開発する京都大学発のスタートアップ、ライノフラックスは16日、シリーズAの第1弾として29億円の資金調達を完了したと発表した。PR TIMESに掲載された同社の発表によると、今回は国内の投資家による第1弾で、2027年春には海外の投資家や事業会社に向けた第2弾を予定している。同社は2024年にシードラウンドで、京都大学イノベーションキャピタルなどから資金を集めていた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、植物などから、二酸化炭素（CO2）を減らしながら電気を取り出す技術が注目されているという点にある。BRIDGEによると、ライノフラックスは、化学反応を使って炭素を含む資源から電気を取り出し、同時にCO2を回収する「湿式ケミカルルーピング<span class="note">（＝化学反応をくり返し利用して、燃料を燃やさずにエネルギーを取り出し、CO2を分けて回収する技術のこと）</span>」と呼ばれる技術を持つ。バイオマス<span class="note">（＝木くずや農作物の残りかすなど、生物からできた資源のこと。育つときにCO2を吸収しているため、燃やしても大気中のCO2が増えにくいとされる）</span>の発電に、CO2を回収する仕組みを組み合わせると、大気中のCO2を減らす「マイナス排出」も期待できる。こうした脱炭素の技術は、実用化までに多額の資金がかかるため、大型の調達が重要になる。</p>
+          </div>
+          <div class="meta"><a href="https://prtimes.jp/main/html/rd/p/000000011.000151345.html" target="_blank" rel="noopener">PR TIMES</a> ／ <a href="https://thebridge.jp/2024/10/rhinoflux-seed-round-funding" target="_blank" rel="noopener">BRIDGE（2024年のシード調達）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 資金調達</span>
+          <h3>リユース店の査定と出品をAIが代行する「フクダスAI」のnook、シードで約1億円を調達</h3>
+          <p class="lead">スタートアップのニュースを伝えるBRIDGEによると、リユース（中古品の買い取り・販売）の店で、商品の査定やネット通販への出品をAIが代行するサービス「フクダスAI」を手がけるnookが、シードラウンドで約1億円を調達した。調達の詳しい引き受け先などは、本稿の時点で確認できていない。創業手帳によると、同社は以前、写真から古着を見つけられるAIアプリを開発していた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、中古品の市場が広がる一方で、1点ずつ値段をつけて出品する作業に大きな手間がかかっているという点にある。リユース<span class="note">（＝使わなくなった物を、中古品として再び使うこと。中古品の買い取りや販売のこと）</span>の店では、ブランドや状態を見て値段を決める「査定」や、写真を撮って説明文を書き、ネット通販に出品する作業が欠かせない。こうした作業は経験が必要で、人手不足の中で負担になっている。画像を見て商品を判断できるAIを使えば、この手間を大きく減らせる。シードラウンド<span class="note">（＝スタートアップが事業を始めたばかりの、ごく初期の段階で行う資金調達のこと）</span>の調達は、サービスを広げるための最初の大きな一歩になる。</p>
+          </div>
+          <div class="meta"><a href="https://thebridge.jp/" target="_blank" rel="noopener">BRIDGE</a> ／ <a href="https://sogyotecho.jp/news/20240410nook/" target="_blank" rel="noopener">創業手帳（以前の取り組み）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ スマホ</span>
+          <h3>OPPOの旗艦スマホ「Find X10」が今日17日に発売——8000mAhの大容量バッテリー、17万9800円から</h3>
+          <p class="lead">OPPOの新しい最上位スマートフォン「OPPO Find X10」が、今日17日に発売される（12月1日既報）。Appllioによると、価格は17万9800円からで、メーカー版のほか、auや楽天モバイル、家電量販店などで扱う。ケータイ Watchによると、auでは512GBモデルを扱い、au Online Shopでの価格は19万9800円。au公式サイトによると、バッテリーの容量は8000mAhと大きい。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、スマホのバッテリーの大きさを表す「mAh」の数字と、最近の大容量化の流れにある。mAh<span class="note">（＝「ミリアンペアアワー」のこと。バッテリーにためられる電気の量を表す単位で、数字が大きいほど長く使える）</span>で見ると、一般的なスマホは4000〜5000mAhほどのものが多く、8000mAhはかなり大きい。最近は、シリコンカーボン電池<span class="note">（＝電池の材料にシリコンを混ぜることで、同じ大きさでもより多くの電気をためられるようにした電池のこと）</span>などの新しい技術で、本体を厚くせずに容量を増やせるようになってきた。Find X10は、約2億画素のカメラを含む4つのカメラを備え、水やほこりに強いIP68・IP69<span class="note">（＝防水・防じんの性能を表す国際的な規格。IP68は水中に沈めても大丈夫な防水、IP69は高温・高圧の水の噴射にも耐える性能を表す）</span>にも対応する。</p>
+          </div>
+          <div class="meta"><a href="https://appllio.com/news/2026-12-11-77631-oppo-find-x10" target="_blank" rel="noopener">Appllio</a> ／ <a href="https://k-tai.watch.impress.co.jp/docs/news/2163333.html" target="_blank" rel="noopener">ケータイ Watch</a> ／ <a href="https://www.au.com/mobile/product/smartphone/oppo_find_x10/spec/" target="_blank" rel="noopener">au（スペック）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ スマホ</span>
+          <h3>ゲーミングスマホ「REDMAGIC 12 Pro」、明日18日の正午から公式サイトで先行予約——税込17万9800円から</h3>
+          <p class="lead">ゲームに特化したスマートフォン「REDMAGIC 12 Pro」の日本での先行予約が、明日18日の正午に公式サイトで始まる（12月13日既報）。GGC Japanによると、通常の販売価格は税込17万9800円から。今日17日に発売されるOPPOの「Find X10」とほぼ同じ価格帯で、年末に向けて高性能なスマホの選択肢が増えている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、スマホでゲームを楽しむ人に向けた「専用機」の市場があるという点にある。ゲーミングスマホ<span class="note">（＝ゲームを快適に遊べるように、高性能な半導体や冷却の仕組み、反応の速い画面などを備えたスマホのこと）</span>は、長い時間ゲームをしても本体が熱くなりすぎないよう、冷却用のファンを内蔵している製品もある。画面のなめらかさを表すリフレッシュレート<span class="note">（＝画面が1秒間に何回書き換わるかを表す数字のこと。数字が大きいほど動きがなめらかに見える）</span>が高いことも特徴だ。先行予約<span class="note">（＝正式な発売の前に、購入の予約を受け付けること）</span>では、特典が付く場合もあるため、購入を考えている人は公式サイトの条件を確かめておきたい。</p>
+          </div>
+          <div class="meta"><a href="https://ggc-japan.com/daily-gadget-news-20261212/" target="_blank" rel="noopener">GGC Japan</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ ウクライナ</span>
+          <h3>キーウにロシアの弾道ミサイル攻撃、7人死亡——ゼレンスキー大統領「和平への動きを妨げる」</h3>
+          <p class="lead">ウクライナの首都キーウで、現地時間15日夕方から夜にかけて、ロシア軍による弾道ミサイルの攻撃があり、少なくとも7人が死亡した。ロイターなどによると、キーウのクリチコ市長は、子どもを含む12人がけがをしたと明らかにした。NOVAISTによると、ゼレンスキー大統領は、今回の攻撃は和平への動きを妨げるものだと非難した。ロシアとウクライナは、クリスマスや年末年始などに一時停戦することで合意しているが（12月16日既報）、停戦の最初の期間は24日からで、まだ始まっていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、一時停戦で合意していても、停戦が始まるまでの間は戦闘が続いているという点にある。今回の停戦は、12月24日から、31日から、来年1月6日からの、それぞれ48時間に限られている（12月15日既報）。弾道ミサイル<span class="note">（＝ロケットで高く打ち上げられ、放物線を描いて落ちてくるミサイルのこと。速度が非常に速く、撃ち落とすのが難しい）</span>は、迎え撃つのが難しく、都市に大きな被害を出してきた。冬のウクライナでは、エネルギー施設への攻撃で停電や暖房の停止も続いている（12月14日既報）。双方が停戦の約束を守れるかどうかが、本格的な和平交渉<span class="note">（＝戦争を終わらせるための条件を、当事者どうしが話し合って決めること）</span>につながるかの試金石となる。</p>
+          </div>
+          <div class="meta"><a href="https://topics.smt.docomo.ne.jp/topnews/world/1000/d05bb884583d56058addd502d1047653" target="_blank" rel="noopener">ロイター（dメニューニュース）</a> ／ <a href="https://novaist.jp/articles/russian-missile-strike-on-kyiv/" target="_blank" rel="noopener">NOVAIST</a> ／ <a href="https://ukrinform.jp/rubric-ato/4195742-kiuroshia-junnomisairu-gong-jiniyoriming-si-wangming-fu-shang.html" target="_blank" rel="noopener">ウクルインフォルム</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 米中</span>
+          <h3>トランプ氏「台湾の指導者の考えや行動を支持しない」と新華社——習主席は「互いの核心的利益の尊重を」</h3>
+          <p class="lead">読売新聞によると、中国の国営通信社の新華社は、米中首脳会談でトランプ大統領が、米国の台湾政策は変わっていないとしたうえで、「台湾の指導者の考えや行動を支持しない」と述べ、習近平国家主席に理解を示したと伝えた。産経新聞によると、新華社は、習主席がトランプ氏に「互いの核心的利益を尊重すべきだ」と求めたとも報じた。こうした発言は中国側の報道によるもので、米国側が同じ内容を認めているかは、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、台湾をめぐる問題が、米国と中国の関係で最も敏感な問題だという点にある。中国は、台湾を自国の一部だと主張し、台湾の独立につながる動きに強く反対している。米国は、中国の立場を「認識する」としながらも、台湾に武器を売るなどして支えてきた。核心的利益<span class="note">（＝中国が「絶対に譲れない」と位置づける国家の重要な利益のこと。台湾問題はその代表とされる）</span>という言葉は、中国が台湾問題で妥協しないという強い意思を示すときに使われる。米国の大統領が台湾の指導者を「支持しない」と述べたとすれば、台湾の安全や、台湾海峡<span class="note">（＝中国大陸と台湾の間にある海のこと。日本の船の重要な通り道でもある）</span>の安定にも関わるため、日本にとっても大きな関心事だ。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/2066325df2d0f4da31b5f3374f6a4afe000b11f1" target="_blank" rel="noopener">読売新聞（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/a6161714b60fb16256748d573e0cb434e28f913c" target="_blank" rel="noopener">産経新聞（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 結婚</span>
+          <h3>フィギュアの「りくりゅう」三浦璃来さんと木原龍一さんが結婚——「縁起のいい日」の16日に婚姻届</h3>
+          <p class="lead">フィギュアスケートのペアで、今年2月のミラノ・コルティナ冬季五輪で日本勢として初めて金メダルを獲得した「りくりゅう」こと三浦璃来さんと木原龍一さんが16日、結婚したことをSNSで発表した。日刊スポーツによると、2人は「このたび、入籍いたしました」と報告した。スポーツ報知によると、木原さんは「すごく縁起のいい日だったから」と、16日に婚姻届を出したことを明かした。2人は8月に婚約を発表していた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、2人がフィギュアスケートの「ペア」で、日本に歴史的な金メダルをもたらしたという点にある。ペア<span class="note">（＝男女2人が組になって、リフト（女性を持ち上げる技）や投げ技などを交えて演技するフィギュアスケートの種目のこと）</span>は、長い間、日本が世界で上位に入るのが難しい種目だった。りくりゅうの2人は、息の合った演技で世界のトップに立ち、今年の新語・流行語大賞にも「りくりゅう」が選ばれた（12月2日既報）。福井新聞によると、16日は、何かを始めるのに良いとされる「一粒万倍日<span class="note">（＝一粒の種が何万倍にも実るという意味で、新しいことを始めるのに良いとされる日のこと）</span>」と「天赦日<span class="note">（＝暦の上で最も縁起が良いとされる日のこと。年に数回しかない）</span>」が重なる、今年最後の「最強開運日」だった。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/9656d10c6c0b52356c904b97de5f77ede5a09963" target="_blank" rel="noopener">日刊スポーツ（Yahoo!ニュース）</a> ／ <a href="https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261216-OHT1T51065" target="_blank" rel="noopener">スポーツ報知（dメニューニュース）</a> ／ <a href="https://www.fukuishimbun.co.jp/articles/-/2773322" target="_blank" rel="noopener">福井新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 駅伝</span>
+          <h3>元日の「ニューイヤー駅伝」まで2週間——前回8位のホンダは「王座奪還」を掲げる</h3>
+          <p class="lead">来年1月1日に群馬県で開かれる「第71回全日本実業団対抗駅伝競走大会（ニューイヤー駅伝2027）」まで、あと2週間あまりとなった。ホンダ陸上競技部の公式サイトによると、前回の大会では8位という悔しい結果に終わり、今回は王座の奪還を目指す。同部の公式サイトでは、大東文化大学から加わる棟方一楽選手など、新たに加入する選手も紹介されている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ニューイヤー駅伝が、企業の陸上部が日本一を争う、元日の恒例の大会だという点にある。実業団<span class="note">（＝企業がつくり、社員として選手を抱えて活動するスポーツのチームのこと）</span>の駅伝の日本一を決めるこの大会は、群馬県庁を発着点に、県内を7区間でつなぐ。正月2日・3日の箱根駅伝<span class="note">（＝関東の大学が、東京と箱根の間を往復して争う駅伝の大会のこと）</span>で活躍した選手の多くが、卒業後に実業団に進み、この大会で再び走る。ホンダは、過去に優勝した経験を持つ強豪チームの一つだ。駅伝<span class="note">（＝何人かの選手が、たすきを受け渡しながら長い距離をリレー形式で走る競技のこと）</span>は、一人ひとりの力に加え、チーム全体の層の厚さが勝敗を分ける。</p>
+          </div>
+          <div class="meta"><a href="https://global.honda/jp/sports/track/ekiden/71/" target="_blank" rel="noopener">ホンダ陸上競技部（ニューイヤー駅伝2027）</a> ／ <a href="https://global.honda/jp/sports/track/result/2027/new_player.html" target="_blank" rel="noopener">ホンダ陸上競技部（新加入選手）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">プロで活躍する浦和学院OBと3年生の進路2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>浦和学院出身の小島和哉、ロッテから阪神へFA移籍——背番号「14」で「このチームに骨を埋める」</h3>
+          <p class="lead">プロ野球・ロッテからフリーエージェント（FA）の権利を使って阪神に移った小島和哉投手（30）が、10日に大阪市内で入団会見を開いた。スポーツ報知によると、小島投手は「このチームに骨を埋める」「馬車馬のように」と決意を語り、背番号は「14」に決まった。デイリースポーツによると、藤川球児監督は、すでに本人に登板の予定を伝えたと明かし、開幕から先発ローテーションの一員として期待を寄せた。小島投手は、浦和学院高校、早稲田大学を経て、2018年のドラフト3位でロッテに入団した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、小島投手が、埼玉の高校野球の歴史に名を残した投手だという点にある。小島投手は浦和学院のエースとして、2013年春のセンバツで全国制覇を果たした。浦和学院は、今年の秋の県大会では準々決勝で敗れたが（12月6日既報）、OBがプロの世界で活躍を続けている。FA<span class="note">（＝一定の年数、一軍で活躍した選手が、どの球団とも自由に契約できる権利のこと）</span>で選手を獲得した球団は、選手の元の年俸に応じて、元の球団に補償をしなければならない場合がある。日刊スポーツによると、阪神は、相手球団が人的補償<span class="note">（＝FAで選手を獲得した球団が、補償として元の球団に自分のチームの選手を1人渡すこと。守りたい選手は「プロテクト」として名簿から外せる）</span>で選ぶ選手の候補となる名簿を提出しており、相手球団の返答の期限は1月20日ごろとされる。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/b23126068e81cc7cd93babcb90c6bc9b3364855b" target="_blank" rel="noopener">スポーツ報知（Yahoo!ニュース）</a> ／ <a href="https://www.daily.co.jp/tigers/2026/12/11/0021125040.shtml" target="_blank" rel="noopener">デイリースポーツ</a> ／ <a href="https://news.yahoo.co.jp/articles/6d5a8f0c3ce52d23dba6d7853591a7fa764943d9" target="_blank" rel="noopener">日刊スポーツ（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>埼玉の高校3年生の進路、まとめが更新——大学・社会人・プロへ、それぞれの道</h3>
+          <p class="lead">埼玉の高校野球の情報を伝える埼玉高校野球情報局は、15日、県内の高校に通う主な3年生の選手の進路をまとめたページを更新した。新聞や学校のホームページなどで公式に発表された情報をもとに、大学や社会人野球、プロ野球などへ進む選手をまとめている。プロ野球には、花咲徳栄の黒川凌大投手がオリックスに、山村学園の亀田優次郎投手がソフトバンクに、それぞれ育成選手として進む（12月16日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、高校野球を終えた3年生には、大学、社会人、プロなど、いくつもの道があるという点にある。大学野球<span class="note">（＝大学の野球部で、地域ごとのリーグ戦などを戦う野球のこと。4年間で力をつけてからプロを目指す選手も多い）</span>では、全国の強豪大学のリーグで力を磨くことができる。社会人野球<span class="note">（＝企業のチームに社員として入り、仕事と両立しながらプレーする野球のこと。都市対抗野球大会などが目標になる）</span>は、働きながら高いレベルで野球を続けられる。プロに進むには、プロ野球志望届<span class="note">（＝高校生や大学生がプロ野球のドラフト会議で指名を受けるために、事前に提出する届け出のこと）</span>を出し、ドラフト会議で指名される必要がある。浦和学院から早稲田大学を経てプロ入りした小島和哉投手のように、大学で力をつけてからプロに進む道もある。</p>
+          </div>
+          <div class="meta"><a href="https://saitama-baseball.com/category/shinro/" target="_blank" rel="noopener">埼玉高校野球情報局（進路情報）</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
