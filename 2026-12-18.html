@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月18日（金）・第106号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 政治</span>
+          <h3>小沢一郎氏のグループの参院議員5人が立憲民主党を離党へ、新党「自由党」結成で調整——党首は羽田次郎氏</h3>
+          <p class="lead">立憲民主党に所属する、小沢一郎元衆院議員のグループの参院議員5人が16日、離党届を提出した。TBSによると、5人は羽田次郎氏、青木愛氏、木戸口英司氏、森裕子氏、横沢高徳氏で、小沢氏が年内にも新党をつくる方向で調整している。読売新聞によると、新しい党の名前は「自由党」、党首は羽田氏とする方向で調整している。5人以上の国会議員がそろうことで、法律で決められた「政党」の条件を満たす。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、参議院では与党が過半数に届いておらず、少しの議員の動きで法案の行方が変わるという点にある。消費減税の法案でも、日本保守党や無所属の議員の賛成で「逆転可決」が実現した（12月15日既報）。読売新聞によると、新党は、少数与党の参議院で存在感を示すことを狙う。こうした、与党と野党の数がきっ抗する中で結果を左右する立場をキャスティングボート<span class="note">（＝賛成と反対の数がほぼ同じとき、どちらにつくかで結果を決められる力のこと）</span>と呼ぶ。政党要件<span class="note">（＝「国会議員が5人以上いる」などの条件で、これを満たすと国からの政党交付金を受け取れるなど、政党として扱われる）</span>を満たすと、政党交付金<span class="note">（＝国が、議員の数や選挙での得票に応じて、税金から各政党に配るお金のこと）</span>を受け取れるようになるため、女性自身によると「交付金目当て」との批判の声も出ている。</p>
+          </div>
+          <div class="meta"><a href="https://news.infoseek.co.jp/article/tbs_3162502/" target="_blank" rel="noopener">TBS（Infoseekニュース）</a> ／ <a href="https://news.infoseek.co.jp/article/yomiuri_20261217_gyt1t00029/" target="_blank" rel="noopener">読売新聞（Infoseekニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/3c9714b401ef8fe4285088229d4ef4c47a6a6ae0" target="_blank" rel="noopener">ANN（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/27a2d234425cd7afb2179e516c33d1ae37f6cdcb" target="_blank" rel="noopener">女性自身（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 防衛</span>
+          <h3>陸自3尉の死亡、小泉防衛相が国会で「内部報告に問題」と認める——県警は現役隊員ら5人を逮捕</h3>
+          <p class="lead">陸上自衛隊の20代の3等陸尉が「私的な訓練」の後に死亡した問題（12月16日既報）で、小泉防衛相は17日の参議院外交防衛委員会で、自衛隊の中の報告に問題があったと認めた。日本経済新聞によると、長野県警は、訓練を主催した陸自のOBや現役の隊員ら5人を傷害の疑いで逮捕した。時事通信によると、小泉氏は事件について「10月にも報告を受けていた」と説明し、野党は防衛相の進退を追及した。小泉氏は「責任を逃れるつもりはない」と述べた一方、進退については「自分で判断する」とした。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、「文民統制（シビリアン・コントロール）」という、民主主義の国で軍事組織を扱う大原則にある。文民統制<span class="note">（＝軍隊や自衛隊を、国民に選ばれた政治家（文民）がしっかり管理・監督するという原則のこと）</span>では、自衛隊の中で起きた重大な出来事が、正確に、速やかに防衛相や首相に伝わることが前提になる。今回は、最初の報告が「格闘技イベントで死亡」という事実と違う内容だった疑いがあり、首相に報告が上がるまで2か月以上かかったことも問題視されている。時事通信によると、野党は防衛相の問責決議案<span class="note">（＝大臣などの責任を問うため、参議院で出される決議のこと。可決されても辞める義務はないが、政治的に大きな打撃になる）</span>の提出も検討しているとみられる。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOUA171JR0X11C26A2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://www.jiji.com/jc/article?k=2026121701092&g=pol&m=rss" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://www.nikkei.com/article/DGXZQOUA176440X11C26A2000000/" target="_blank" rel="noopener">日本経済新聞（文民統制）</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          小沢一郎氏のグループが新党づくりに動き、参議院の勢力図に変化が出そうです。日経平均は1732円高と大きく上がりました。今日18日の昼ごろには日銀の会合の結果が発表され、与党の税制改正大綱もまとまる見通しです。横浜高校の織田翔希投手は、今日の会見で巨人入りを表明する予定です。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 通信</span>
+          <h3>ドコモの11月の通信障害、延べ495万人に影響——副社長「重く受け止める」、1時間以内に復旧できる対策</h3>
+          <p class="lead">NTTドコモの坪谷寿一副社長は17日の記者会見で、11月に3回起きた通信障害で、延べ495万人に影響が出たと明らかにした。時事通信によると、障害は11月5日、11日、16日に起き、一部の5Gのサービスで通話やデータ通信がしにくくなった。原因は、専用の装置のソフトウェアの2つの不具合と、工事を行うタイミングの判断の誤りだった。ドコモは、複数の装置を同時に復旧させる道具を導入し、同じような障害が起きても1時間以内に復旧できるようにするとしている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、携帯電話の通信が、電気や水道と同じように、くらしに欠かせない「インフラ」になっているという点にある。今回の障害が起きたのは5G SA<span class="note">（＝「5Gスタンドアローン」のこと。4Gの設備に頼らず、5G専用の設備だけで動かす、本来の性能を発揮できる5Gの方式）</span>と呼ばれる新しい方式のサービスだ。通信障害が起きると、電話や決済、地図アプリなどが使えなくなり、緊急の連絡もできなくなるおそれがある。そのため、電気通信事業法<span class="note">（＝通信会社が守るべきルールを定めた法律のこと。大きな障害が起きたときは国への報告が義務づけられている）</span>では、大きな障害が起きた通信会社に、国（総務省）への報告を義務づけている。「延べ」<span class="note">（＝同じ人が複数回影響を受けた場合も、それぞれ1人として数えた合計のこと）</span>の数字のため、実際に影響を受けた人の数はこれより少ない。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=2026121700961&g=eco" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://news.yahoo.co.jp/articles/494a82e9bbac54bff5b33aa409e65969ee684158" target="_blank" rel="noopener">ケータイ Watch（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 税</span>
+          <h3>EVやハイブリッド車に、重さに応じた新しい自動車税——年2万7000円〜8万7800円、2028年10月以降の新車から</h3>
+          <p class="lead">政府・与党は、電気自動車（EV）やハイブリッド車（HV）などの「電動車」に、車の重さに応じた新しい自動車税をかける方針を固めた。日本経済新聞によると、税額は重さに応じて年2万7000円から8万7800円で、これまで一律2万5000円だったEVの持ち主にとっては負担が増える。NHKによると、2028年10月以降に買われた新車が対象になる。軽自動車のEVは今と同じ1万800円とされる。日経によると、与党は18日にも税制改正大綱をまとめる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、今の自動車税が「エンジンの大きさ」で決まる仕組みで、エンジンのないEVには合わなくなっているという点にある。今の自動車税<span class="note">（＝車を持っている人に毎年かかる地方税のこと。主にエンジンの排気量（大きさ）で税額が決まる）</span>は、エンジンの排気量<span class="note">（＝エンジンが一度に吸い込んで燃やせる空気と燃料の量のこと。大きいほど力が強い）</span>が大きいほど高くなるが、エンジンのないEVは一番安い区分になっていた。一方、EVは重い電池を積んでいるため車体が重く、道路への負担が大きいとの指摘がある。そこで、重さを基準にした課税に切り替える。ガソリン車も将来的に重さや環境性能に応じた課税にする方針で、2030年度の税制改正で結論を出すとされる。税制改正大綱<span class="note">（＝与党が毎年12月ごろにまとめる、翌年度以降の税のしくみの変更の方針のこと。これをもとに法律が改正される）</span>での最終的な決定が注目される。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOUA169CO0W6A211C2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261217de93257" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.ksb.co.jp/ann/article/17140732" target="_blank" rel="noopener">ANN（KSB瀬戸内海放送）</a> ／ <a href="https://news.yahoo.co.jp/articles/4b60d9e80725ff65fd4a241043cb4877973301ad" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 市場</span>
+          <h3>日経平均は1732円高の5万9765円、3日ぶりに大きく反発——その日の最高値で取引を終える</h3>
+          <p class="lead">17日の東京株式市場で日経平均株価は大幅に反発し、前日比1732円85銭高の5万9765円96銭で取引を終えた。前日の米国市場で半導体などのハイテク株が上がった流れを受け、AI・半導体関連の銘柄が買われた。OANDAによると、その日の最も高い値段でそのまま取引を終える「高値引け」となった。共同通信によると、5万9000円台を回復したのは今月10日以来。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日本の株価が、前日の米国市場、特に半導体株の動きに強く左右されているという点にある。日本と米国は時差があるため、米国市場の結果を見てから東京市場が開く。米国で半導体株が上がると、東京でも関連の銘柄が買われやすい。高値引け<span class="note">（＝取引の最後に、その日の最も高い値段で取引が終わること。買いの勢いが最後まで強かったことを示す）</span>は、市場の強気の表れとされる。一方、世界一やさしい投資の学校によると、値上がりした銘柄は全体の6割弱にとどまり、半導体関連が指数を押し上げた面が大きい。今日18日には日銀の会合の結果が発表されるため、株価や円相場<span class="note">（＝円とドルなど、外国のお金を交換するときの比率のこと）</span>が大きく動く可能性がある。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/0c16dfec944ae706f930e0ef0077e5668540b865" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://www.oanda.jp/lab-education/market_news/mn_1049440_202612171753/" target="_blank" rel="noopener">OANDA</a> ／ <a href="https://tbladvisory.com/20261217nk/" target="_blank" rel="noopener">世界一やさしい投資の学校</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 金融</span>
+          <h3>日銀、今日18日の昼ごろに会合の結果を発表へ——政策金利を1.5％に引き上げる見通し</h3>
+          <p class="lead">日本銀行は、17日から開いている金融政策決定会合の結果を、今日18日の昼ごろに発表する。時事通信（nippon.com）によると、政策金利を今の1.25％から0.25ポイント引き上げ、1.5％にする見通しで、実現すれば9月以来の利上げとなる（12月17日既報）。Bloombergによると、日銀は利上げをしても、金融の環境はまだ「緩和的」だという判断を続け、さらに利上げする余地を残すとみられる。会合の後には、植田総裁が記者会見を開く。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日銀が「利上げをしても、まだ金融はゆるい状態だ」と説明している理由にある。物価の上がり方を差し引いた実際の金利（実質金利<span class="note">（＝見た目の金利から物価の上昇率を差し引いた、実際の負担を表す金利のこと）</span>）が大きなマイナスの状態だと、お金を借りやすい「緩和的<span class="note">（＝金利が低く、企業や個人がお金を借りやすい状態のこと）</span>」な環境が続いていると考えられる。日銀は、物価が2％程度で安定して上がる状態を目指しながら、少しずつ金利を引き上げてきた。利上げが決まれば、銀行の預金金利が上がる一方で、変動金利の住宅ローンの返済額が増える家庭もある。総裁が会見で、次の利上げの時期について何を語るかに市場の注目が集まっている。</p>
+          </div>
+          <div class="meta"><a href="https://www.nippon.com/ja/articles/-/58731" target="_blank" rel="noopener">nippon.com（時事通信）</a> ／ <a href="https://www.bloomberg.com/jp/news/articles/2026-12-11/TPTMJHKJH6VB00" target="_blank" rel="noopener">Bloomberg</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 物理</span>
+          <h3>中国の研究チーム、約マイナス3度で超伝導を観測と発表——「室温超伝導」にまた一歩、ただし超高圧が必要</h3>
+          <p class="lead">中国の吉林大学の2つの研究チームが、水素を多く含む物質で、約270ケルビン（約マイナス3度）以上で電気抵抗がゼロになる超伝導を観測したと、17日付の英科学誌ネイチャーに発表した。新華社によると、ランタン、スカンジウム、水素からなる物質を、約190万〜270万気圧に相当する超高圧の中で作り、10を超える試料でくり返し確かめた。これまで報告されてきた超伝導が起きる温度の記録を更新したとしている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、超伝導が「電気を損失なく流せる夢の現象」でありながら、ふつうはとても低い温度でしか起きないという点にある。超伝導<span class="note">（＝ある物質を一定の温度以下に冷やすと、電気抵抗がゼロになり、電気がまったく減らずに流れる現象のこと）</span>は、リニアモーターカーや病院のMRIなどで使われているが、多くは液体ヘリウムなどでマイナス200度以下に冷やす必要がある。もし室温で超伝導が起きる物質が見つかれば、送電のロスがなくなるなど社会が大きく変わるとされ、「室温超伝導」は物理学の大きな目標だ。今回の約マイナス3度は、室温（約25度）にかなり近い。ただし、地球の中心に近いほどの超高圧<span class="note">（＝ここでは約200万気圧以上のこと。1気圧は、地上で私たちが受けている空気の圧力）</span>が必要で、すぐに実用化できるものではない。ケルビン<span class="note">（＝温度の単位の一つ。マイナス273.15度を0ケルビンとして数える）</span>で表した270は、摂氏約マイナス3度にあたる。</p>
+          </div>
+          <div class="meta"><a href="https://www.news.cn/tech/20261217/7f44c0ed23f04fc0aa8ce119fb2ada65/c.html" target="_blank" rel="noopener">新華社（中国語）</a> ／ <a href="https://finance.sina.com.cn/tech/roll/2026-12-17/doc-inkekxiy1006519.shtml" target="_blank" rel="noopener">新浪科技（中国語）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ AI</span>
+          <h3>グーグル、子ども向けAIをめぐり米当局と10億ドル（約1600億円）で和解——学校などでAIなしの検索を選べるように</h3>
+          <p class="lead">米連邦取引委員会（FTC）は16日、グーグルが10億ドル（約1600億円）を支払うことで和解したと発表した。ITmedia NEWSによると、FTCは、グーグルが13歳未満の子どもに対話型AI「Gemini」を最初から使える設定（既定でオン）にしていたことが、子どものネット上のプライバシーを守る法律に違反すると主張していた。和解により、グーグルは学校や保護者が検索の「AIモード」を切れるようにし、AIの機能を省いた検索を提供する。時事通信によると、子どもを守る規則の違反に対する制裁金としては過去最大となる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、米国では、子どもの個人情報を集めるときに保護者の同意を求める厳しい法律があるという点にある。COPPA<span class="note">（＝「児童オンラインプライバシー保護法」のこと。13歳未満の子どもの個人情報を集めるとき、保護者の同意などを義務づける米国の法律）</span>は、子ども向けのネットサービスを運営する企業に、強い責任を課している。AIのチャットは、会話の中で子どもの名前や悩みなどの個人情報を集めてしまうおそれがある。CNET Japanによると、和解では、Geminiを通じて子どもから集めた個人情報を、保護者の同意がある場合などを除いて削除することも求められた。グーグルは、FTCの主張を認めも否定もしていない。和解<span class="note">（＝裁判などで争っている当事者どうしが、話し合いで解決の条件に合意すること）</span>の内容は、裁判所の承認を経て効力を持つ。</p>
+          </div>
+          <div class="meta"><a href="https://www.itmedia.co.jp/news/article/2612/17/2000004101/" target="_blank" rel="noopener">ITmedia NEWS</a> ／ <a href="https://www.jiji.com/jc/article?k=2026121700946&g=int&m=rss" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://news.yahoo.co.jp/articles/da1d2442a60514171446541d14bcf1bcb2ddec7a" target="_blank" rel="noopener">CNET Japan（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 自動車</span>
+          <h3>米上院、中国に関係する自動車の販売や製造を禁じる法案を可決——中国資本の上限も設定、下院で再び審議へ</h3>
+          <p class="lead">米国の上院は16日、中国など「懸念のある外国」に関係する車の輸入や製造、販売を禁じる法案を全会一致で可決した。CNBCによると、禁止は少なくとも2042年まで続く。Car News Chinaによると、上院の修正で、自動車メーカーに対する中国資本の出資の上限を、2029年までは25％、2030年からは20％とした。下院は12月9日に元の法案を可決しているが、上院で内容が修正されたため、法律として成立するには下院で改めて承認される必要がある。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、今の車が「走るコンピューター」になり、安全保障の問題として扱われているという点にある。コネクテッドカー<span class="note">（＝インターネットにつながり、走った場所や車内の情報などをやりとりする車のこと）</span>は、カメラやセンサーで周りの情報を集め、通信で外部に送ることができる。米国は、中国製の車やソフトを通じて、米国の道路や人々の情報が中国に渡るおそれがあるとして警戒している。中国のEVメーカーは安さを武器に世界で販売を伸ばしているが、米国では事実上、締め出される形になる。出資の上限<span class="note">（＝ある会社の株を、特定の国の資本がどこまで持ってよいかを決めた割合のこと）</span>は、中国資本が一定の割合を持つ欧州のメーカーなどにも影響するとされる。日本の自動車メーカーにとっても、米国市場での競争の条件が変わる可能性がある。</p>
+          </div>
+          <div class="meta"><a href="https://www.cnbc.com/2026/12/16/connected-vehicle-security-act-china-cars.html" target="_blank" rel="noopener">CNBC</a> ／ <a href="https://carnewschina.com/2026/12/17/us-senate-passes-amended-chinese-car-ban-bill-raising-ownership-limits-to-25-house-vote-next/" target="_blank" rel="noopener">Car News China</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 人事</span>
+          <h3>エーザイ、39年ぶりにトップが交代——内藤景介氏がCEOに、内藤晴夫氏は会長に</h3>
+          <p class="lead">製薬大手のエーザイは、内藤景介氏が最高経営責任者（CEO）に就き、長くCEOを務めてきた内藤晴夫氏が会長になる人事を発表した。時事通信によると、トップの交代は39年ぶり。景介氏は記者会見で、社員の声に耳を傾けるトップになりたいと述べた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、エーザイが、アルツハイマー病の新しい薬を開発したことで世界的に注目されている製薬会社だという点にある。エーザイは、米国の製薬会社と共同で、アルツハイマー病の治療薬「レケンビ」<span class="note">（＝アルツハイマー病の原因とされる脳のたんぱく質を取り除き、病気の進行をゆるやかにする薬のこと）</span>を開発した。晴夫氏は1988年からトップとして会社を率い、認知症の薬の開発に力を注いできた。CEO<span class="note">（＝「最高経営責任者」のこと。会社の経営の方針を最終的に決める、最も責任の重い立場の人）</span>の交代は、会社の進む方向を左右する大きな出来事だ。新しいトップのもとで、認知症の薬の普及や次の新薬の開発をどう進めるかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=2026121601074&g=eco" target="_blank" rel="noopener">時事通信</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 海外</span>
+          <h3>広告でAIを無料にするFreebuff、シリーズAで1330万ドルを調達——一時は事業をたたむ寸前から再起</h3>
+          <p class="lead">AIを使ったプログラミングの道具などを、利用料ではなく広告で無料にしている米国のスタートアップ、Freebuffが、シリーズAで1330万ドル（約21億円）を調達した。TechCrunchによると、調達の総額は1500万ドルで、米国の投資会社Standard Capitalが中心となって出資し、Y CombinatorやVercelも加わった。SiliconANGLEによると、同社は一時は事業をたたむ寸前まで追い込まれていた。会社の発表によると、これまでに100万人が使い、毎日5万3000人が利用している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIのサービスをどうやってお金に変えるかという「ビジネスモデル」に、新しい試みが出てきているという点にある。ChatGPTのような多くのAIサービスは、月額の利用料（サブスクリプション<span class="note">（＝月や年ごとに決まった料金を払って、サービスを使い続ける仕組みのこと）</span>）で稼いでいる。Freebuffは、入力欄の上に文章の広告を表示し、その広告の収入でAIの利用料をまかなう。さらに、誰でも使えるように公開されているAIのモデル（オープンウェイトモデル<span class="note">（＝AIの中身にあたる数値（重み）が公開されていて、誰でも自由に動かせるAIのこと）</span>）を使って費用を抑えている。テレビの民放が広告で番組を無料にしているのと似た考え方で、AIを広く無料で使える仕組みとして成り立つかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://techcrunch.com/2026/12/15/freebuff-raises-15m-as-it-bets-ads-can-pay-for-free-ai-tools/" target="_blank" rel="noopener">TechCrunch</a> ／ <a href="https://siliconangle.com/2026/12/15/after-almost-folding-freebuff-gets-a-second-lease-on-life-with-13-3m-in-funding/" target="_blank" rel="noopener">SiliconANGLE</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 創薬</span>
+          <h3>沖縄科学技術大学院大学（OIST）発の初の創薬スタートアップ、シードで4億円を調達——痛み止めの効き目を高める薬</h3>
+          <p class="lead">沖縄科学技術大学院大学（OIST）の研究成果をもとに生まれたスタートアップ、シュレゼン・バイオセラピューティクスは、シードラウンドの最初の締め切り（ファーストクローズ）で、総額4億円を調達したと発表した。PR TIMESに掲載された発表によると、Saisei Venturesが中心となって出資した。OISTからスピンアウトした初めての創薬ベンチャーで、強い痛み止めである「オピオイド」の効き目を高めながら、依存などのリスクを減らす新しい薬を開発している。まずは手術の後の痛みを対象にした薬の研究を進める。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、オピオイドが、強い痛みを抑える一方で、依存などの深刻な問題も抱えている薬だという点にある。オピオイド<span class="note">（＝モルヒネなど、脳に働きかけて強い痛みを抑える薬のこと。がんの痛みや手術の後の痛みなどに使われる）</span>は、使い続けると効きにくくなる「耐性」や、やめられなくなる「依存」が起きることがある。米国では、オピオイドの乱用で多くの人が亡くなり、大きな社会問題になっている。同社は、オピオイドと一緒に使うことで、少ない量でも痛みを抑えられるようにする薬を目指している。スピンアウト<span class="note">（＝大学や研究機関の研究成果をもとに、新しい会社として独立すること）</span>した創薬ベンチャーは、薬の完成までに長い年月と多くの資金が必要なため、早い段階からの資金集めが重要になる。</p>
+          </div>
+          <div class="meta"><a href="https://prtimes.jp/main/html/rd/p/000000001.000195967.html" target="_blank" rel="noopener">PR TIMES</a> ／ <a href="https://thebridge.jp/2026/12/surzen-seed" target="_blank" rel="noopener">BRIDGE</a> ／ <a href="https://sogyotecho.jp/news/20261214surzenbio/" target="_blank" rel="noopener">創業手帳</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ スマートウォッチ</span>
+          <h3>サムスン「Galaxy Watch」に新しいソフト「One UI 9 Watch」を配信——睡眠中の体の状態をチェックする機能など</h3>
+          <p class="lead">サムスン電子ジャパンは、スマートウォッチ「Galaxy Watch」の新しいソフトウェア「One UI 9 Watch」を、12月中旬から今ある機種に順に配信すると発表した。スマートウォッチライフによると、対象はGalaxy Watch5からWatch8までで、機種や販売経路ごとに、来年1月下旬までに順に配信される。サムスンの発表によると、睡眠中の心拍数や呼吸数、皮膚の温度などを測り、ふだんと違う状態を知らせる「バイタルサイン」の機能や、睡眠のアドバイスをする機能が強化される。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、スマートウォッチが、時計というより「健康を見守る道具」として進化しているという点にある。スマートウォッチ<span class="note">（＝スマホと連携し、通知の確認や運動の記録、健康の計測などができる腕時計型の機器のこと）</span>は、手首から心拍数や血中の酸素の量などを測ることができる。バイタルサイン<span class="note">（＝心拍数、呼吸数、体温、血中の酸素の量など、体の状態を表す基本的な数値のこと）</span>を毎晩測ると、ふだんの自分の数値が分かり、体調の変化に早く気づくきっかけになる。ソフトウェアの更新（アップデート<span class="note">（＝機器の中のソフトを新しい版に書き換え、機能を増やしたり不具合を直したりすること）</span>）で新しい機能が加わるため、買い替えなくても機能が増えるのが利点だ。ただし、こうした機能は医療機器ではないため、体調に不安があるときは医師に相談することが大切だ。</p>
+          </div>
+          <div class="meta"><a href="https://news.samsung.com/jp/one-ui-9-watch2612" target="_blank" rel="noopener">サムスン（Samsung Newsroom Japan）</a> ／ <a href="https://www.smartwatchlife.jp/107067/" target="_blank" rel="noopener">スマートウォッチライフ</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 発表会</span>
+          <h3>サムスン、1月5日に新製品の発表会をライブ配信——世界最大級の家電見本市「CES 2027」の前に</h3>
+          <p class="lead">ケータイ Watchによると、サムスン電子は、米国ラスベガスで開かれる世界最大級の家電・ITの見本市「CES 2027」の開幕を前に、新製品や新たな考え方を紹介する独自のイベント「The First Look」を開く。日本時間の1月5日の正午から、ライブで配信する。次の世代のAIを使ったテレビについても示すとみられている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、毎年1月に開かれるCESが、その年のテレビや家電、ITの流行を占う場になっているという点にある。CES<span class="note">（＝毎年1月に米国ラスベガスで開かれる、世界最大級の家電・IT製品の見本市のこと）</span>には、世界中の大手メーカーやスタートアップが集まり、新しい製品や技術を披露する。サムスンは、テレビの世界販売で長くトップを走るメーカーで、CESに合わせて新しいテレビの方向性を示すのが恒例だ。最近は、AIを使って映像や音を自動で調整したり、話しかけて操作したりできるAIテレビ<span class="note">（＝AIの技術を使い、映像の画質を自動で高めたり、音声で操作したりできるテレビのこと）</span>が各社の競争の中心になっている。年明けのガジェットの新製品の動きを知るうえで、注目のイベントとなる。</p>
+          </div>
+          <div class="meta"><a href="https://topics.smt.docomo.ne.jp/amp/article/k_tai/trend/k_tai-2165009" target="_blank" rel="noopener">ケータイ Watch（dメニューニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ ウクライナ</span>
+          <h3>ロシアとウクライナ、2日間で計2004人の捕虜を交換——全面侵攻以来で最大規模、米特使が立ち会い</h3>
+          <p class="lead">ロシアとウクライナは16日、ベラルーシとウクライナの国境の近くで、双方502人ずつ、計1004人の捕虜を交換した。時事通信（AFP）によると、米国のウィトコフ特使とクシュナー特使が立ち会い、和平に向けた重要な一歩だと評価した。日本テレビによると、前日の15日にも双方500人ずつの交換があり、2日間で計2004人となり、2022年2月の全面侵攻以来で最大規模となった。NHKによると、米特使は、和平の実現に向けて仲介を続ける考えを示した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、捕虜の交換が、戦争中の両国がお互いに約束を守れるかを確かめる「信頼づくり」の役割を持っているという点にある。捕虜<span class="note">（＝戦争で敵の軍隊に捕らえられた兵士などのこと）</span>の扱いは、ジュネーブ条約<span class="note">（＝戦争のときの捕虜やけが人、一般の市民などを守るためのルールを定めた国際的な条約のこと）</span>で定められており、交換はこれまでも、戦闘が続く中で数少ない合意の一つとして行われてきた。両国は、クリスマスや年末年始の一時停戦にも合意しているが（12月16日既報）、15日にはキーウへのミサイル攻撃で7人が死亡した（12月17日既報）。捕虜の交換のような小さな合意を積み重ね、本格的な停戦につなげられるかが焦点になる。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=20261217049717a&g=afp" target="_blank" rel="noopener">時事通信（AFP）</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261217de92771" target="_blank" rel="noopener">NHK</a> ／ <a href="https://tver.jp/episodes/ep2wyxtj5c" target="_blank" rel="noopener">日本テレビ（TVer）</a> ／ <a href="https://news.yahoo.co.jp/articles/b75e754c0a37ce92286715989c019614b4af2347" target="_blank" rel="noopener">BBC News（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 中東</span>
+          <h3>イスラエル軍の砲撃がゴラン高原の国連施設に、平和維持部隊の4人が死亡——アイゼンコット首相が遺憾の意</h3>
+          <p class="lead">シリア南部のゴラン高原で16日、イスラエル軍の砲撃が国連の施設に当たり、国連兵力引き離し監視軍（UNDOF）のネパール人の隊員4人が死亡した。毎日新聞によると、イスラエル軍は、予備役の兵士が撃った砲弾が狙いから外れて国連の施設を直撃したと発表し、謝罪した。読売新聞によると、イスラエルのアイゼンコット首相は遺憾の意を示したが、シリアはイスラエルを非難した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ゴラン高原が、イスラエルとシリアの間で長く争われてきた土地だという点にある。ゴラン高原<span class="note">（＝シリアの南西部にある高原のこと。1967年の戦争でイスラエルが占領し、今も実質的に支配している）</span>では、1973年の戦争の後、両国の軍の間に国連の部隊が入って、停戦が守られているかを見張ってきた。この国連の部隊がUNDOF<span class="note">（＝「国連兵力引き離し監視軍」のこと。イスラエル軍とシリア軍の間で停戦を監視する国連の平和維持部隊）</span>だ。平和維持部隊<span class="note">（＝紛争が起きた地域に国連が送る部隊のこと。戦うためではなく、停戦の監視などで平和を保つことが目的）</span>の隊員が攻撃で亡くなるのは重大な出来事で、読売新聞によると、UNDOFで攻撃による死者が出たのは2013年以来となる。発足したばかりのアイゼンコット政権（12月12日既報）にとっても、国際社会への説明が求められる事態となった。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/5dab2b2e7a2d8cb4e3c759d7dbfdc1bbff92cad7" target="_blank" rel="noopener">毎日新聞（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/60288d5464cedca5ba8f7896897f4efcb7b06053" target="_blank" rel="noopener">読売新聞（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/5249f2dea1c19566156bd88d9a0113002308aeb8" target="_blank" rel="noopener">BBC News（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 野球</span>
+          <h3>横浜高の織田翔希投手、巨人入りを決断——米球界挑戦から一転、今日18日に会見</h3>
+          <p class="lead">プロ野球のドラフト会議で巨人から1位指名を受けた、横浜高校の織田翔希投手が、巨人に入団することを決めた。カナロコ（神奈川新聞）によると、織田投手は高校卒業後に米大リーグに挑戦する考えを示していたが、大リーグの球団に断りの連絡を入れた。スポーツ報知によると、今日18日午前に会見を開き、日本のプロ野球を選んだいきさつを説明する。スポーツ報知によると、巨人は90ページにおよぶ育成計画を示し、松井秀喜監督も面談に臨んで、現役時代に付けた背番号「55」を提示した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日本のトップの高校生が、日本のプロ野球を経ずに直接、米大リーグに挑戦する道を考えるようになっているという点にある。大リーグ<span class="note">（＝米国とカナダのプロ野球の最上位のリーグのこと。MLBとも呼ばれる）</span>では、日本の高校生と直接契約することもできる。報道によると、大リーグでは選手会と球団側の交渉がまとまらず、ロックアウト<span class="note">（＝労使の交渉がまとまらないとき、球団（経営者）側が選手の活動を止めること）</span>に入って、交渉を再開できる見通しが立っていなかった。ドラフト<span class="note">（＝プロ野球の球団が、新しく入る選手との交渉権を、指名によって決める会議のこと）</span>で1位指名した球団は、選手と交渉する権利を持つ。織田投手は甲子園でも活躍した右腕で、巨人の将来のエースとして期待される。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/c73e2e2e425e24566baa5531cb28119f9068b1cd" target="_blank" rel="noopener">カナロコ（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/a377d545f1960be482a047673c4fd14564947e7c" target="_blank" rel="noopener">スポーツ報知（Yahoo!ニュース）</a> ／ <a href="https://www.tokyo-sports.co.jp/articles/-/413518" target="_blank" rel="noopener">東スポWEB</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 表彰</span>
+          <h3>「りくりゅう」が日本プロスポーツ大賞の「大賞」に——結婚後、初めての公の場</h3>
+          <p class="lead">フィギュアスケートのペア「りくりゅう」こと三浦璃来さんと木原龍一さんが17日、今年最も活躍したプロスポーツ選手などを表彰する「第56回日本プロスポーツ大賞」の「大賞」を受けた。スポーツ報知によると、16日に結婚を発表してから（12月17日既報）、初めての公の場となり、2人の薬指には結婚指輪が光っていた。副賞として、新型の車や布団、1年分のお米などが贈られた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日本プロスポーツ大賞が、さまざまな競技の中から、その年に最も活躍した選手を選ぶ賞だという点にある。日本プロスポーツ大賞<span class="note">（＝プロ野球やサッカー、相撲などのプロスポーツの団体でつくる協議会が、毎年その年に最も活躍した選手などを表彰する賞のこと）</span>の「大賞」は、野球や相撲などの選手が受けることが多い。2人は今年2月のミラノ・コルティナ冬季五輪で、フィギュアスケートのペア<span class="note">（＝男女2人が組になって演技するフィギュアスケートの種目のこと）</span>で日本勢として初めての金メダルに輝いた。今年の新語・流行語大賞にも「りくりゅう」が選ばれており（12月2日既報）、今年を代表するスポーツの話題となった。</p>
+          </div>
+          <div class="meta"><a href="https://news.infoseek.co.jp/article/hochi_20261217-OHT1T51165/" target="_blank" rel="noopener">スポーツ報知（Infoseekニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">交流戦の結果と来春のシード2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>11月の「4地区選抜チーム交流戦」、東部地区が優勝——県内の精鋭100人が技を競う</h3>
+          <p class="lead">11月21日と22日にUDトラックス上尾スタジアムで行われた、第5回埼玉県高校野球4地区選抜チーム交流戦は、東部地区が優勝した。埼玉高校野球情報局によると、県内を東西南北の4地区に分け、それぞれ25人ずつの選手で地区ごとのチームを作って戦った。本紙では11月23日号で「試合結果は本稿の時点で確認できていない」と伝えていたが、結果が確認できた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、この交流戦が、学校の垣根をこえて選ばれた選手たちが一緒に戦う、ふだんとは違う貴重な実戦の場だという点にある。選抜チーム<span class="note">（＝いくつもの学校から、優れた選手を選んで作るチームのこと）</span>では、ふだんはライバルの学校の選手と同じチームでプレーするため、互いに刺激を受け、練習の方法などを学び合える。この交流戦は、12月から始まるアウト・オブ・シーズン<span class="note">（＝日本高野連の決まりで、毎年12月から翌年3月上旬まで、学校の外のチームとの試合が禁止される期間のこと）</span>の前の、今年最後の大きな実戦の場だった。ここで得た経験を、冬の練習で自分の学校に持ち帰ることが期待されている。</p>
+          </div>
+          <div class="meta"><a href="https://saitama-baseball.com/koryusen2026/" target="_blank" rel="noopener">埼玉高校野球情報局（4地区選抜交流戦）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>来春の県大会のシード校、西武台が第1シード——花咲徳栄、浦和学院が続く</h3>
+          <p class="lead">埼玉高校野球情報局によると、来年の春の埼玉県大会で、今秋の県大会を初めて制した西武台がAシードとなる。今夏の埼玉大会を制した花咲徳栄がBシード、浦和学院がCシードとなっている。今秋の県大会の決勝では、西武台が山村学園を7－3で破った（10月7日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、「シード」が、強いチームどうしが早い段階でぶつからないようにする仕組みだという点にある。シード<span class="note">（＝トーナメントで、前の大会の成績が良いチームを、組み合わせの離れた位置に置くこと。強いチームどうしが序盤で当たらないようにする）</span>校は、トーナメントの組み合わせで有利な位置に入る。埼玉の春の大会は、まず県内の地区ごとに予選を行い、勝ち上がったチームが県大会に進む。秋の県大会で8強に入った学校は、春の地区予選<span class="note">（＝県大会の前に、県内をいくつかの地区に分けて行う予選のこと）</span>が免除される。春の県大会の結果は、夏の甲子園をかけた埼玉大会のシードにも関わるため、冬の練習の成果を試す大事な大会になる。</p>
+          </div>
+          <div class="meta"><a href="https://saitama-baseball.com/akikentai2026/" target="_blank" rel="noopener">埼玉高校野球情報局（秋季県大会）</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
