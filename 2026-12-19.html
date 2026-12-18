@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月19日（土）・第107号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 金融</span>
+          <h3>日銀が政策金利を1.5％に引き上げ、1年に3回の利上げは37年ぶり——植田総裁「為替の動きは重要な要因」</h3>
+          <p class="lead">日本銀行は18日の金融政策決定会合で、政策金利を1.25％程度から1.5％程度に引き上げることを決めた（12月18日既報）。NHKによると、1年に3回利上げするのは、バブル経済の時期だった1989年以来37年ぶり。日本テレビによると、植田総裁が就任してから7回目の利上げとなる。共同通信によると、植田総裁は記者会見で、為替相場の動きが金融政策を判断するうえで重要な要因だと述べた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日銀が利上げを急ぐ背景に、物価の上昇と円安があるという点にある。政策金利<span class="note">（＝日銀が金融政策の目標として決める、銀行どうしがお金を貸し借りするときの短い期間の金利のこと）</span>を上げると、世の中の金利が上がり、お金の流れがゆるやかになって、物価の上がりすぎを抑える効果がある。日本テレビによると、会見の時点で円相場は1ドル＝161円前後と、円安<span class="note">（＝ドルなどの外国のお金に対して、円の価値が下がること。輸入品の値段が上がりやすくなる）</span>が続いている。円安は、輸入する食料やエネルギーの値段を押し上げ、物価高の原因になる。米国も利上げを続けており（12月11日既報）、日米の金利差<span class="note">（＝日本と米国の金利の差のこと。差が大きいと、金利の高いドルが買われ、円安になりやすい）</span>が円安の一因とされる。利上げで預金の金利は上がる一方、住宅ローンや企業の借り入れの負担は増える。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261218de93478" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.yahoo.co.jp/articles/3a84ddd6cf9c5152b4559bba8f8c9c277aea9edd" target="_blank" rel="noopener">日テレNEWS（Yahoo!ニュース）</a> ／ <a href="https://373news.com/news/national/detail/2026121801001721/" target="_blank" rel="noopener">南日本新聞（共同通信）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 税</span>
+          <h3>与党が来年度の税制改正大綱を決定——東京から地方へ約4800億円を再配分、防衛のための法人増税は来年末に検討</h3>
+          <p class="lead">自民党と日本維新の会は18日、2027年度の与党税制改正大綱を正式に決めた。時事通信によると、東京と地方の税収の差をならすため、法人事業税のうち国がいったん集めて地方に配り直す割合を52％程度に引き上げ、東京都から地方へ約4800億円を再配分する。防衛力を強めるための財源として法人税を増やすかどうかは、来年末までに具体策を検討する。共同通信によると、中小企業向けの税の優遇は、延長しつつ規模を縮小する。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、税制改正大綱が、来年度からの税のルールの変更をまとめた「設計図」だという点にある。税制改正大綱<span class="note">（＝与党が毎年12月ごろにまとめる、翌年度以降の税のしくみの変更の方針のこと。これをもとに政府が法律の改正案を作る）</span>の内容は、来年の国会で法律として改正される。法人事業税<span class="note">（＝会社のもうけなどにかかる地方税のこと。大企業の本社が多い東京に税収が集中しやすい）</span>は、大企業の本社が集まる東京に多く入るため、地方との差が問題になってきた。このような税収の偏りを直すことを偏在是正<span class="note">（＝税収が特定の地域に集中する状態を改め、地域の間の差を小さくすること）</span>という。電気自動車などへの新しい自動車税（12月18日既報）も大綱に盛り込まれる。共同通信によると、防衛のための新たな財源をどうするかは、来年に持ち越された。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=2026121800194&g=pol" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://news.yahoo.co.jp/articles/dbb4ff0eec0fa3238f6a7931e73df289ffe6117a" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/d4e336f22501a963102cc54cf298d4213a9d5053" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          日銀が今年3回目の利上げを決め、大手銀行は普通預金の金利を30年あまりぶりの水準に引き上げます。来年度の税のルールを決める大綱もまとまりました。日経平均は6万円台を回復し、横浜高校の織田翔希投手は巨人入りを表明しました。週末は年の瀬らしい話題も増えてきます。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 裁判</span>
+          <h3>コンビニの駐車場で中学生をはねて死亡させた71歳に、執行猶予付きの判決——遺族は「被害者の気持ちが入っていない」</h3>
+          <p class="lead">大阪府東大阪市のコンビニの駐車場で、今年1月、急発進した車に中学3年の男子生徒がはねられて亡くなった事故で、大阪地裁は18日、車を運転していた71歳の男に、拘禁刑2年6か月、執行猶予4年の判決を言い渡した。関西テレビによると、判決は「悪質性が極めて高い事案とまでは言えない」などとした。男はブレーキとアクセルを踏み間違えたと説明していた。読売テレビによると、遺族は判決に強く反発しており、検察に控訴を求める方針だ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、「執行猶予」が、刑の言い渡しを受けても、すぐには刑務所に入らずにすむ仕組みだという点にある。執行猶予<span class="note">（＝有罪の判決で刑を言い渡すが、一定の期間、刑の実行を待つこと。その期間に罪を犯さなければ、刑を受けずにすむ）</span>が付くと、この場合は4年間、新たな罪を犯さなければ、刑務所に入らずにすむ。拘禁刑<span class="note">（＝2025年6月から、それまでの懲役と禁錮をひとつにまとめた刑のこと。刑務所での作業や指導を、その人に合わせて行う）</span>は、刑罰の一つだ。交通事故の裁判では、被告が罪を認めて反省していることなどが考慮され、執行猶予が付くことも少なくない。一方で、命を奪われた遺族にとっては、受け入れがたい判決となることもある。アクセルとブレーキの踏み間違いは、高齢の運転手による事故の原因として、たびたび問題になっている（12月16日既報）。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/30385aceefdb204b9d579af880fe955525298426" target="_blank" rel="noopener">関西テレビ（Yahoo!ニュース）</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261218de93820" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.infoseek.co.jp/article/ytv_2026121808622836/" target="_blank" rel="noopener">読売テレビ（Infoseekニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ くらし</span>
+          <h3>かまぼこなど練り物に「緊急事態」、おせちやおでんにも影響——原料のすり身が約3割値上がり</h3>
+          <p class="lead">NHKによると、物価の高騰を受けて、かまぼこなどの練り物の業界団体が「緊急事態」を宣言する事態になっており、おせちやおでんにも影響が出るおそれがある。神奈川新聞によると、業界団体の日本かまぼこ協会は10月、練り製品の安定した供給に懸念が出ているとして、「緊急事態宣言」を出した。協会によると、秋の原料のスケトウダラのすり身の調達価格は、今夏までと比べて約3割上がった。大手の紀文食品は、正月向けのだて巻きなども含め、9月から練り物を中心に値上げを進めている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、かまぼこや、ちくわ、はんぺんなどの練り物の多くが、海外でとれる魚から作られているという点にある。練り物<span class="note">（＝魚のすり身に塩などを加えて練り、蒸したり焼いたり揚げたりして作る食品のこと）</span>の主な原料は、スケトウダラという魚のすり身<span class="note">（＝魚の身を細かくすりつぶしたもの。冷凍して輸入されることが多い）</span>で、その多くを米国などからの輸入に頼っている。神奈川新聞によると、欧州で魚の切り身の需要が増えたことや、とれる魚が小さくなったこと、円安などが値上がりの背景にある。円安が進むと、輸入する原料の値段がさらに上がる。正月のおせちに欠かせないだて巻きやかまぼこ、冬のおでんの具の値上がりは、年末年始の家計にも響きそうだ。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261218de93436" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.kanaloco.jp/news/culture/article-1319692.html" target="_blank" rel="noopener">カナロコ（神奈川新聞）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 政治</span>
+          <h3>羽田次郎氏が新党「自由党」の結成を表明——小沢一郎氏も入党へ、年内に発足</h3>
+          <p class="lead">立憲民主党に離党届を出した羽田次郎参院議員は18日、国会内で記者会見を開き、新党「自由党」を結成すると表明した（12月18日既報）。時事通信によると、羽田氏が党首となり、一緒に離党届を出した参院議員4人も加わって、年内に発足させる。共同通信によると、羽田氏は「日本の政治に新たな結集軸を築く第一歩とする」と述べた。会見の後、羽田氏が小沢一郎氏に入党を求め、小沢氏は応じる考えを示した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、小沢一郎氏が、これまで何度も政党をつくったり、合流させたりしてきた政治家だという点にある。小沢氏は、自民党を離れた後、1990年代から複数の新党を立ち上げ、政権交代にも関わってきた。東スポによると、「自由党」という名前は、小沢氏がこれまでに2度使ったことのある党名だ。今回の新党は、参議院で与党が過半数に届いていない中で、法案の行方を左右するキャスティングボート<span class="note">（＝賛成と反対の数がほぼ同じとき、どちらにつくかで結果を決められる力のこと）</span>を握ることを狙う。設立届<span class="note">（＝政党や政治団体をつくったことを、総務省などに届け出ること）</span>を年内に総務省に出す方針で、共同通信によると、小沢氏は2028年の参院選で大きな勢力を築きたいとの考えを示した。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=2026121800820&g=pol" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://news.yahoo.co.jp/articles/634caee1b6ba8026908535d5a5d669886396ba6b" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://www.tokyo-sports.co.jp/articles/-/413677" target="_blank" rel="noopener">東スポWEB</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 市場</span>
+          <h3>日経平均は716円高の6万482円、8日ぶりに6万円台を回復——日銀の利上げは「予想通り」で反応は限られる</h3>
+          <p class="lead">18日の東京株式市場で日経平均株価は続伸し、前日比716円39銭高の6万482円35銭で取引を終えた。終値で6万円台を回復したのは、今月8日以来となる。株探によると、AI・半導体関連の銘柄が買われた。日銀の利上げは多くの市場関係者にとって予想通りで、株価への影響は限られた。今週1週間では、日経平均は前の週の終わりから2917円上がった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、株式市場では「予想されていたこと」は、すでに株価に反映されていることが多いという点にある。日銀の利上げのように、事前に多くの人が予想していた出来事は、発表の前から株価に織り込まれている<span class="note">（＝将来起きると予想される出来事の影響が、あらかじめ株価などに反映されていること）</span>。そのため、発表されても株価は大きく動かないことが多い。逆に、予想と違う結果が出ると、株価は大きく動く。今週は、米中首脳会談で半導体の協力が伝えられたこと（12月17日既報）などで、半導体関連の株が見直された。日経平均<span class="note">（＝東京証券取引所の代表的な225社の株価をもとに計算する、日本の株式市場の代表的な指数のこと）</span>の6万円という大台は、投資家の心理の目安として意識されている。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/d6729e873908fb1212a1648fb9075e0057c46238" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://kabutan.jp/news/marketnews/?b=n202612181075" target="_blank" rel="noopener">株探</a> ／ <a href="https://kabutan.jp/news/marketnews/?b=n202612181129" target="_blank" rel="noopener">株探（週末コメント）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ AI</span>
+          <h3>AIに「物理の法則が違うニセの宇宙」を調べさせる研究——単純な世界は解けても、複雑になると苦戦</h3>
+          <p class="lead">米国のシモンズ財団は、AIの言語モデルに、研究者が作った「物理の法則が現実と違う仮想の宇宙」を与え、その法則を見つけ出せるかを調べた研究を紹介した。研究では、AnthropicのClaudeやOpenAIのGPTなど16のモデルが試された。XenoSpectrumによると、重力のような単純な力の世界はうまく解けたが、宇宙が膨張する世界や、目に見えない物質が関わる世界など、条件が複雑になるほど成績が下がった。この研究は、専門家による審査を経る前の論文（プレプリント）で、結果は暫定的なものとされる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIが、本の中の知識を覚えているだけなのか、それとも「自分で考えて新しい発見ができるのか」を確かめる方法が求められているという点にある。言語モデル<span class="note">（＝大量の文章を学習して、質問に答えたり文章を作ったりするAIのこと。ChatGPTやClaudeなどがある）</span>は、学習した教科書や論文の知識を使って、現実の物理の問題に答えることができる。しかし、それでは本当に考えているのか、覚えた答えを出しているだけなのかを見分けにくい。そこで、誰も知らない「ニセの物理法則」の世界を用意し、AIが自分で実験を計画し、データを集めて法則を見つけられるかを試した。プレプリント<span class="note">（＝専門家による審査（査読）を受けて学術誌に載る前に、先に公開される論文のこと）</span>の段階のため、今後の検証が必要だ。AIを科学の発見に役立てる研究は、世界中で急速に広がっている。</p>
+          </div>
+          <div class="meta"><a href="https://www.simonsfoundation.org/news/can-ai-models-think-creatively-scientists-fed-them-fake-universes-to-find-out/" target="_blank" rel="noopener">シモンズ財団（英語）</a> ／ <a href="https://xenospectrum.com/ai-creative-physics-discovery-fake-universes/" target="_blank" rel="noopener">XenoSpectrum</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 化学</span>
+          <h3>二酸化炭素から「超分子プラスチック」を素早く作る方法——理化学研究所が発表</h3>
+          <p class="lead">理化学研究所（理研）は18日、二酸化炭素（CO2）から「超分子プラスチック」を短い時間で作る方法を開発したと発表した。理研の公式サイトによると、同じ日には、細菌の「リボソーム冬眠」に予想外の多様性があることや、量子の分野の新しい理論についての発表もあった。CO2を使ったプラスチックの研究の詳しい方法や性能などは、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、地球温暖化の原因となるCO2を、役に立つ材料に変える研究が世界で進んでいるという点にある。プラスチックの多くは、石油を原料にして作られている。もし、工場などから出るCO2をプラスチックの原料にできれば、石油の使用を減らし、CO2を有効に使うことにもつながる。超分子プラスチック<span class="note">（＝分子どうしを、強い化学結合ではなく、比較的弱い結びつきでつなげて作るプラスチックのこと。熱などでほどけやすく、リサイクルしやすい性質を持たせられる）</span>は、使い終わった後に元の材料に戻しやすいプラスチックとして注目されている。理研<span class="note">（＝「理化学研究所」の略。物理、化学、生物など幅広い分野の研究を行う日本の国立の研究機関）</span>の今回の成果が、実際の製品にどうつながるかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://www.riken.jp/" target="_blank" rel="noopener">理化学研究所</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 銀行</span>
+          <h3>3メガ銀行、普通預金の金利を0.6％に引き上げ——日銀の利上げを受け、30年あまりぶりの水準に</h3>
+          <p class="lead">三菱UFJ銀行、三井住友銀行、みずほ銀行の3メガバンクは18日、普通預金の金利を年0.5％から0.6％に引き上げると発表した。共同通信によると、来年2月1日から適用する。日銀が同じ日に決めた利上げを反映したもので、日本経済新聞によると、30年あまりぶりの高い水準となる。日経によると、ほかの銀行も後に続く可能性が大きい。Impress Watchによると、ネット銀行などでも預金金利の引き上げの発表が相次いだ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日銀の政策金利が上がると、銀行の預金の金利も上がる仕組みにある。銀行は、日銀の決める金利の動きに合わせて、預金や貸し出しの金利を見直す。普通預金<span class="note">（＝いつでも自由にお金を出し入れできる預金のこと。定期預金より金利は低いのが一般的）</span>の金利は、長い間ほぼゼロに近い状態だったが、日銀の利上げとともに少しずつ上がってきた。たとえば100万円を1年間預けると、金利0.6％なら6000円の利息<span class="note">（＝お金を預けたり貸したりしたときに、元のお金に上乗せして受け取る（払う）お金のこと）</span>がつく（税金が引かれる前の金額）。一方で、物価の上昇率のほうが高ければ、預金の実質的な価値は目減りする。銀行どうしの預金の獲得競争も激しくなっている。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/b5fbb137711df0dffe2a420344750379434121c0" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://www.nikkei.com/article/DGXZQOUB186HF0Y6A211C2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://news.yahoo.co.jp/articles/9d2e750feb00c3ef0fec6ea76e3eaf7ee33dafff" target="_blank" rel="noopener">Impress Watch（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 税</span>
+          <h3>税制改正大綱、企業への影響は——中小企業の税の優遇を縮小、来年分から「防衛特別所得税」</h3>
+          <p class="lead">18日に決まった与党の税制改正大綱（トップ面参照）には、企業や個人の負担に関わる内容も含まれる。共同通信によると、効果が乏しいと指摘された中小企業向けの税の優遇は、経営の改善を支えるため延長する一方で規模を縮小する。中小企業の法人税の軽い税率の特例は、所得が年1億円を超える事業年度を対象から外す。防衛費をまかなうため、2027年分から所得税額に1％を上乗せする「防衛特別所得税」が始まる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、税の優遇が、国の財政を圧迫する「見えない支出」でもあるという点にある。中小企業向けの軽減税率<span class="note">（＝中小企業の法人税を、大企業より低い税率にする仕組みのこと）</span>の特例は、中小企業を支えるために設けられてきたが、本来入るはずの税収が減ることになる。そのため、効果を見直して、もうけの大きい会社は対象から外す。防衛特別所得税<span class="note">（＝防衛費を増やすための財源として、所得税に上乗せして集める税のこと）</span>は、防衛力の強化に必要なお金の一部をまかなうために導入される。一方、時事通信によると、防衛の財源として法人税を増やすかどうかは、来年末までに検討することになった。物価高の中で、家計や企業の負担がどう変わるのかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/dbb4ff0eec0fa3238f6a7931e73df289ffe6117a" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://www.jiji.com/jc/article?k=2026121800194&g=eco" target="_blank" rel="noopener">時事通信</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 資金調達</span>
+          <h3>学校の集金をキャッシュレスにする「スクペイ」のMEME、シリーズAで調達——累計の調達額は約6.1億円に</h3>
+          <p class="lead">公立の小中学校向けに、教材費や遠足代などの集金をキャッシュレスにするサービス「スクペイ」を運営するMEMEは18日、シリーズAの資金調達を行ったと発表した。PR TIMESに掲載された同社の発表によると、これまでの調達額の合計は約6.1億円になった。全国約1000校に導入されていることなどが評価されたという。BRIDGEによると、同社は2025年6月の時点では、全国約400校に導入していた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、学校での「集金」が、先生や保護者にとって大きな負担になってきたという点にある。これまで多くの学校では、教材費などを現金で封筒に入れて子どもに持たせたり、先生が集めて数えたりしてきた。お金の管理は先生の負担を増やし、紛失やトラブルの原因にもなる。キャッシュレス<span class="note">（＝現金を使わず、銀行口座からの引き落としや電子決済などで支払うこと）</span>にすれば、こうした手間を減らせる。スクペイは、銀行口座からの振替やコンビニでの支払いに対応している。教員の働き方改革<span class="note">（＝長い労働時間など、先生の厳しい働き方を見直して、負担を減らそうとする取り組みのこと）</span>が課題となる中で、学校の事務を減らすサービスの需要は高まっている。</p>
+          </div>
+          <div class="meta"><a href="https://prtimes.com/main/html/rd/p/000000023.000088552.html" target="_blank" rel="noopener">PR TIMES</a> ／ <a href="https://thebridge.jp/2025/06/school-payment-service-sukupay-operator-meme-raises-a-total-of-280-million-yen-in-pre-series-a-funding" target="_blank" rel="noopener">BRIDGE（2025年の調達）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 海外</span>
+          <h3>企業の顧客対応をAIで担う米Sierra、評価額300億ドルに——AIエージェントに投資マネーが集まる</h3>
+          <p class="lead">企業の顧客対応をAIで担う米国のスタートアップSierraは、11月23日に総額17.5億ドルの資金調達を行い、企業の価値の評価額が300億ドルになったと発表した。ラボメモによると、共同創業者のブレット・テイラー氏とクレイ・ベイバー氏が連名のブログで公表した。シリコンアングルによると、同社は今年5月には評価額150億ドルで資金を集めており、半年あまりで評価額が倍になった。11月の発表では、年間の売上の規模が4億ドルを超えたとされる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、人に代わって仕事をこなす「AIエージェント」が、企業向けの新しい市場として急速に広がっているという点にある。AIエージェント<span class="note">（＝人の指示を受けて、AIが自分で手順を考え、複数の作業をこなすしくみのこと）</span>は、問い合わせへの返答や、注文の変更、返品の手続きなどを、人の代わりに行うことができる。Sierraは、こうした顧客対応の分野で、米国の大企業に多く採用されている。評価額<span class="note">（＝投資家が、その会社にどれだけの価値があると見積もったかを表す金額のこと）</span>が短い期間で倍になったのは、AIへの期待の大きさを示している。一方で、売上に比べて評価額が非常に高い企業も多く、「AIバブル」を心配する声もある。</p>
+          </div>
+          <div class="meta"><a href="https://labmemo.com/sierra-series-f-30b-ai-cx/" target="_blank" rel="noopener">ラボメモ</a> ／ <a href="https://siliconangle.com/2026/05/04/ai-agent-startup-sierra-valued-15b-new-950m-funding-round" target="_blank" rel="noopener">SiliconANGLE（5月の調達）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ イヤホン</span>
+          <h3>FPSゲーム向けイヤホン「DETECT」に、左右が赤と青の限定モデル——e☆イヤホンで18日発売、2万8380円</h3>
+          <p class="lead">HID-Labsは、銃で撃ち合うシューティングゲーム（FPS）向けのイヤホン「DETECT」をもとに、右側をレッド、左側をブルーにした、イヤホン専門店e☆イヤホン限定のモデルを18日に発売した。かじぇブログによると、e☆イヤホンでの販売価格は税込み2万8380円。左右で色が違うため、どちらの耳に着けるかが一目で分かる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、FPSのゲームでは「音」が勝敗を大きく左右するという点にある。FPS<span class="note">（＝「ファーストパーソン・シューター」のこと。プレイヤー自身の目線で、銃などを使って戦うシューティングゲームのこと）</span>では、敵の足音や銃声がどの方向から聞こえるかを聞き分けることが大切だ。そのため、音の方向や距離感が分かりやすいように調整されたゲーミングイヤホン<span class="note">（＝ゲームを有利に遊べるように、音の聞こえ方や遅れの少なさなどを工夫したイヤホンのこと）</span>が人気を集めている。eスポーツ<span class="note">（＝コンピューターゲームを使った対戦を、スポーツの競技として行うこと）</span>の広がりとともに、こうした専用の機器の市場も大きくなっている。限定の色のモデルは、数が限られることが多いため、早めの確認が必要だ。</p>
+          </div>
+          <div class="meta"><a href="https://kajetblog.com/hid-labs-detect-e-earphone-edition" target="_blank" rel="noopener">かじぇブログ</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ スマホ</span>
+          <h3>realme、新しい最上位スマホ「17 Ultra」のデザインを公開——冷却ファンの搭載もうわさに</h3>
+          <p class="lead">中国のスマートフォンメーカーrealmeは、新しい最上位モデル「realme 17 Ultra」のデザインを公開した。gagadgetによると、色はUltra RedとUltra Silverの2色で、インドで発売するとしている。発売日や価格、詳しい性能は、まだ明らかにされていない。海外のメディアの間では、本体に冷却用のファンを備えるとのうわさや、約2億画素のカメラを積むとのうわさが出ているが、いずれもメーカーの正式な発表ではない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、高性能なスマホほど、本体が熱くなる「発熱」が大きな課題になっているという点にある。スマホの頭脳にあたる半導体<span class="note">（＝スマホやパソコンの計算を行う電子部品のこと。性能が高いほど熱を出しやすい）</span>は、ゲームや動画の撮影などで高い負荷がかかると熱くなり、熱くなりすぎると性能を落として本体を守る仕組みが働く。そのため、ゲーム向けのスマホでは、本体に小さな冷却ファンを入れる製品も出ている。リーク<span class="note">（＝正式な発表の前に、製品の情報が外部にもれること）</span>の情報は、実際の製品と違うこともあるため、正式な発表を待つ必要がある。年明けのCES（12月18日既報）などで、各社の新製品が相次いで登場するとみられる。</p>
+          </div>
+          <div class="meta"><a href="https://gagadget.com/en/738179-realme-reveals-17-ultra-design-with-glowing-ring-and-power-pins/" target="_blank" rel="noopener">gagadget（英語）</a> ／ <a href="https://gizmochina.com/2026/11/28/realme-17-ultra-leaks-with-cooling-fan-200mp-camera-and-9000mah-battery" target="_blank" rel="noopener">Gizmochina（英語・リーク情報）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 米中</span>
+          <h3>米国務省、トランプ氏の台湾をめぐる発言についての中国の発表は「不正確」——「台湾政策は変わっていない」</h3>
+          <p class="lead">米中首脳会談で、トランプ大統領が「台湾の指導者の考えや行動を支持しない」と述べたと中国側が発表したことについて、米国務省は、中国外務省による引用は不正確だと表明した。ロイターによると、国務省の当局者は、大統領の非公開の会話を明かすつもりはないとし、どの部分が不正確かは説明しなかった。ANNによると、米国の当局者は「台湾をめぐる政策は変わっていない」と強調した。台湾当局は、中国の発表は「意図的な事実のねじ曲げ」だと反発していた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、首脳会談の中身が、それぞれの国の発表によって違って伝えられることがあるという点にある。本紙は12月17日号で、新華社の報道として、トランプ氏が台湾の指導者を「支持しない」と述べたと伝え、米国側の説明は確認できていないとしていた。今回、米国側がこの中国の発表を「不正確」と否定したことで、両国の説明が食い違う形となった。首脳会談<span class="note">（＝国のトップどうしが直接会って話し合うこと）</span>は非公開で行われることが多く、各国は自国に都合のよい部分を強調して発表することがある。台湾の総統<span class="note">（＝台湾のトップのこと。現在は頼清徳氏）</span>をめぐる発言は、台湾の安全や地域の安定に関わるため、各国が神経をとがらせている。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/e06e21035e1d80a122c40b35e1ea560ed1449bb9" target="_blank" rel="noopener">ロイター（Yahoo!ニュース）</a> ／ <a href="https://news.ksb.co.jp/ann/article/17145304" target="_blank" rel="noopener">ANN（KSB瀬戸内海放送）</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261218de93625" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ ウクライナ</span>
+          <h3>ゼレンスキー大統領「トランプ氏はロシアの側に立っている」と非難</h3>
+          <p class="lead">時事通信（AFP）によると、ウクライナのゼレンスキー大統領は、トランプ米大統領が和平に消極的だとしてウクライナを責め、ロシアの側に立っていると批判した。ゼレンスキー氏は16日夜遅く、フランスのBFMテレビのインタビューでの自身の発言を引用して、Xに投稿した。時事通信によると、トランプ氏はその前に、米国で開かれたG20サミットでゼレンスキー氏を批判し、ロシアのプーチン大統領との関係を擁護していた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ウクライナにとって米国が最大の支援国でありながら、和平をめぐって考え方の違いが広がっているという点にある。米国は、戦争の早い終わりを求めて、ロシアとウクライナの間を仲介<span class="note">（＝対立する両者の間に入って、話し合いがまとまるように手助けすること）</span>している。ロシアとウクライナは、捕虜の交換（12月18日既報）や、年末年始の一時停戦（12月16日既報）で合意したが、領土の扱いなど、本格的な和平の条件では大きな隔たりがある。ウクライナは、ロシアが占領した領土を手放すような和平には強く反対している。支援国の米国との関係が冷え込めば、ウクライナにとって、武器や資金の支援が減るおそれもある。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=20261218049725a&g=afp" target="_blank" rel="noopener">時事通信（AFP）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 野球</span>
+          <h3>横浜高の織田翔希投手が巨人入りを表明——「松井監督さんの下で野球をしたい」</h3>
+          <p class="lead">巨人からドラフト1位で指名された横浜高校の織田翔希投手（18）が18日、横浜市内の同校で記者会見を開き、巨人に入団すると表明した（12月18日既報）。中日スポーツによると、織田投手は「私、織田翔希は読売ジャイアンツに入団させていただくことに決めました」と語った。スポーツ報知によると、織田投手は、14日に急きょ来日した松井秀喜監督と会ったことにふれ、「松井監督さんの下で野球をしたい」と話した。10月中旬に米大リーグへの挑戦を表明して以来、約2か月ぶりの公の場となった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、松井秀喜監督が、巨人と米大リーグの両方で活躍した選手だったという点にある。松井監督は、巨人の4番打者として活躍した後、大リーグのヤンキースに移り、2009年にはワールドシリーズ<span class="note">（＝米大リーグの年間王者を決める最終決戦のこと）</span>で最優秀選手（MVP）にも選ばれた。米国への挑戦を考えていた織田投手にとって、日米の両方を知る監督の言葉は大きな意味を持ったとみられる。スポーツ報知によると、巨人は、松井監督が現役時代に付けた背番号「55」と、90ページにおよぶ育成計画<span class="note">（＝選手をどのように練習させ、どの順番で成長させるかを細かくまとめた計画のこと）</span>を示していた。日本で力をつけてから、将来大リーグに挑戦する道も残されている。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/4d2a72da44d3aa1566ba72e53a7fc96af6f665f3" target="_blank" rel="noopener">中日スポーツ（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/fbff27624aafaa71e197490c3de9b3bd1b1ad52b" target="_blank" rel="noopener">スポーツ報知（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 音楽</span>
+          <h3>大みそかの紅白歌合戦、出場歌手の曲目が決まる——今年のヒット曲やメドレーも</h3>
+          <p class="lead">NHKは18日、大みそかに放送する第77回NHK紅白歌合戦で、出場する歌手が歌う曲目を発表した。ORICON NEWSによると、メドレーや、今年ヒットした曲が数多く並んだ。今年の紅白には、紅組20組、白組21組の計41組が出場する。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、紅白歌合戦が、その年を代表する曲を振り返る、大みそかの恒例の番組だという点にある。紅白歌合戦<span class="note">（＝NHKが毎年12月31日に放送する音楽番組のこと。女性を中心とする紅組と、男性を中心とする白組に分かれて歌を競う）</span>は、1951年に始まり、長く日本の年末の風物詩となってきた。出場歌手は11月に発表され、曲目は12月中旬に発表されるのが通例だ。メドレー<span class="note">（＝複数の曲を、途中でつなげて続けて演奏すること）</span>で歌う歌手も多く、その年の流行やヒット曲を知る手がかりになる。テレビ離れが進む中で、どれだけの人が見るかを表す視聴率<span class="note">（＝その番組を、テレビを持つ世帯や人のうち、どれくらいの割合が見ていたかを表す数字のこと）</span>も、毎年注目される。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261218de93588" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">センバツへの日程と21世紀枠の候補2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>来春のセンバツは3月19日に開幕、出場校は1月29日に決定——埼玉勢は選ばれるか</h3>
+          <p class="lead">来春の第99回選抜高校野球大会（センバツ）は、2027年3月19日に甲子園球場で開幕する予定だ。出場校は、来年1月29日の選考委員会で決まる。埼玉からは、秋の県大会で優勝した西武台が、一般の枠で選ばれるかが注目される（12月15日既報）。21世紀枠の県推薦校だった山村学園は、関東・東京地区の候補には選ばれなかった（12月12日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、センバツの出場校が、夏の甲子園のように予選で勝ち抜いた学校ではなく、選考で選ばれた学校だという点にある。選考委員会<span class="note">（＝センバツの主催者である毎日新聞社と日本高野連が開く、出場校を決めるための会議のこと）</span>は、主に秋の地区大会の成績をもとに、地区ごとに決められた数の学校を選ぶ。高校野球は今、アウト・オブ・シーズン<span class="note">（＝日本高野連の決まりで、毎年12月から翌年3月上旬まで、学校の外のチームとの試合が禁止される期間のこと）</span>にあたり、各校は試合をせずに春に向けた練習に取り組んでいる。センバツに選ばれた学校は、3月上旬の対外試合の解禁から本番までの短い期間で、試合の勘を取り戻す必要がある。</p>
+          </div>
+          <div class="meta"><a href="https://www.draft-kaigi.jp/highschool/high-draftnews/90959/" target="_blank" rel="noopener">draft-kaigi（21世紀枠の地区候補）</a> ／ <a href="https://saitama-baseball.com/" target="_blank" rel="noopener">埼玉高校野球情報局</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>21世紀枠の候補9校の顔ぶれ——湘南、仙台一、コザ、海部は選ばれれば半世紀以上ぶりの甲子園</h3>
+          <p class="lead">来春のセンバツの21世紀枠では、全国9地区の候補9校の中から、1月29日に2校が選ばれる（12月12日既報）。MEDIADOGSによると、候補は、北海道の足寄、東北の仙台一、関東・東京の湘南、北信越の高岡第一、東海の麗澤瑞浪、近畿の郡山、中国の西条農、四国の海部、九州のコザの9校だ。このうち湘南、仙台一、コザ、海部は、選ばれれば半世紀以上ぶりの甲子園となる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、21世紀枠が、試合の強さだけでなく、学校や部員の取り組みを評価する特別な枠だという点にある。21世紀枠<span class="note">（＝困難な環境を乗り越えた努力や、地域への貢献、文武両道などが評価された学校を、センバツに選ぶための特別な枠のこと）</span>には、部員が少ない学校や、雪の多い地域で練習環境が厳しい学校なども選ばれてきた。各都道府県の高野連が推薦した学校から、地区ごとに1校の候補を選び、最後に全国から出場校を決める。文武両道<span class="note">（＝勉強とスポーツの両方に力を入れ、どちらでも成果を上げること）</span>の進学校が選ばれることも多い。埼玉は、これまで21世紀枠での甲子園出場がなく（12月10日既報）、来年以降の挑戦が続く。</p>
+          </div>
+          <div class="meta"><a href="https://mediadogs.jp/2026/12/11/senbatsu-2027-21seiki-candidates-nine/" target="_blank" rel="noopener">MEDIADOGS</a> ／ <a href="https://news.yahoo.co.jp/pickup/6605849" target="_blank" rel="noopener">Yahoo!ニュース（21世紀枠の候補）</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
