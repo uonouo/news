@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月20日（日）・第108号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 地震</span>
+          <h3>北海道東方沖でM7.4の地震、別海町で震度5強——津波の心配はなし</h3>
+          <p class="lead">18日午後10時前、北海道の東方沖を震源とする地震があり、北海道別海町で最大震度5強の揺れを観測した。HBCニュース北海道などによると、地震の規模を示すマグニチュード（M）は7.4と推定される。この地震による津波の心配はなく、本稿の時点では大きなけが人の情報は確認できていない。気象庁は19日0時15分、「北海道・三陸沖後発地震注意情報」を発表した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、北海道から東北の太平洋側の沖合が、巨大地震が起きやすい場所だという点にある。日本列島の東側の海底では、太平洋プレート<span class="note">（＝地球の表面をおおう巨大な岩の板の一つ。日本の東側で、陸のプレートの下に沈み込んでいる）</span>が陸側のプレートの下に沈み込んでおり、その境目でひずみがたまって大きな地震が起きる。マグニチュード<span class="note">（＝地震そのもののエネルギーの大きさを示す数字のこと。1増えるとエネルギーは約32倍になる）</span>7.4は大きな地震で、震源が陸から離れた沖合だったため、陸の揺れは震度5強にとどまった。震度<span class="note">（＝ある場所での揺れの強さを、0から7までの10段階で表したもの。マグニチュードとは別の物差し）</span>5強は、物につかまらないと歩くのが難しく、固定していない家具が倒れることがある揺れだ。強い揺れを感じた地域では、余震に注意が必要になる。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/4800ba0fe3d57fb9d2d1962dfd5adb8ef5fcb9d0" target="_blank" rel="noopener">HBCニュース北海道（Yahoo!ニュース）</a> ／ <a href="https://tokyonewsmedia.com/archives/31809" target="_blank" rel="noopener">東京報道新聞</a> ／ <a href="https://tenki.jp/forecaster/deskpart/2026/12/19/41691.html" target="_blank" rel="noopener">tenki.jp</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 防災</span>
+          <h3>「後発地震注意情報」、7道県182市町村で25日まで——巨大地震に備え、すぐ逃げられる準備の確認を</h3>
+          <p class="lead">気象庁は19日0時15分、北海道東方沖の地震を受けて「北海道・三陸沖後発地震注意情報」を発表した。東京報道新聞によると、この情報が出るのは運用が始まってから3回目。防災の対応が呼びかけられているのは、北海道、青森、岩手、宮城、福島、茨城、千葉の7道県の182市町村で、新たな大きな地震が起きなければ、25日午後10時で呼びかけは終わる。NHKによると、対象の自治体は住民に備えの確認を呼びかけている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、この情報が「必ず巨大地震が来る」という予知ではなく、「ふだんより起きる可能性が高まっている」ことを知らせるものだという点にある。後発地震注意情報<span class="note">（＝北海道から三陸の沖合でM7以上の地震が起きたとき、その後にM8以上の巨大地震が起きる可能性がふだんより高まっているとして、気象庁が出す情報のこと）</span>は、大きな地震の後に、さらに大きな地震が続けて起きた過去の例をもとに設けられた。2011年の東日本大震災<span class="note">（＝2011年3月11日に起きたM9.0の巨大地震と大津波による災害のこと。その2日前にもM7.3の地震が起きていた）</span>でも、本震の前に大きな地震があった。対象の地域では、1週間程度、家具の固定や非常持ち出し袋、避難場所と避難の経路を確かめ、揺れたらすぐに逃げられるよう、枕元に靴を置くなどの備えをすることが勧められている。事前の避難は求められていないが、呼びかけが終わった後も、巨大地震のおそれがなくなるわけではない。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261219de94118" target="_blank" rel="noopener">NHK（対象自治体の動き）</a> ／ <a href="https://tokyonewsmedia.com/archives/31809" target="_blank" rel="noopener">東京報道新聞</a> ／ <a href="https://www.data.jma.go.jp/eew/data/nceq/index.html" target="_blank" rel="noopener">気象庁（後発地震注意情報）</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          北海道東方沖でM7.4の地震があり、25日まで「後発地震注意情報」による備えの呼びかけが続きます。対象の地域の方は、家具の固定や避難の経路をもう一度確かめておきましょう。米国の輸出規制では日本の企業も対象になりました。今夜は漫才の日本一を決めるM-1グランプリの決勝です。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 事件</span>
+          <h3>「餃子の王将」社長射殺事件から13年——一審は無罪、検察が控訴し大阪高裁へ</h3>
+          <p class="lead">京都市山科区の王将フードサービスの本社前で、当時社長だった大東隆行さんが拳銃で撃たれて亡くなった事件から、19日で13年となった。時事通信によると、殺人などの罪に問われた特定危険指定暴力団・工藤会系の組幹部、田中幸雄被告について、京都地裁は今年10月16日、無罪を言い渡した。検察側は無期懲役を求めていたが、判決は、現場の近くで見つかったたばこの吸い殻について、第三者が残した可能性もあるとした。京都地検は判決を不服として控訴しており、審理は大阪高裁に移る。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、刑事裁判では「疑わしきは被告人の利益に」という大原則があるという点にある。刑事裁判<span class="note">（＝罪を犯したとされる人が有罪か無罪か、有罪ならどんな刑にするかを決める裁判のこと）</span>では、検察が、被告が罪を犯したことを「合理的な疑いが残らない程度」まで証明しなければならない。今回の事件では、被告が犯人だと直接示す証拠が少なく、吸い殻から出たDNA型<span class="note">（＝一人ひとりで異なる、遺伝子の情報の型のこと。犯罪の捜査で、人を特定する手がかりに使われる）</span>などの状況証拠<span class="note">（＝犯行を直接示すものではないが、間接的に犯人であることをうかがわせる証拠のこと）</span>をどう評価するかが争点になった。事件から逮捕まで約9年かかった難しい事件で、時事通信によると、遺族は「しんどい」と心境を語った。控訴審で判断がどう変わるかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://news.infoseek.co.jp/article/jiji_2026121900168/" target="_blank" rel="noopener">Infoseekニュース（時事通信）</a> ／ <a href="https://www.jiji.com/jc/article?k=2026101600141&g=soc" target="_blank" rel="noopener">時事通信（一審判決）</a> ／ <a href="https://novaist.jp/articles/gyoza-king-shooting-acquittal/" target="_blank" rel="noopener">NOVAIST</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 健康</span>
+          <h3>熱中症になった高齢者は、後にアルツハイマー病と診断される割合が高い傾向——京都大学などが調査</h3>
+          <p class="lead">京都大学などの研究グループは、熱中症の治療を受けたことがある65歳以上の人は、そうでない人に比べて、その後アルツハイマー病と診断される確率が約1.57倍高かったとする調査結果を発表した。京都大学の発表によると、国内18の自治体の医療や介護の記録を分析した。熱中症の症状が重いほど関連は強く、入院が必要なかった軽い人で約1.5倍、緊急性の高い重い人で約2.2倍だった。研究グループは、熱中症がアルツハイマー病を直接引き起こすことを示したものではないとしている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、この研究が、原因と結果の関係を確かめたものではなく、「関連」を見つけた観察研究だという点にある。アルツハイマー病<span class="note">（＝認知症の原因として最も多い病気のこと。脳の神経細胞が少しずつ減り、記憶などの働きが落ちていく）</span>は、診断がつく前から、少しずつ認知機能<span class="note">（＝記憶したり、考えたり、判断したりする脳の働きのこと）</span>が落ちていく場合がある。そのため、もともと認知機能が落ち始めていた人が、暑さへの対策がおろそかになって熱中症になった、という逆の向きの関係も考えられる。観察研究<span class="note">（＝人の生活や病気の記録を調べて、物事どうしの関連を見つける研究のこと。原因と結果を直接確かめる実験とは違う）</span>の結果ではあるが、高齢者にとって熱中症を防ぐことの大切さを改めて示すものといえる。</p>
+          </div>
+          <div class="meta"><a href="https://www.kyoto-u.ac.jp/ja/research-news/2026-12-03" target="_blank" rel="noopener">京都大学</a> ／ <a href="https://kumanichi.com/articles/2064815" target="_blank" rel="noopener">熊本日日新聞（共同通信）</a> ／ <a href="https://nazology.kusuguru.co.jp/archives/215174" target="_blank" rel="noopener">ナゾロジー</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 外交</span>
+          <h3>トランプ大統領、韓国に「貿易黒字を減らし、駐留経費を増やさなければ米軍を撤退」と警告</h3>
+          <p class="lead">米国のトランプ大統領は18日、フロリダ州の邸宅マールアラーゴで韓国の李在明大統領と会談し、韓国が米国との貿易の黒字を減らし、在韓米軍の駐留経費の負担を増やさなければ、米軍を撤退させると警告した。AFP＝時事によると、トランプ氏は「解決策が見つからなければ、われわれは撤退せざるを得ない」と述べた。共同通信によると、トランプ氏は米軍を4万5千人派遣していると主張したが、実際の駐留の規模は約2万8500人で、韓国側も経費を負担している。李大統領は、国防費を国内総生産（GDP）の3.5％に引き上げる計画を説明した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、トランプ大統領が、貿易と安全保障を結びつけて相手国に負担を求める姿勢をとっているという点にある。在韓米軍<span class="note">（＝北朝鮮の攻撃に備えるため、韓国に置かれている米国の軍隊のこと）</span>は、朝鮮戦争の後から、韓国の防衛と東アジアの安定の柱となってきた。米国は、貿易で赤字を出している国に対して、関税などで圧力をかけてきた。日本にも在日米軍が駐留しており、日本も駐留経費の一部を負担している（思いやり予算<span class="note">（＝在日米軍の駐留にかかる費用の一部を、日本が負担しているお金のこと）</span>）。北朝鮮が核戦力の強化を進める中で（海外面参照）、米国が同盟国にどこまで負担を求めるかは、日本の安全保障にも関わる問題だ。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/aa2619ce20ce4c154d442045f9f104d8ba70b7ce" target="_blank" rel="noopener">AFP＝時事（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/e814c41391b81454f2d2f515f9eb2babf2d12e6b" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 経済</span>
+          <h3>原油価格が1週間で5〜6％上昇、北海ブレントは1バレル90ドル台に——イランがタンカーへの攻撃を拡大</h3>
+          <p class="lead">財経新聞によると、原油の価格が今週1週間で5〜6％上がり、国際的な指標の一つである北海ブレント原油は1バレル90ドル台になった。イランがタンカーへの攻撃を広げていることが背景にある。ニューズウィーク日本版によると、ドイツやフランスなど8か国の外相は18日、ベルリンで会合を開き、商船への攻撃をやめるよう求めた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、中東のホルムズ海峡が、世界の原油の輸送の大動脈だという点にある。ホルムズ海峡<span class="note">（＝ペルシャ湾の出口にある、イランとオマーンにはさまれた狭い海峡のこと。世界の原油の多くがここを通って運ばれる）</span>の周辺でタンカーが攻撃されると、原油を安全に運べなくなるおそれから、価格が上がる。本紙は12月7日号で、ホルムズ海峡でタンカー5隻が爆発・炎上したと伝えた。日本は原油の大部分を中東からの輸入に頼っており、原油が上がると、ガソリンや電気代、物流の費用などが上がる。北海ブレント<span class="note">（＝北海（イギリスの北東の海）でとれる原油の価格で、世界の原油価格の代表的な目安の一つ）</span>のような原油の値動きは、円安と重なると、日本の物価をさらに押し上げる要因になる。</p>
+          </div>
+          <div class="meta"><a href="https://zaikei.co.jp/article/20261219/883273.html" target="_blank" rel="noopener">財経新聞</a> ／ <a href="https://www.newsweekjapan.jp/articles/-/343871" target="_blank" rel="noopener">ニューズウィーク日本版</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 宇宙</span>
+          <h3>約125億年前の宇宙に、星づくりを終えた「静かな銀河」の集団——すばる望遠鏡で観測史上最も遠く</h3>
+          <p class="lead">国立天文台と総合研究大学院大学は、すばる望遠鏡を使った観測で、約125億年前の初期の宇宙に、星をつくる活動をほとんど終えた「静かな銀河」を含む銀河の集団（銀河群）を見つけたと発表した。マイナビニュースによると、静かな銀河を含む銀河群としては、これまでで最も遠いものだという。EurekAlertに掲載された発表によると、研究では、銀河が密集した場所ほど静かな銀河の割合が高いという傾向が、初期の宇宙でも見られた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、遠くの宇宙を見ることは、昔の宇宙を見ることだという点にある。光は1秒間に約30万キロ進むが、遠くの銀河から届く光は、何十億年もかけて地球に届く。そのため、約125億年前の光を出した銀河を見ることは、宇宙が生まれて間もないころ（宇宙の年齢は約138億年）の姿を見ることになる。銀河<span class="note">（＝数千億個もの星やガス、ちりが集まった巨大な天体のこと。地球がある太陽系は「天の川銀河」の中にある）</span>は、ふつうガスを材料に新しい星を次々とつくっているが、何らかの理由で星をつくらなくなった「静かな銀河」もある。研究チームは、銀河どうしの衝突や合体<span class="note">（＝銀河どうしが重力で引き合い、ぶつかったり一つになったりすること）</span>が、銀河が星づくりをやめる原因になった可能性を指摘している。</p>
+          </div>
+          <div class="meta"><a href="https://news.mynavi.jp/techplus/article/20261217-5559154/" target="_blank" rel="noopener">マイナビニュース TECH+</a> ／ <a href="https://www.eurekalert.org/news-releases/1154946?language=japanese" target="_blank" rel="noopener">EurekAlert（国立天文台の発表）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 宇宙</span>
+          <h3>宇宙で最も強い磁場を持つ天体「マグネター」の誕生を、スーパーコンピューター「富岳」で再現</h3>
+          <p class="lead">マイナビニュースによると、宇宙で最も強い磁場を持つとされる天体「マグネター」が生まれる様子を、スーパーコンピューター「富岳」を使ったシミュレーションで再現することに研究チームが成功した。研究の詳しい方法や、どの研究機関によるものかなどは、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、マグネターが、星が一生を終えるときの大爆発から生まれる、極端な性質を持つ天体だという点にある。太陽よりずっと重い星は、一生の最後に超新星爆発<span class="note">（＝重い星が一生を終えるときに起こす大爆発のこと。夜空に突然明るい星が現れたように見える）</span>を起こし、中心に、とても小さく重い中性子星<span class="note">（＝直径20キロほどの中に太陽ほどの重さが詰まった、非常に密度の高い天体のこと）</span>が残ることがある。中性子星の中でも、特に強い磁場を持つものをマグネター<span class="note">（＝地球の磁場の1000兆倍ほどにもなる、非常に強い磁場を持つ中性子星のこと）</span>と呼ぶ。なぜこれほど強い磁場ができるのかは大きな謎で、星の爆発の中で起きる複雑な動きを、膨大な計算で再現する必要がある。日本のスーパーコンピューター<span class="note">（＝ふつうのコンピューターよりけた違いに速く計算できる、大型のコンピューターのこと。「富岳」は理研にある）</span>の力が、宇宙の謎の解明に役立てられている。</p>
+          </div>
+          <div class="meta"><a href="https://news.mynavi.jp/techplus/article/20261216-5555144/" target="_blank" rel="noopener">マイナビニュース TECH+</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 規制</span>
+          <h3>米商務省、AI向け半導体の流出に関わったとして日本企業3社を輸出規制の対象に——ユビタス「重く受け止める」</h3>
+          <p class="lead">米商務省は18日、AI向けの先端半導体などの不正な流出に関わった疑いがあるとして、日本企業3社を含む47の事業者を、輸出を規制する「エンティティー・リスト」に加えた。日本経済新聞によると、日本の対象は、データセンターの事業などを手がけるユビタス（東京）、NHPソリューション、ビジュアル・テクノロジーの3社。毎日新聞によると、米商務省は、先端半導体やサーバーが「許可されていない最終利用者」に流れることに関わったとしている。CRYPTO TIMESによると、ユビタスは2012年に東京で設立され、2024年には米半導体大手エヌビディアからの出資を公表していた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、米国が、AIに使う高性能な半導体が中国などに渡らないよう、世界中で厳しく目を光らせているという点にある。エンティティー・リスト<span class="note">（＝米国が、安全保障上の懸念があるとして、米国の製品や技術の輸出を事実上禁じる企業などをまとめた名簿のこと）</span>に載ると、米国の規制の対象になる品目を手に入れるには許可が必要になり、原則として許可は下りない。AI向けの半導体は、米国が中国への輸出を制限しているため、第三国の企業を経由して中国に流れる横流し<span class="note">（＝正規のルートを通さずに、決められた相手以外に品物を流すこと）</span>が問題になっている。米中首脳会談では半導体での協力が伝えられたが（12月17日既報）、規制そのものは続いている。報道によると、ユビタスは掲載を「重く受け止め」、社内の調査を始めた。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOGN18DK20Y6A211C2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://news.yahoo.co.jp/articles/21272636c9352de634ceacd09b02b6d736a91637" target="_blank" rel="noopener">毎日新聞（Yahoo!ニュース）</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261219de94380" target="_blank" rel="noopener">NHK</a> ／ <a href="https://crypto-times.jp/news-entity-list-ubitus-japan-3-firms-1219/" target="_blank" rel="noopener">CRYPTO TIMES</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 航空</span>
+          <h3>韓国の大韓航空とアシアナ航空の統合が完了——アシアナの便名「OZ」は「KE」に</h3>
+          <p class="lead">韓国の大韓航空とアシアナ航空の統合が17日に完了し、「統合大韓航空」として新たに出発した。Aviation Wireによると、アシアナ航空の便名「OZ」は、同じ日から大韓航空の「KE」に変わった。年末の時点で保有する機体は232機、41か国の126都市に飛ぶ見通しだ。アシアナ航空は16日深夜に、航空会社の連合「スターアライアンス」を抜けた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、韓国の2大航空会社が一つになり、アジアの空の競争の構図が変わるという点にある。アシアナ航空は、新型コロナの流行などで経営が苦しくなり、大韓航空による買収が決まってから、各国の競争の当局の審査などで、統合まで6年あまりかかった。航空連合<span class="note">（＝複数の航空会社が組んで、乗り継ぎやマイレージなどで協力する仕組みのこと。スターアライアンスやスカイチームなどがある）</span>では、アシアナはANAと同じスターアライアンスに入っていたが、大韓航空はスカイチームに属しており、アシアナの脱退で、日本の利用者のマイルの扱いなどにも影響が出る。便名<span class="note">（＝航空会社を表す2文字の記号と数字で、飛行機の便を区別する名前のこと）</span>の変更により、予約や空港での表示も変わるため、韓国へ旅行する人は注意が必要だ。統合後のマイレージ制度は、関係当局と協議しているとされる。</p>
+          </div>
+          <div class="meta"><a href="https://www.aviationwire.jp/archives/356770" target="_blank" rel="noopener">Aviation Wire</a> ／ <a href="https://www.travelvoice.jp/20260514-159794" target="_blank" rel="noopener">トラベルボイス</a> ／ <a href="https://koreatimes.co.kr/business/companies/20261217/korean-air-takes-off-as-integrated-airline" target="_blank" rel="noopener">Korea Times（英語）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 資金調達</span>
+          <h3>自動運転フォークリフトの白鷗ロボティクス、シリーズAで6億円を調達——JICベンチャー・グロース・インベストメンツが中心に</h3>
+          <p class="lead">倉庫などで荷物を運ぶフォークリフトを自動で動かすシステムを開発する、東京のスタートアップの白鷗ロボティクス（Hakuou Robotics）が、シリーズAで6億円を調達した。Japan Startup Observerによると、官民ファンドの産業革新投資機構（JIC）系のJICベンチャー・グロース・インベストメンツが中心となって出資し、既存の株主である物流施設大手のプロロジスも追加で出資した。同社は、台数の増産と、2027年の新しいモデルの投入を目指すとしている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、物流の現場で、人手不足を補うための自動化が急がれているという点にある。フォークリフト<span class="note">（＝車体の前のツメで重い荷物を持ち上げて運ぶ、倉庫や工場で使われる車両のこと）</span>の運転には免許が必要で、運転できる人の確保が難しくなっている。自動運転のフォークリフトは、決められたルートで荷物を運ぶことができ、夜間や休日の作業も可能になる。物流の「2024年問題」<span class="note">（＝2024年4月からトラック運転手の残業時間に上限ができ、運べる荷物の量が減るおそれがあるという問題のこと）</span>もあり、倉庫の中の作業を効率化する需要は高い。官民ファンド<span class="note">（＝国と民間の企業がお金を出し合ってつくる投資のファンドのこと。国の成長に役立つ企業などに投資する）</span>が出資することは、国としても物流の自動化を後押ししていることを示している。</p>
+          </div>
+          <div class="meta"><a href="https://japanstartupobserver.substack.com/p/hakuou-robotics-raises-jpy-600m-in" target="_blank" rel="noopener">Japan Startup Observer（英語）</a> ／ <a href="https://dailyaibrief.com/news/hakuou-robotics-600-million-yen-self-driving-forklifts-gIuvfqlM" target="_blank" rel="noopener">AI Brief（英語）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 海外</span>
+          <h3>AIで「AIのプログラム」を改良する英国のHiverge、約65億円を調達——エヌビディアのソフトの性能向上に貢献</h3>
+          <p class="lead">Forbes JAPANによると、英国のAIスタートアップHivergeが、4000万ドル（約64億8000万円）を調達したと発表した。同社は、プログラムをAIで自動的に改良するシステム「Hive」を開発しており、米半導体大手エヌビディアのソフトの性能を約8倍に高めるのに貢献したとされる。発表は現地時間の12月3日だった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIを使って、ソフトウェアやAIそのものを改良する研究が進んでいるという点にある。コンピューターのプログラムは、同じ計算をする場合でも、書き方を工夫するだけで動きが何倍も速くなることがある。これまでは、こうした改良（最適化<span class="note">（＝プログラムや仕組みを工夫して、より速く、より少ない電力で動くようにすること）</span>）は、熟練した技術者が時間をかけて行ってきた。HivergeのHiveは、AIがさまざまな書き方を試し、良いものを選んでいくことで、自動的に性能を高める。AIの開発や利用には、大量の計算と電力が必要なため、ソフトの効率を上げることは、半導体<span class="note">（＝コンピューターの計算を行う電子部品のこと）</span>の不足や電気代の高騰への対策にもなる。</p>
+          </div>
+          <div class="meta"><a href="https://forbesjapan.com/articles/detail/109809" target="_blank" rel="noopener">Forbes JAPAN</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 充電器</span>
+          <h3>Ankerのノートパソコン向け充電器「Laptop Charger Pro」、12月下旬に国内発売へ——充電の上限を80％にして電池を長持ち</h3>
+          <p class="lead">Ankerは、最大100Wでノートパソコンなどを充電できる「Anker Laptop Charger Pro」を、12月下旬以降に日本で発売する。gori.meによると、専用のアプリを使うと、MacBookの充電の上限を80〜100％の間で設定でき、上限を80％にすると電池の寿命が最大40％延びるとAnkerは説明している。日本での価格は、12月15日の時点で発表されていない。米国での価格は59.99ドル。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、スマホやパソコンのリチウムイオン電池が、満充電の状態を長く続けると傷みやすいという性質を持っているという点にある。リチウムイオン電池<span class="note">（＝スマホやパソコン、電気自動車などに広く使われている、くり返し充電できる電池のこと）</span>は、100％まで充電した状態や、熱い状態が続くと、劣化<span class="note">（＝使っているうちに性能が落ちていくこと。電池の場合は、ためられる電気の量が減っていく）</span>が早まる。そのため、充電を80％ほどで止めると、電池を長持ちさせやすい。ただし、Ankerの「最大40％」という数字は、社内の試験にもとづくもので、実際の効果は機器や使い方によって変わる。充電器の側で上限を管理できるのは、ノートパソコンを電源につないだまま使う人に便利な機能だ。</p>
+          </div>
+          <div class="meta"><a href="https://gori.me/iphone-accessories/charging-hub/173875" target="_blank" rel="noopener">gori.me</a> ／ <a href="https://notebookcheck.net/new-anker-laptop-charger-pro-launches-with-battery-care-features.1431759.0.html" target="_blank" rel="noopener">Notebookcheck（英語）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ スマートウォッチ</span>
+          <h3>ランニングの初心者向けの腕時計「Mibro Watch AeroPace」、税込み2万6800円で18日に国内発売</h3>
+          <p class="lead">GGC Japanによると、中国のMibroのランニング向けスマートウォッチ「Mibro Watch AeroPace」が、税込み2万6800円で18日に日本で発売された。Mibroの公式サイトによると、重さは32グラムと軽く、1.32インチの有機ELの画面と、2つの周波数を使う高精度のGPSを備える。目標や記録をもとに、一人ひとりに合った練習の計画を作る機能も持つ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ランニング用の腕時計が、走った距離や速さを正確に記録するためにGPSを使っているという点にある。GPS<span class="note">（＝人工衛星からの電波を受けて、自分のいる場所を割り出すしくみのこと）</span>で現在地を測ると、走ったコースや距離、1キロあたりのペースが分かる。デュアルバンドGPS<span class="note">（＝人工衛星からの2種類の電波を使って位置を測る方式のこと。ビルの多い街中などでも、位置のずれが少ない）</span>は、高いビルの間などでも位置がずれにくい。有機EL<span class="note">（＝電気を流すと自ら光る材料を使った画面のこと。色が鮮やかで、明るい屋外でも見やすい）</span>の画面は、日差しの強い屋外でも見やすい。手ごろな価格で本格的な機能を備えた製品が増え、ランニングを始める人の選択肢が広がっている。</p>
+          </div>
+          <div class="meta"><a href="https://ggc-japan.com/daily-gadget-news-20261219/" target="_blank" rel="noopener">GGC Japan</a> ／ <a href="https://www.mibrofit.com/products/mibro-aeropace" target="_blank" rel="noopener">Mibro公式（英語）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 中東</span>
+          <h3>独仏など8か国の外相、商船への攻撃の停止を求める共同声明——イランは会合を批判</h3>
+          <p class="lead">ニューズウィーク日本版（ロイター）によると、ドイツやフランスなど8か国の外相は18日、ベルリンで会合を開き、重要な航路を混乱させている商船への攻撃をやめるよう求める共同声明を出した。声明は、海の交通路の混乱が、サプライチェーンやエネルギー、食料、肥料の流通に影響していると指摘した。報道によると、参加したのはドイツ、英国、フランス、イタリア、サウジアラビア、エジプト、トルコ、パキスタンの外相で、イランのアラグチ外相は会合に批判的な見方を示した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、海の上の航路の安全が、遠く離れた国々のくらしにも直接つながっているという点にある。世界の貿易の多くは、船で運ばれている。サプライチェーン<span class="note">（＝原材料の調達から生産、物流、販売まで、モノが消費者に届くまでの一連の流れのこと）</span>のどこかで船の航行が止まると、エネルギーや食料の値段が上がり、世界中に影響が広がる。今回の声明には、欧州の国だけでなく、サウジアラビアやエジプトなど中東の国も加わっており、地域全体で緊張の高まりを心配していることが分かる。航行の自由<span class="note">（＝どの国の船も、国際的なルールに従って、公海や国際的な海峡を自由に通れるという原則のこと）</span>は、国際社会の大切な原則とされる。原油の値上がりも続いている（政治・経済面参照）。</p>
+          </div>
+          <div class="meta"><a href="https://www.newsweekjapan.jp/articles/-/343871" target="_blank" rel="noopener">ニューズウィーク日本版</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 北朝鮮</span>
+          <h3>北朝鮮、年末に党の重要会議——核戦力の強化の追加措置を議論へ、日本も「標的」と名指し</h3>
+          <p class="lead">北朝鮮の朝鮮労働党は、12月後半に党の中央委員会の総会を開き、今年の目標の達成状況を確かめ、来年の重点課題を決める。報道によると、党の幹部は、年末の党の会議で、核戦力を強化する追加の措置を提案すると述べた。NHKなどによると、金正恩総書記は核兵器の基地を視察し、同じ時期の声明では、日本も「重要な標的」として名指しされた。総会が開幕したかどうかは、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、北朝鮮が毎年の年末に開く党の重要な会議で、翌年の方針を打ち出すという点にある。中央委員会総会<span class="note">（＝朝鮮労働党の幹部が集まり、国の重要な方針を決める会議のこと。年末の総会では、翌年の目標が決められることが多い）</span>では、経済や軍事の方針が示され、その内容は、翌年の北朝鮮の動きを読む手がかりになる。北朝鮮は、国連の安全保障理事会の決議に反して、核兵器や弾道ミサイルの開発を続けている。今月10日には弾道ミサイルを発射した（12月10日既報）。核戦力<span class="note">（＝核兵器と、それを相手に届けるミサイルなどの手段をまとめた軍事力のこと）</span>の強化が打ち出されれば、日本の安全保障にとっても大きな脅威となる。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261215de91668" target="_blank" rel="noopener">NHK</a> ／ <a href="https://aljazeera.com/news/2026/12/15/north-korea-sets-nuclear-programme-goals-defying-calls-to-denuclearise" target="_blank" rel="noopener">Al Jazeera（英語）</a> ／ <a href="https://biz.heraldcorp.com/article/10969365" target="_blank" rel="noopener">Herald（英語）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ お笑い</span>
+          <h3>漫才の日本一を決める「M-1グランプリ2026」、今夜決勝——過去最多の1万2663組の頂点は</h3>
+          <p class="lead">漫才の日本一を決める「M-1グランプリ2026」の決勝が、今日20日の午後6時30分から、ABCテレビ・テレビ朝日系で生放送される。ORICON NEWSなどによると、決勝に進んだのは、ジョックロック、ヤーレンズ、豪快キャプテン、空前メテオ、しんみ、ダンビラムーチョ、ミキ、アインシュタイン、真空ジェシカの9組で、これに当日の敗者復活戦を勝ち上がった1組が加わる。秋田魁新報（ORICON）によると、今年のエントリー数は過去最多の1万2663組だった。司会は今田耕司さんと上戸彩さんが務める。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、M-1グランプリが、若手の漫才師にとって人生を変えるほどの大舞台だという点にある。M-1グランプリ<span class="note">（＝結成15年以内の漫才コンビやグループが出場できる、漫才の日本一を決める大会のこと。2001年に始まった）</span>で優勝すると、テレビ番組への出演が一気に増え、一夜にして有名になることも多い。決勝では、審査員の採点で上位3組が最終決戦に進み、改めて投票で優勝が決まる。敗者復活戦<span class="note">（＝準決勝で敗れた組がもう一度戦い、勝った1組が決勝に進める仕組みのこと）</span>から勝ち上がって優勝した例もある。年末の恒例の番組として、毎年多くの人が注目している。</p>
+          </div>
+          <div class="meta"><a href="https://www.oricon.co.jp/special/76981/" target="_blank" rel="noopener">ORICON NEWS</a> ／ <a href="https://www.sakigake.jp/news/article/20261004OR0022/" target="_blank" rel="noopener">秋田魁新報（ORICON）</a> ／ <a href="https://selectra.jp/streaming/news/m-1gp-2026-streaming" target="_blank" rel="noopener">Selectra（配信情報）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ テニス</span>
+          <h3>全日本テニス選手権、女子シングルスの決勝は阿部宏美と小池愛菜——第1シードと第3シードが対戦</h3>
+          <p class="lead">テニスの日本一を決める「第101回全日本テニス選手権」の女子シングルスで、第1シードの阿部宏美（島津製作所）と、第3シードの小池愛菜（IMG Tokyo）が決勝に進んだ。tennis365.netによると、2人はそれぞれ準決勝を勝ち上がり、優勝に王手をかけた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、全日本テニス選手権が、100年以上の歴史を持つ、日本のテニスで最も伝統のある大会だという点にある。全日本テニス選手権<span class="note">（＝毎年秋から冬にかけて開かれる、テニスの日本一を決める大会のこと。1922年に始まった）</span>には、国内を拠点に活躍する選手が多く出場する。世界のツアーで戦うトップ選手は日程の都合で出場しないこともあるが、国内の選手にとっては、日本一の称号をかけた大切な大会だ。第1シード<span class="note">（＝出場選手の中で最も実力が高いと評価され、トーナメントで有利な位置に置かれる選手のこと）</span>の阿部が順当に勝ち上がるか、小池が上回るかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/71f0b177c4298e6db7aae7c7aa7c04801d57ad33" target="_blank" rel="noopener">tennis365.net（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">関東大会の結果の補足と来年の注目選手2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>【補足】秋の関東大会、埼玉の西武台と山村学園はともに初戦で敗退——埼玉勢のセンバツの一般枠での出場は厳しい状況</h3>
+          <p class="lead">本紙は12月15日号と19日号で、秋の県大会で優勝した西武台が来春のセンバツに一般の枠で選ばれるかが注目されると伝えたが、補足する。高校野球ドットコムによると、西武台は10月18日の秋季関東大会の1回戦で、神奈川の横浜に2－12で敗れた。1回に一挙7点を奪われる苦しい展開だった。県大会2位の山村学園も、1回戦で山梨の山梨学院に敗れ、同ドットコムは、両校ともに来春のセンバツへの出場は「絶望的」になったと伝えている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、センバツの一般の枠では、秋の地区大会でどこまで勝ち進んだかが、選考の最も大きな材料になるという点にある。関東・東京の一般枠<span class="note">（＝センバツで、秋の地区大会の成績などをもとに選ばれる、地区ごとの出場枠のこと。21世紀枠とは別）</span>は、多くの場合、関東大会でベスト4やベスト8に入った学校から選ばれる。初戦で敗れた学校が選ばれるのは非常に難しい。西武台を破った横浜は、その後の明治神宮大会で優勝しており（11月26日既報）、相手が強かったことは確かだが、大差での敗戦だった。21世紀枠でも山村学園が地区の候補に選ばれなかったため（12月12日既報）、来春のセンバツには埼玉からの出場校がない可能性が高い。出場校は1月29日の選考委員会で正式に決まる。</p>
+          </div>
+          <div class="meta"><a href="https://www.hb-nippon.com/articles/18440" target="_blank" rel="noopener">高校野球ドットコム（横浜12-2西武台）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>来年が楽しみな埼玉の選手たち——4地区選抜に選ばれた100人、山村学園の大型スラッガーや浦和学院の好打者ら</h3>
+          <p class="lead">11月の「埼玉県高校野球4地区選抜チーム交流戦」（12月18日既報）に向けて、県内の各地区から選ばれた選手は100人にのぼった。高校野球ドットコムによると、山村学園の大型のスラッガーや、浦和学院のアベレージヒッターなど、県内の精鋭がそろった。南部の選抜チームには、埼玉屈指の好打者とされる浦和学院の法量章太郎選手らが選ばれた。交流戦は東部地区が優勝した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、今の1・2年生が、来年の春と夏の埼玉の高校野球の主役になるという点にある。4地区選抜<span class="note">（＝埼玉県内を東西南北の4地区に分け、地区ごとに優れた選手を選んで作るチームのこと）</span>に選ばれるのは、各学校の中でも特に活躍した選手たちだ。スラッガー<span class="note">（＝ホームランなどの長打をたくさん打つ、力強い打者のこと）</span>や、アベレージヒッター<span class="note">（＝ホームランは多くなくても、ヒットを打つ確率（打率）が高い打者のこと）</span>など、さまざまなタイプの選手がいる。センバツでの出場は難しい状況だが（上の記事参照）、夏の甲子園をかけた埼玉大会に向けて、冬の練習でどこまで力を伸ばせるかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://www.hb-nippon.com/articles/18896?page=2" target="_blank" rel="noopener">高校野球ドットコム（4地区選抜100人）</a> ／ <a href="https://saitama-baseball.com/koryusen2026/" target="_blank" rel="noopener">埼玉高校野球情報局（交流戦）</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
