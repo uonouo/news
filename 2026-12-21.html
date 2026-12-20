@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月21日（月）・第109号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 天気</span>
+          <h3>関東で大雪、東京都心で平年より14日早い初雪——今朝の通勤・通学は積雪や路面の凍結に注意</h3>
+          <p class="lead">関東地方では20日から雪が降り、東京都心では平年より14日早く初雪を観測した。日本気象協会（tenki.jp）によると、20日から21日の午前にかけて関東で大雪のおそれがあり、交通への影響が大きくなるとして、車は冬の装備をするよう呼びかけている。NHKによると、首都圏では鉄道の一部で運休が出て、高速道路では予防的な通行止めが行われた。雪がやんだ後も、今朝の通勤・通学の時間帯は、積もった雪や凍った路面に注意が必要だ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、雪に慣れていない首都圏では、少しの雪でも交通が大きく乱れやすいという点にある。予防的通行止め<span class="note">（＝大雪で車が立ち往生する前に、あらかじめ高速道路などを通行止めにして、大きな渋滞や事故を防ぐ対策のこと）</span>は、雪で多くの車が動けなくなる「立ち往生」を防ぐために行われる。雪が降った翌朝は、とけた雪が夜の冷え込みで凍り、路面がつるつるになる路面凍結<span class="note">（＝道路の表面の水が凍って、氷のように滑りやすくなること）</span>に特に注意が要る。歩くときは、小さな歩幅で、靴の裏全体で地面を踏むようにすると転びにくい。車は、冬用タイヤやチェーンを付けない限り、雪道を走らないことが大切だ。鉄道の運行状況は、出かける前に各社の情報で確かめておきたい。</p>
+          </div>
+          <div class="meta"><a href="https://tenki.jp/forecaster/domoto_yukiyo/2026/12/20/41705.html" target="_blank" rel="noopener">tenki.jp</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261220de94449" target="_blank" rel="noopener">NHK</a> ／ <a href="https://mediadogs.jp/2026/12/20/tokyo-first-snow-train-highway/" target="_blank" rel="noopener">MEDIADOGS</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 政治</span>
+          <h3>高市内閣の支持率50.3％、不支持37.2％は発足以来最も高く——共同通信の世論調査</h3>
+          <p class="lead">共同通信が実施した全国の電話世論調査で、高市内閣の支持率は50.3％となり、11月の前回調査（50.4％）とほぼ同じだった。不支持率は37.2％で、内閣が発足してから最も高くなった。同じ調査では、陸上自衛隊の隊員が死亡した事件をめぐる防衛省の情報の伝え方について、文民統制が揺らいでいると答えた人が66％に上った（政治・経済面参照）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、内閣の支持率が、政権の勢いや政策の進めやすさを測る目安になっているという点にある。支持率<span class="note">（＝世論調査で、その内閣を「支持する」と答えた人の割合のこと）</span>が高いと、首相は国会で法案を通しやすく、選挙でも有利になりやすい。高市内閣は発足直後に高い支持率を集めたが、最近は不支持の割合がじわじわ上がっている。報道機関ごとに数字に差があるのは、調査の方法や質問の仕方が違うためで、JNNの調査では支持率55.5％（12月8日既報）だった。世論調査<span class="note">（＝無作為に選んだ人に電話などで質問し、国民全体の考えを推し量る調査のこと）</span>の数字は、一つの調査だけでなく、複数の調査の流れを見ることが大切だ。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/b97986cc896de686df17a784b7da267c221153d8" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://www.sanin-chuo.co.jp/articles/-/1138354" target="_blank" rel="noopener">山陰中央新報（共同通信）</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          東京で初雪を観測し、今朝は路面の凍結に気をつけたい朝です。全国高校駅伝では、埼玉栄が39年ぶりに日本一に輝きました。M-1グランプリは豪快キャプテンが初優勝し、年の瀬らしい話題が続きます。北海道・三陸沖の「後発地震注意情報」の呼びかけは25日まで続いています。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 事故</span>
+          <h3>埼玉・越谷レイクタウン駅の近くで、車が歩道に乗り上げ3人をはねる——対向の右折車を避けようとしたか</h3>
+          <p class="lead">20日午前11時40分ごろ、埼玉県越谷市レイクタウン8丁目の交差点で、乗用車が歩道に乗り上げ、歩行者3人をはねた。ANNによると、33歳の男性が骨折する重いけが、31歳の男性と72歳の女性が軽いけがとみられる。NHKによると、運ばれたときはいずれも意識があった。警察によると、車は交差点をまっすぐ進もうとした際、右折してきた対向車を避けようとして、誤って歩道に入ったとみられる。運転していた25歳の男性にけがはなかった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、交差点での「右折車と直進車」の事故が、交通事故の典型的な形の一つだという点にある。交差点では、直進する車が優先されるのが原則だが、右折する車が対向車の速さや距離を見誤って曲がり始めると、出合い頭の衝突が起きやすい。直進する車が急に避けようとしてハンドルを切ると、今回のように歩道に飛び込んでしまうこともある。越谷レイクタウンは、大型の商業施設がある埼玉県東部のにぎやかな地域で、週末は人も車も多い。歩行者にとっては、歩道にいても安全とは限らず、交差点の近くでは車の動きに注意を払うことが身を守ることにつながる。事故の原因<span class="note">（＝事故が起きたもとになったこと。警察が、運転の状況や信号、道路の様子などを調べて明らかにする）</span>は、警察が詳しく調べている。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/47f1910bb58b8b6717f9cad37186449563c2652a" target="_blank" rel="noopener">ANN（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/a32a39fbb83cb14c26b0ce0f4dda9839978c7d81" target="_blank" rel="noopener">FNN（Yahoo!ニュース）</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261220de94541" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 防災</span>
+          <h3>「後発地震注意情報」の呼びかけは25日まで——雪の季節の地震、避難の備えも</h3>
+          <p class="lead">北海道東方沖で18日に起きたM7.4の地震を受けて出された「北海道・三陸沖後発地震注意情報」（12月20日既報）の呼びかけが続いている。対象は北海道から千葉県までの7道県182市町村で、新たな大きな地震が起きなければ、25日午後10時で呼びかけは終わる。NHKによると、対象の自治体は住民に、家具の固定や避難の準備などの確認を呼びかけている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、冬の地震では、寒さや雪が避難をいっそう難しくするという点にある。後発地震注意情報<span class="note">（＝大きな地震の後に、さらに大きな地震が起きる可能性がふだんより高まったとして、気象庁が出す情報のこと）</span>の対象地域の多くは、雪が多く寒さの厳しい地域だ。夜中に地震が起きて外に逃げる場合、暗さや寒さ、積もった雪が避難を妨げる。そのため、枕元に懐中電灯や防寒着、靴を置いておくことが勧められている。津波<span class="note">（＝海底で起きた地震などで海水が持ち上げられ、大きな波となって陸に押し寄せる現象のこと）</span>のおそれがある沿岸の地域では、揺れを感じたらすぐに高い場所へ逃げることが大切だ。呼びかけの期間が終わっても、巨大地震の可能性がなくなるわけではない。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261219de94118" target="_blank" rel="noopener">NHK（対象自治体の動き）</a> ／ <a href="https://tokyonewsmedia.com/archives/31809" target="_blank" rel="noopener">東京報道新聞</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 予算</span>
+          <h3>来年度予算案、一般会計は140兆円を超える見込み——3年連続で過去最大に、年内に閣議決定へ</h3>
+          <p class="lead">政府が年内にまとめる2027年度の予算案は、一般会計の総額が140兆円を超える見込みだと、共同通信が伝えた。2026年度の当初予算を大きく上回り、3年連続で過去最大を更新する。政府は12月下旬に予算案を閣議で決定する見通しだ。政府は今月4日に、来年度の予算づくりの基本方針を閣議で決めていた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、国の予算が、税収だけではまかなえず、借金である国債に大きく頼っているという点にある。一般会計<span class="note">（＝国の基本的な収入と支出をまとめた予算のこと。社会保障や公共事業、防衛、教育などに使われる）</span>の支出の中で大きいのは、高齢化で増え続ける社会保障費と、過去の借金の返済や利払いにあてる国債費<span class="note">（＝国が過去に発行した国債（国の借金）の返済や、利息の支払いにあてるお金のこと）</span>だ。日銀が利上げを続けているため（12月19日既報）、国債の利払いの負担も増えている。防衛費の増額や、消費減税による税収の減少（12月15日既報）も、財政の重荷になる。予算案<span class="note">（＝政府が作る、来年度の収入と支出の計画のこと。国会で審議され、可決されると成立する）</span>は、年明けの通常国会で審議される。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/pickup/6606631" target="_blank" rel="noopener">Yahoo!ニュース（共同通信）</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261204de86062" target="_blank" rel="noopener">NHK（予算編成の基本方針）</a> ／ <a href="https://www.nikkei.com/article/DGXZQOUA028N60S6A201C2000000/" target="_blank" rel="noopener">日本経済新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 世論</span>
+          <h3>陸自隊員の死亡事件、「文民統制が揺らいでいる」66％——文科相は「ふさわしくない」が84％、共同通信の調査</h3>
+          <p class="lead">共同通信の世論調査では、陸上自衛隊の隊員が「私的な訓練」の後に死亡した事件をめぐる防衛省の情報の伝え方について、「文民統制が揺らいでいる」と答えた人が66％だった。また、関芳弘文部科学相について「ふさわしくない」と答えた人は84％に上った。内閣の支持率は50.3％だった（トップ面参照）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、防衛相への報告の遅れが、民主主義の大原則にかかわる問題として受け止められているという点にある。文民統制<span class="note">（＝軍隊や自衛隊を、国民に選ばれた政治家（文民）がしっかり管理・監督するという原則のこと）</span>のためには、自衛隊の中で起きた重大な出来事が、正確に、速やかに防衛相や首相に伝わる必要がある。今回は、最初の報告が「格闘技イベントで死亡」という事実と違う内容だった疑いがあり、小泉防衛相も国会で内部の報告に問題があったと認めた（12月18日既報）。関文科相については、JNNの調査でも「辞任するべき」が多数を占めたと報じられている。閣僚<span class="note">（＝内閣を構成する大臣のこと）</span>への厳しい見方が、政権の支持を押し下げる要因になっている。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/e3d966f75e83d97e5c838be3a646817425ed8035" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 宇宙</span>
+          <h3>小惑星ベンヌの試料から、生命のエネルギーに関わる「ポリリン酸塩」を初めて発見——JAXAなどの研究</h3>
+          <p class="lead">マイナビニュースなどによると、JAXAなどの研究チームは、米国の探査機が小惑星ベンヌから持ち帰った試料の中に、リン酸がいくつもつながった「ポリリン酸塩」が含まれていることを見つけた。研究は英科学誌ネイチャー・アストロノミーに掲載された。地球の外から来た物質でポリリン酸塩が見つかったのは初めてとされる。研究チームは、塩分を含んだ水が小惑星のもとになった天体の中で乾く過程で、ポリリン酸塩ができた可能性が高いとしている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、リン酸が、すべての生き物がエネルギーを使うための「通貨」に欠かせない成分だという点にある。私たちの体では、ATP<span class="note">（＝「アデノシン三リン酸」のこと。リン酸が3つつながった構造を持ち、生き物が活動するためのエネルギーを運ぶ物質）</span>という物質が、エネルギーを受け渡す役割を担っている。ポリリン酸塩<span class="note">（＝リン酸がいくつも鎖のようにつながった物質のこと。つながりが切れるときにエネルギーを出す）</span>は、生命が生まれる前の地球で、化学反応を進めるエネルギー源になった可能性があると考えられてきた。小惑星ベンヌ<span class="note">（＝地球の近くを回る小さな天体の一つ。太陽系ができたころの材料が残っていると考えられている）</span>の試料は、日本の「はやぶさ2」が持ち帰ったリュウグウの試料とともに、生命の材料がどこから来たのかを探る手がかりになっている。</p>
+          </div>
+          <div class="meta"><a href="https://news.mynavi.jp/techplus/article/20261211-5528976/" target="_blank" rel="noopener">マイナビニュース TECH+</a> ／ <a href="https://scienceblog.com/polyphosphates-found-in-samples-from-asteroid-bennu-probably-formed-under-evaporitic-conditions-a-nature-astronomy-study-reports/" target="_blank" rel="noopener">ScienceBlog（英語）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 気象</span>
+          <h3>東京の初雪が平年より2週間早く——雪を降らせる「南岸低気圧」と寒気</h3>
+          <p class="lead">MEDIADOGSによると、東京都心では20日、平年より14日早く初雪が観測された。日本気象協会（tenki.jp）によると、関東では20日から21日の午前にかけて雪が降り、山沿いを中心に大雪となるおそれがあった。つぶログによると、予想される雪の量は、東京23区で5センチ、多摩の西部で20センチなど、地域によって大きく異なった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、関東の平野部に雪を降らせるのは、主に本州の南の海を通る低気圧と、上空の寒気の組み合わせだという点にある。南岸低気圧<span class="note">（＝日本列島の南の海上を、西から東へ進む低気圧のこと。冬から春にかけて、関東に雪を降らせることが多い）</span>が近づくと、関東に雨や雪が降る。このとき、上空に強い寒気が流れ込んでいると、雨ではなく雪になる。ただ、気温がわずか1〜2度違うだけで雨か雪かが分かれるため、関東の雪の予報は難しいとされる。初雪<span class="note">（＝冬になって、その場所で初めて雪（みぞれを含む）が観測されること）</span>の日は、気象庁が決まった観測地点で記録している。山沿いと都心とで雪の量に大きな差が出るのは、標高が高いほど気温が低いためだ。</p>
+          </div>
+          <div class="meta"><a href="https://mediadogs.jp/2026/12/20/tokyo-first-snow-train-highway/" target="_blank" rel="noopener">MEDIADOGS</a> ／ <a href="https://tenki.jp/forecaster/domoto_yukiyo/2026/12/20/41705.html" target="_blank" rel="noopener">tenki.jp</a> ／ <a href="https://uniquerui.com/tblog/kanto-snow-20261220-21/" target="_blank" rel="noopener">つぶログ</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 半導体</span>
+          <h3>メモリーの値上がりが続き、パソコンも値上げ——AI向けの需要が半導体の取り合いを生む</h3>
+          <p class="lead">パソコンなどに使われるメモリーの値段の高止まりが続いている。PC Watchによると、メモリーの価格は一時、それまでの2.8倍にまで上がり、SSDも値上がりした。ガズログによると、韓国のサムスン電子は10〜12月期も、DRAMと呼ばれるメモリーの契約価格を前の期より約20％引き上げた。NTT西日本のビズクリップによると、メモリーの値上がりを受けて、パソコン本体の値上げも広がっている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIのデータセンター向けの需要が急増し、パソコンやスマホ向けのメモリーが足りなくなっているという点にある。メモリー<span class="note">（＝パソコンなどが作業中のデータを一時的に置いておく部品のこと。量が多いほど、たくさんの作業を同時にこなせる）</span>を作るメーカーは、もうけの大きいAI向けの高性能なメモリーの生産を優先している。そのため、一般のパソコン向けのDRAM<span class="note">（＝パソコンやスマホのメモリーとして広く使われる半導体のこと）</span>の供給が減り、値段が上がった。記事などでデータを長く保存するSSD<span class="note">（＝データを保存する部品の一つ。昔のハードディスクより速く、衝撃にも強い）</span>も、同じように値上がりしている。最近は、市場で売り買いされる値段が下がり始めたとの報告もあるが、パソコン本体の値段が大きく下がるのは当面難しいとの見方が多い。</p>
+          </div>
+          <div class="meta"><a href="https://pc.watch.impress.co.jp/docs/topic/feature/2165856.html" target="_blank" rel="noopener">PC Watch</a> ／ <a href="https://gazlog.jp/entry/samsung-dram-price-up-2027q4/" target="_blank" rel="noopener">ガズログ</a> ／ <a href="https://business.ntt-west.co.jp/bizclip/articles/bcl00071-171.html" target="_blank" rel="noopener">NTT西日本 BizClip</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 産学連携</span>
+          <h3>ヌヴォトンが京都大学に寄附講座、AIと半導体の融合研究に1億2500万円</h3>
+          <p class="lead">マイナビニュースによると、半導体メーカーのヌヴォトン テクノロジージャパンは、京都大学に寄附講座を設け、AIと半導体を組み合わせた研究に1億2500万円を出すことになった。講座の詳しい研究の内容や期間は、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIの広がりで、AIを効率よく動かす半導体の研究と、それを担う人材が強く求められているという点にある。寄附講座<span class="note">（＝企業などが大学にお金を寄付して、特定の分野の研究や教育を行う講座を設けること）</span>は、企業が大学の研究の力を借りながら、将来の人材を育てる仕組みとして広がっている。AIを動かすには大量の計算が必要で、スマホや家電、車などの機器の中でAIを省電力で動かすエッジAI<span class="note">（＝データセンターではなく、身近な機器の中で直接AIを動かす技術のこと）</span>向けの半導体の開発が各国で競われている。日本は半導体の分野で人材が不足しているとされ、産学連携<span class="note">（＝企業（産業）と大学（学術）が協力して、研究や人材育成に取り組むこと）</span>による人材育成が課題となっている。</p>
+          </div>
+          <div class="meta"><a href="https://news.mynavi.jp/techplus/article/20261216-5553827/" target="_blank" rel="noopener">マイナビニュース TECH+</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 海外</span>
+          <h3>患者への電話をAIが担う米Ellipsis Health、7000万ドルを調達——米CVSやセールスフォースが出資</h3>
+          <p class="lead">患者への電話での対応をAIが担うサービスを開発する米国のスタートアップEllipsis Healthが、シリーズBで7000万ドル（約110億円）を調達した。Fierce Healthcareによると、米国の薬局チェーン大手CVSヘルスの投資部門と、セールスフォースが共同で中心となって出資した。HIT Consultantによると、同社の音声AI「Sage」は、患者への連絡や健康状態の聞き取り、サービスへの登録などの仕事を担う。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、医療の現場でも、人手不足を補うために「話せるAI」の活用が進んでいるという点にある。米国では、慢性の病気を持つ患者に定期的に電話をかけ、体調や薬の飲み方を確かめるケアマネジメント<span class="note">（＝患者の状態を継続的に見守り、必要な医療や支援につなげる仕事のこと）</span>に、多くの看護師などの人手がかかっている。音声AI<span class="note">（＝人と声で会話し、質問に答えたり、聞き取りをしたりするAIのこと）</span>がこうした電話を担えば、医療の専門職は、より専門的な仕事に集中できる。一方で、命や健康に関わる分野でAIを使うには、間違いを防ぐ安全の仕組みや、個人情報の保護が欠かせない。同社は、調達した資金の一部を、安全性を管理する仕組みづくりにも使うとしている。</p>
+          </div>
+          <div class="meta"><a href="https://www.fiercehealthcare.com/finance/ellipsis-health-raises-70m-series-b-backed-cvs-health-ventures-and-salesforce-expand-ai" target="_blank" rel="noopener">Fierce Healthcare（英語）</a> ／ <a href="https://hitconsultant.net/2026/12/17/ellipsis-health-raises-70-million-series-b-ai-clinical-operating-system-continuous-care/" target="_blank" rel="noopener">HIT Consultant（英語）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 海外</span>
+          <h3>学校向けの「AIの基本ソフト」を作る米Kira、3500万ドルを調達——売上は8か月で5倍に</h3>
+          <p class="lead">学校や教育機関向けに、AIを使った仕組みを提供する米ニューヨークのスタートアップKiraが、シリーズBで3500万ドル（約55億円）を調達した。Tech Startupsによると、米国の投資会社NEAとSolari Capitalが中心となって出資し、教育大手ピアソンの投資部門なども加わった。これまでの調達額の合計は5750万ドルとなる。同社によると、年間の売上の規模は8か月で5倍に伸びた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、教育の分野でAIをどう使うかが、世界中で大きなテーマになっているという点にある。Kiraは、生徒が使うチャット型のAIではなく、学校や教育委員会、国の教育省などが、授業や学習の管理にAIを組み込むための土台（オペレーティングシステム<span class="note">（＝パソコンのWindowsのように、さまざまな機能を動かすための基本となる仕組みのこと）</span>）を提供するとしている。AIは、生徒一人ひとりに合わせた教材を作ったり、先生の採点の負担を減らしたりできる一方で、宿題をAIに任せてしまうなどの問題も指摘されている。年間経常収益<span class="note">（＝「ARR」とも呼ぶ。毎年くり返し入ってくると見込まれる売上の金額のこと）</span>の伸びは、学校の現場で導入が広がっていることを示している。</p>
+          </div>
+          <div class="meta"><a href="https://techstartups.com/2026/12/17/kira-raises-35m-to-scale-its-ai-operating-system-for-education-as-arr-grows-5x-in-eight-months" target="_blank" rel="noopener">Tech Startups（英語）</a> ／ <a href="https://pulse2.com/kira-raises-35-million-series-b-funding/" target="_blank" rel="noopener">Pulse 2.0（英語）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ オーディオ</span>
+          <h3>FiiOの小型Bluetoothアンプ「BTR25」が国内発売——有線イヤホンをワイヤレスで、2万1560円前後</h3>
+          <p class="lead">中国のオーディオメーカーFiiOの、手のひらサイズのBluetoothアンプ「BTR25」が、18日に国内で発売された。PHILE WEBによると、国内の代理店エミライが扱い、価格はオープンで、実際の販売価格は税込み2万1560円前後になる見込み。色はブラック、ヴィンテージゴールド、グラデーショングリーンの3色。服などに留められる、磁石で付け外しできるクリップが付属する。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、お気に入りの有線イヤホンを、スマホとワイヤレスでつないで使える機器があるという点にある。最近のスマホはイヤホンジャックがないものが多く、有線のイヤホンを使いにくくなっている。BTR25のようなBluetoothレシーバー<span class="note">（＝スマホなどからBluetoothで送られてきた音を受け取り、有線のイヤホンやヘッドホンで聞けるようにする機器のこと）</span>を使えば、有線のイヤホンを無線のように使える。中には、音の質を高める部品であるDAC<span class="note">（＝デジタルの音のデータを、イヤホンで聞けるアナログの音に変える部品のこと）</span>やアンプ<span class="note">（＝音の信号を大きくして、イヤホンを力強く鳴らすための部品のこと）</span>が入っている。高音質の音楽配信が広がる中で、音にこだわる人に向けた製品として人気がある。</p>
+          </div>
+          <div class="meta"><a href="https://www.phileweb.com/news/d-av/202612/11/66592.html" target="_blank" rel="noopener">PHILE WEB</a> ／ <a href="https://av.watch.impress.co.jp/docs/news/2163982.html" target="_blank" rel="noopener">AV Watch</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 収納</span>
+          <h3>LIHIT LAB.の「XCOA」シリーズ第3弾、ガジェットの収納用品を12月下旬に発売</h3>
+          <p class="lead">デジマガによると、文具メーカーのLIHIT LAB.（リヒトラブ）は、「XCOA」シリーズの第3弾として、ガジェットを収納する用品6品番14種類を12月下旬に発売する。スマホの充電器やケーブル、イヤホンなどの小物をまとめて持ち運べる製品とみられる。価格などの詳しい内容は、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、持ち歩くガジェットが増え、それをすっきり収納する道具の需要が高まっているという点にある。スマホに加えて、ワイヤレスイヤホン、モバイルバッテリー<span class="note">（＝外出先でスマホなどを充電するための、持ち運べる電池のこと）</span>、充電器やケーブルなど、毎日持ち歩く小物は年々増えている。これらをかばんの中でばらばらに入れておくと、ケーブルが絡まったり、必要なときに見つからなかったりする。ガジェットポーチ<span class="note">（＝ケーブルや充電器などの小物を、仕切りやポケットで整理して入れられる袋のこと）</span>は、こうした悩みを解決する道具として人気がある。文具メーカーが持つ「整理する」ノウハウを、ガジェットの分野に生かす動きといえる。</p>
+          </div>
+          <div class="meta"><a href="https://digimaga.jp/94378/" target="_blank" rel="noopener">デジマガ</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 米国</span>
+          <h3>米トランプ政権、イスラエルへの60億ドルの武器売却を承認——議会の承認を経ずに</h3>
+          <p class="lead">AFPBB Newsによると、米国のトランプ政権は、イスラエルに対する60億ドル（約9500億円）の武器の売却を承認した。通常の議会の承認の手続きを経ずに進めたとされる。イスラエルでは、ネタニヤフ前首相の退陣を受けてアイゼンコット政権が発足したばかりだ（12月12日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、米国では外国への大きな武器の売却に、議会がかかわる仕組みがあるという点にある。米国の政府が外国に大量の武器を売る場合、ふつうは議会に事前に知らせ、議員が反対すれば手続きを止められる慣例がある。政権が、緊急の必要があるとして議会の手続きを省くと、議会との対立を生むことがある。イスラエルへの武器の売却<span class="note">（＝国が、ほかの国に武器を売り渡すこと。外交や安全保障の重要な手段になる）</span>は、ガザでの戦闘で多くの市民が犠牲になっていることから、米国内でも賛否が分かれてきた。アイゼンコット首相は近く訪米し、トランプ大統領と初めて会談する予定だ（12月16日既報）。中東の情勢は、イランによるタンカーへの攻撃なども重なり、緊張が続いている。</p>
+          </div>
+          <div class="meta"><a href="https://www.afpbb.com/articles/-/3668198" target="_blank" rel="noopener">AFPBB News</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 米国</span>
+          <h3>メラニア夫人、エプスタイン氏の文書をめぐる発言で共和党の議員に謝罪を求める</h3>
+          <p class="lead">AFPBB Newsによると、トランプ大統領の妻のメラニア夫人は19日、少女らへの性的な人身取引の罪で起訴され、勾留中に死亡した富豪ジェフリー・エプスタイン元被告の捜査資料をめぐる発言について、共和党の議員に謝罪を求めた。トランプ大統領が、文書の追加の公開を義務づける法案に拒否権を使った理由について、議員が臆測を述べたことに対し、事実を正すよう求めたとされる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、エプスタイン氏の事件が、米国の政界や財界の有力者との関係をめぐって、長く注目を集めてきたという点にある。エプスタイン元被告は、多くの著名人と交流があったとされ、捜査資料<span class="note">（＝警察や検察などが事件を調べる中で集めた記録や証拠のこと）</span>の中に誰の名前があるのかに関心が集まってきた。米国の議会では、資料の公開を求める声が与野党の双方から上がっている。拒否権<span class="note">（＝議会が可決した法案に対して、大統領が署名を拒み、成立させないようにする権限のこと）</span>を大統領が使ったことで、資料の公開をめぐる議論はさらに続くことになる。</p>
+          </div>
+          <div class="meta"><a href="https://www.afpbb.com/articles/-/3668225" target="_blank" rel="noopener">AFPBB News</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 駅伝</span>
+          <h3>全国高校駅伝、男子は埼玉栄が39年ぶりの日本一——アンカー勝負で佐久長聖を3秒差で振り切る、女子は長野東が3連覇</h3>
+          <p class="lead">京都市で20日に行われた全国高校駅伝で、男子は埼玉栄（埼玉）が2時間1分27秒で、39年ぶり2度目の優勝を果たした。月刊陸上競技によると、埼玉栄は6区の柳本選手が区間賞の走りで首位に立ち、アンカーの福山拓己選手が、猛烈に追い上げた佐久長聖（長野）を3秒差で振り切った。THE ANSWERによると、佐久長聖のアンカーはレース後、涙を見せた。女子は、長野東（長野）が1時間5分57秒の大会新記録で、史上2校目の3連覇を達成した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、全国高校駅伝が、高校の長距離ランナーにとって最高の舞台だという点にある。全国高校駅伝<span class="note">（＝毎年12月に京都市で開かれる、高校の駅伝の日本一を決める大会のこと。男子は7人で42.195キロ、女子は5人で21.0975キロをつなぐ）</span>は、都道府県の予選を勝ち抜いた学校が出場する。埼玉栄の優勝は、1987年以来となる。区間賞<span class="note">（＝駅伝で、それぞれの区間（コース）を最も速く走った選手に与えられる賞のこと）</span>を取った選手の走りが流れを変えることも多い。アンカー<span class="note">（＝駅伝やリレーで、最後の区間を走る選手のこと）</span>どうしの競り合いでの勝利は、埼玉の高校スポーツにとって大きな快挙となった。</p>
+          </div>
+          <div class="meta"><a href="https://www.rikujyokyogi.co.jp/archives/225984" target="_blank" rel="noopener">月刊陸上競技</a> ／ <a href="https://news.yahoo.co.jp/articles/804eab3951c8645c7dac1878a6b632f925d3d83d" target="_blank" rel="noopener">THE ANSWER（Yahoo!ニュース）</a> ／ <a href="https://www.tokyo-sports.co.jp/articles/-/413865" target="_blank" rel="noopener">東スポWEB</a> ／ <a href="https://www.rikujyokyogi.co.jp/archives/225776" target="_blank" rel="noopener">月刊陸上競技（女子）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ お笑い</span>
+          <h3>「M-1グランプリ2026」は豪快キャプテンが初優勝——最終決戦で真空ジェシカを6票対3票で破る</h3>
+          <p class="lead">漫才の日本一を決める「M-1グランプリ2026」の決勝が20日に行われ、結成8年目のコンビ、豪快キャプテンが初優勝した（12月20日既報）。QJWebによると、豪快キャプテンは最初の審査で3位だったが、上位3組による最終決戦で審査員9人のうち6票を集め、真空ジェシカを破った。クランクイン！によると、2年連続2度目の決勝で頂点に立った。エントリーは過去最多の1万2663組で、優勝賞金は1000万円。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、M-1グランプリの決勝が、2段階の戦いで勝者を決める仕組みだという点にある。決勝では、まず全組が漫才を披露し、審査員の点数の合計で上位3組が最終決戦<span class="note">（＝最初の審査で上位に入った3組が、もう一度ネタを披露し、審査員の投票で優勝を決める戦いのこと）</span>に進む。最終決戦では、点数ではなく、審査員一人ひとりがどのコンビが一番良かったかに票を入れる。そのため、最初の審査で3位だったコンビが逆転で優勝する「下剋上<span class="note">（＝下の立場の者が、上の立場の者に打ち勝つこと）</span>」も起きる。優勝したコンビは、テレビ出演が急増するなど、人生が大きく変わるといわれる。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/504412eba21e76ba51ea21625961c137be6f336f" target="_blank" rel="noopener">QJWeb（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/33b88fceea8e40c0a728c02b493f54f0ac9eb1f3" target="_blank" rel="noopener">クランクイン！（Yahoo!ニュース）</a> ／ <a href="https://natalie.mu/owarai/news/703900" target="_blank" rel="noopener">お笑いナタリー</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">名将の25年と年明けの日程2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>花咲徳栄・岩井隆監督、就任から25年——今夏は2年ぶりの甲子園、秋は県大会で3勝</h3>
+          <p class="lead">埼玉の強豪、花咲徳栄の野球部を率いる岩井隆監督は、2001年に監督に就任し、2026年で25年目を迎えた。球歴.comによると、花咲徳栄は今夏の埼玉大会を制して、2年ぶり9度目の夏の甲子園に出場した（12月7日既報）。今秋の県大会では3勝1敗で、準決勝で西武台に敗れた。花咲徳栄からは、エースの黒川凌大投手が育成選手としてオリックスに進む（12月16日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、岩井監督が、花咲徳栄を全国屈指の強豪に育ててきた指導者だという点にある。花咲徳栄は、岩井監督のもとで、2017年の夏の甲子園で埼玉県勢として初めての全国制覇を果たした。高校野球の監督<span class="note">（＝選手の指導や試合での作戦を任される責任者のこと。高校では教員が務めることが多い）</span>は、選手が3年ごとに入れ替わる中で、毎年チームを作り直す難しさがある。長く同じ監督が指導を続けることで、練習の方法や選手の育て方が受け継がれ、学校の伝統になっていく。冬の間の練習で、来年の春と夏に向けて新しいチームがどこまで力をつけるかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://www.kyureki.com/koko/89/1647/" target="_blank" rel="noopener">球歴.com（花咲徳栄）</a> ／ <a href="https://ja.wikipedia.org/wiki/%E5%B2%A9%E4%BA%95%E9%9A%86" target="_blank" rel="noopener">Wikipedia（岩井隆）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>高校野球の年明けの主な日程——1月29日にセンバツ出場校の決定、3月5日に対外試合が解禁</h3>
+          <p class="lead">高校野球は今、試合のない冬の期間にあたる。年明けの主な日程は、1月29日にセンバツ（選抜高校野球大会）の出場校を決める選考委員会、3月の第1金曜日にあたる3月5日に学校の外のチームとの試合の解禁、3月19日にセンバツの開幕となる（12月19日既報）。埼玉からのセンバツへの出場は厳しい状況となっている（12月20日既報）。その後、4月下旬ごろから春の埼玉県大会が始まる見込みだ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、高校野球の1年が、季節ごとの大会でつながっているという点にある。冬のアウト・オブ・シーズン<span class="note">（＝日本高野連の決まりで、毎年12月1日から翌年3月の第1金曜日の前日まで、学校の外のチームとの試合が禁止される期間のこと）</span>が明けると、各校は練習試合で実戦の感覚を取り戻していく。春の県大会<span class="note">（＝毎年春に開かれる都道府県の大会のこと。夏の甲子園の予選のシード（組み合わせで有利な位置）を決める材料にもなる）</span>の結果は、夏の埼玉大会のシード<span class="note">（＝トーナメントで、前の大会の成績が良いチームを、強いチームどうしが序盤で当たらない位置に置くこと）</span>にかかわる。来年の夏の甲子園の出場をかけた埼玉大会に向けて、冬の練習の成果が試されることになる。</p>
+          </div>
+          <div class="meta"><a href="https://saitama-baseball.com/schedule/" target="_blank" rel="noopener">埼玉高校野球情報局（大会日程）</a> ／ <a href="https://www.draft-kaigi.jp/highschool/high-draftnews/90959/" target="_blank" rel="noopener">draft-kaigi（センバツ選考）</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
