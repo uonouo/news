@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月22日（火）・第110号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 原発</span>
+          <h3>東京電力、原発のテロ対策の秘密文書を104件不適切に管理——柏崎刈羽や福島の原発などで</h3>
+          <p class="lead">原子力規制委員会は21日、東京電力の本社や柏崎刈羽原発、福島第一・第二原発などで、テロ対策に関わる文書の不適切な管理が計104件あったとする検査の結果を示した。NHKなどが伝えた。日本経済新聞によると、必要な手続きをしないままコピーしたり、決められていないパソコンのフォルダーに保管したりしていた。新潟日報によると、柏崎刈羽原発は34件と全体の3割以上を占めた。規制委は、ほとんどが発端となった問題と共通点がないとして、4月から続けてきた追加の検査を終える見通しを示した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、原発のテロ対策の情報が、外にもれると大きな危険につながる「秘密」だという点にある。原発は、テロリストに襲われると、放射性物質が広くまき散らされる重大な事故につながるおそれがある。そのため、警備の配置や侵入を防ぐ設備などの情報は、厳しく管理することが法律で求められている。原子力規制委員会<span class="note">（＝原発などの安全を確かめ、ルールを守っているかを監督する国の機関のこと）</span>は、東京電力が柏崎刈羽原発の再稼働<span class="note">（＝止まっている原発を、もう一度動かすこと）</span>を目指す中で、安全を守る組織としての姿勢を厳しく見ている。発端は2025年に、社員が文書をコピーして机で保管していたことが分かった問題で、その後の調べで件数が積み重なった。新潟日報によると、追加の検査は終わっても、不正への懸念は消えていないとの指摘がある。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261221de95180" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.nikkei.com/article/DGXZQOUC219820R21C26A2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://www.niigata-nippo.co.jp/articles/-/965898" target="_blank" rel="noopener">新潟日報</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 予算</span>
+          <h3>来年度予算案、今週に閣議決定へ——補正予算と合わせ150兆円超の見通し</h3>
+          <p class="lead">NHKによると、高市首相は21日、自民党の役員会で、来年度（2027年度）の予算案を今年度の第2次補正予算案とともに、今週、閣議で決める方針を明らかにした。神奈川新聞（共同通信）によると、来年度予算案の一般会計の総額は140兆円を超え、第2次補正予算案と合わせると150兆円を超える公算が大きい（12月21日既報）。これまで補正予算に入れてきた事業の費用を、あらかじめ当初の予算に盛り込む方針も、規模が膨らむ理由とされる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、国の予算に「当初予算」と「補正予算」の2種類があるという点にある。当初予算<span class="note">（＝毎年度の始まり（4月）に向けて、前の年度のうちに作る1年分の予算のこと）</span>は、国会で審議されて年度が始まる前に成立する。これに対し補正予算<span class="note">（＝年度の途中で、災害や経済対策など予想外の支出が必要になったときに、追加で組む予算のこと）</span>は、年度の途中で追加される。近年は毎年のように大型の補正予算が組まれ、予算の全体像が見えにくいとの批判があった。高市首相は、当初予算と補正予算を一体で考え、「補正予算頼み」から抜け出す方針を示してきた。閣議決定<span class="note">（＝首相とすべての大臣が集まる会議（閣議）で、政府としての方針を正式に決めること）</span>された予算案は、年明けの通常国会で審議される。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261221de95317" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.kanaloco.jp/news/social/article-1329819.html" target="_blank" rel="noopener">神奈川新聞（共同通信）</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          今日22日は冬至。1年でいちばん昼が短い日で、ゆず湯に入る家も多いでしょう。東京電力では、原発のテロ対策の文書の管理の甘さが改めて明らかになりました。来年度の予算案は今週まとまる見通しです。年の瀬に向けて、全日本フィギュアやサッカーの天皇杯など、スポーツも佳境に入ります。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 季節</span>
+          <h3>今日22日は冬至——1年でいちばん昼が短い日、ゆず湯やかぼちゃの風習も</h3>
+          <p class="lead">今日12月22日は、二十四節気の一つ「冬至」にあたる。国立天文台の暦によると、2026年の冬至は12月22日。北半球では、1年のうちで昼の長さが最も短く、夜が最も長くなる日だ。この日には、ゆずを浮かべたお風呂に入ったり、かぼちゃを食べたりする風習が各地に伝わっている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、冬至が、地球が太陽のまわりを回るときの、地軸の傾きによって決まる日だという点にある。地球の地軸<span class="note">（＝地球が回転する中心の軸のこと。公転の面に対して約23.4度傾いている）</span>が傾いているため、季節によって太陽の高さや、昼の長さが変わる。冬至は、北半球で太陽が最も低い位置を通る日で、東京では昼の長さが夏至より約5時間も短い。二十四節気<span class="note">（＝1年を太陽の動きに合わせて24の季節に分けたもの。立春、春分、夏至、秋分、冬至などがある）</span>は、昔から農作業などの目安とされてきた。冬至にゆず湯に入るのは、体を温めて風邪を引かないようにするためとされ、「ん」の付く食べ物（なんきん＝かぼちゃ など）を食べると運が上がるとも言われてきた。冬至を過ぎると、少しずつ昼が長くなっていく。</p>
+          </div>
+          <div class="meta"><a href="https://eco.mtk.nao.ac.jp/koyomi/yoko/" target="_blank" rel="noopener">国立天文台 暦計算室</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 防災</span>
+          <h3>北海道・三陸沖の「後発地震注意情報」、呼びかけは25日まで——冷え込みの中、避難の準備の確認を</h3>
+          <p class="lead">18日の北海道東方沖の地震（M7.4）を受けて出された「北海道・三陸沖後発地震注意情報」の呼びかけは、新たな大きな地震が起きなければ、25日午後10時で終わる（12月20日既報）。対象は、北海道から千葉県までの7道県の182市町村。NHKによると、北日本では冷え込みが強まる見通しで、対象の自治体は、防寒も含めた備えを呼びかけている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、この情報が、巨大地震が「必ず来る」という予知ではなく、起きる可能性がふだんより高まっていることを知らせるものだという点にある。後発地震注意情報<span class="note">（＝大きな地震の後に、さらに大きな地震が起きる可能性が高まったとして、気象庁が出す情報のこと）</span>が出ている間は、家具の固定、非常持ち出し袋、避難の経路を確かめ、揺れたらすぐに逃げられるようにしておくことが勧められる。冬は、寒さで体温が下がる低体温症<span class="note">（＝体の中心の温度が35度以下に下がり、体がうまく動かなくなる危険な状態のこと）</span>への備えも大切で、防寒着や毛布、カイロなどを手の届く所に置いておきたい。呼びかけの期間が終わっても、巨大地震のおそれがなくなるわけではないため、日ごろの備えを続けることが大切だ。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261219de94118" target="_blank" rel="noopener">NHK（対象自治体の動き）</a> ／ <a href="https://tokyonewsmedia.com/archives/31809" target="_blank" rel="noopener">東京報道新聞</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 市場</span>
+          <h3>日経平均956円高の6万1438円、3日続けて上昇——円安が1ドル＝161円台後半に進み、輸出企業に追い風</h3>
+          <p class="lead">21日の東京株式市場で、日経平均株価は3日続けて上がり、前日比956円41銭高の6万1438円76銭で取引を終えた。OANDAによると、6万1000円台で取引を終えたのは12営業日ぶり。前週末の米国市場で主な株価の指数がそろって上がったことや、円相場が1ドル＝161円台後半まで円安に進んだことが買いの材料になった。世界一やさしい投資の学校によると、機械や輸送用機器などの銘柄に円安の追い風が吹いた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、円安が、日本の輸出企業のもうけを押し上げる効果を持つという点にある。円安<span class="note">（＝ドルなどの外国のお金に対して、円の価値が下がること）</span>になると、海外で売った製品の売上を円に換えたときの金額が増える。そのため、自動車などの輸出の多い会社の株が買われやすい。一方で、円安は輸入する食料やエネルギーの値段を押し上げ、家計の負担を増やす。日銀は12月18日に利上げを決めたが（12月19日既報）、米国も利上げを続けており、日米の金利の差<span class="note">（＝日本と米国の金利の差のこと。差が大きいと、金利の高いドルが買われ、円安になりやすい）</span>が大きいままのため、円安が止まっていない。円安が進みすぎると、政府・日銀が市場で円を買う為替介入<span class="note">（＝急な円安や円高を抑えるために、政府と日銀が外国為替市場で円などを売買すること）</span>に踏み切るかも注目される。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/444a44a2f72d45f112d90f1bf09b2832f440806e" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://www.oanda.jp/lab-education/market_news/mn_1049947_202612211757/" target="_blank" rel="noopener">OANDA</a> ／ <a href="https://tbladvisory.com/20261221nk/" target="_blank" rel="noopener">世界一やさしい投資の学校</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 賃金</span>
+          <h3>来年の春闘、全トヨタ労連が7年ぶりにベースアップの要求水準を示す——物価上昇分の2.5％を最低ラインに</h3>
+          <p class="lead">NHKによると、トヨタ自動車とグループ各社の労働組合でつくる「全トヨタ労連」は、来年の春闘に向けた方針案で、7年ぶりにベースアップに相当する賃金改善分の具体的な要求の水準を示した。物価の上昇分にあたる2.5％を最低限のラインとしている。高市首相も、物価の上昇に負けないベースアップを経済界に求めている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、「ベースアップ」が、給料の土台そのものを引き上げる賃上げだという点にある。賃上げには、年齢や勤続年数に応じて上がる「定期昇給」と、全員の給料の水準を底上げするベースアップ<span class="note">（＝「ベア」とも呼ぶ。社員全体の基本給の水準を一律に引き上げること）</span>がある。物価が上がっても給料が同じなら、買える物の量は減ってしまう。物価の変化を差し引いた実質賃金<span class="note">（＝受け取る給料の額から、物価の上がり分を差し引いて計算した、実際の購買力を表す賃金のこと）</span>を増やすには、物価の上昇率を上回る賃上げが必要だ。春闘<span class="note">（＝毎年春に、労働組合が会社に賃上げなどを求めて交渉すること）</span>では、トヨタのような大企業の結果が、ほかの企業の賃上げの目安になる。中小企業にまで賃上げを広げられるかが、日本の景気の大きな課題だ。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261218de94006" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 宇宙</span>
+          <h3>日欧の水星探査「ベピコロンボ」、日本の探査機「みお」が分離——来年4月から水星の周回観測へ</h3>
+          <p class="lead">日本と欧州が共同で進める水星の探査計画「ベピコロンボ」で、日本の水星磁気圏探査機「みお」が、10日朝に欧州の探査機から分離された。熊本日日新聞（共同通信）によると、分離の後、JAXAは「みお」からの電波を受信したことを確認した。分離後は、JAXAが「みお」の運用を引き継ぐ。2機がそろって水星を回りながら観測する本格的な活動は、来年4月にも始まる見通しだ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、水星が、太陽に最も近い惑星で、探査がとても難しい星だという点にある。水星<span class="note">（＝太陽系で太陽に一番近い惑星のこと。大きさは地球の約0.4倍）</span>は、太陽の強い重力と熱のため、探査機が近づいて周回するのが難しい。ベピコロンボは、2018年に打ち上げられ、地球や金星、水星の近くを何度も通って速度を調整しながら、8年がかりで水星にたどり着いた。「みお」は、水星の磁場や、太陽から吹き出す粒子の流れ（太陽風<span class="note">（＝太陽から宇宙に向かって吹き出している、電気を帯びた粒子の流れのこと）</span>）とのかかわりを調べる。水星は小さいのに、地球と同じように磁場<span class="note">（＝磁石の力が働く空間のこと。地球の磁場は、宇宙からの有害な粒子から生き物を守っている）</span>を持つ謎の多い星で、その仕組みの解明が期待される。</p>
+          </div>
+          <div class="meta"><a href="https://kumanichi.com/articles/2067063" target="_blank" rel="noopener">熊本日日新聞（共同通信）</a> ／ <a href="https://www.kanaloco.jp/news/culture/bunka/article-1327575.html" target="_blank" rel="noopener">神奈川新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 生物</span>
+          <h3>体を輪にして転がって逃げるヘビ、転がっても頭はブレない——東邦大学などが仕組みを解明</h3>
+          <p class="lead">東邦大学、北海道大学、京都大学の研究グループは、東南アジアにすむハダカメヘビの仲間が、敵から逃げるときに体を輪のようにして高速で転がる動きを詳しく調べ、その仕組みを明らかにした。京都大学の発表によると、体の後ろの部分は大きく回転する一方で、頭の向きや高さはほぼ保たれていた。転がるときの最高速度は、ふつうに体をくねらせて進むときの約4倍に達した。論文は10月に米科学誌カレント・バイオロジーに掲載された。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、多くのヘビは体をくねらせて進むが、このヘビは敵から逃げるときに「転がる」という珍しい方法を使うという点にある。ふつうのヘビは、体を左右にくねらせる蛇行運動<span class="note">（＝体をS字のようにくねらせて、地面を押しながら前に進む動きのこと）</span>で移動する。ハダカメヘビの仲間は、体の片側を地面につけて転がり、曲げた体を頭の横から振り下ろす動きを左右交互にくり返して進む。それでも頭がほとんど揺れないのは、周りの様子を見て、逃げる方向を判断し続けるためと考えられる。生き物の体の動かし方の研究は、ロボット<span class="note">（＝人や生き物の代わりに作業をする機械のこと。ヘビ型のロボットは、がれきの中などで使われる）</span>の設計にも役立つことがある。</p>
+          </div>
+          <div class="meta"><a href="https://www.kyoto-u.ac.jp/ja/research-news/2026-10-20-0" target="_blank" rel="noopener">京都大学</a> ／ <a href="https://news.mynavi.jp/techplus/article/20261030-5221638/" target="_blank" rel="noopener">マイナビニュース TECH+</a> ／ <a href="https://news.yahoo.co.jp/pickup/6607081" target="_blank" rel="noopener">Yahoo!ニュース</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ エンタメ</span>
+          <h3>代々木アニメーション学院のグループ、シリーズCで約127億円を調達——アニメなどの人材育成とIP開発</h3>
+          <p class="lead">STARTUP LOGなどによると、教育を起点に才能の発掘・育成や、アニメなどのエンターテインメントのIP（知的財産）の開発を手がける株式会社Yoyogi Animation Groupは、シリーズCで総額約127億円の資金調達を行った。スパークス・アセット・マネジメントが運営する「未来創生4号ファンド」が中心となって出資し、計18社が参加したとされる。同ファンドには、トヨタ自動車や大手銀行が出資している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日本のアニメなどのコンテンツが、世界で稼ぐ有力な産業として注目されているという点にある。同社のグループは、声優やアニメーターなどを育てる「代々木アニメーション学院」を運営してきた。育てた人材を生かして、キャラクターや作品などのIP<span class="note">（＝「知的財産」のこと。キャラクターや物語、作品など、法律で守られる、形のない財産のこと）</span>を自ら生み出し、そこから収益を上げる事業にも力を入れている。アニメの世界的な人気で、作品を作る人材の不足が課題になっており、人材育成と作品づくりを一体で行う仕組みに投資家の期待が集まった。シリーズC<span class="note">（＝スタートアップの資金調達の段階の一つ。事業が軌道に乗った後、さらに大きく成長するための資金を集める段階のこと）</span>での100億円を超える調達は、国内では大型の部類に入る。</p>
+          </div>
+          <div class="meta"><a href="https://startuplog.com/n/ne024788f250a?gs=c4e9cdc51ab327ff0298b20296a84873" target="_blank" rel="noopener">STARTUP LOG</a> ／ <a href="https://genicpress.com/2414794" target="_blank" rel="noopener">GENIC PRESS</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 資金</span>
+          <h3>CCC系のカルチュア・エンタテインメントグループ、SBIホールディングスへの第三者割当で約20億円を調達</h3>
+          <p class="lead">Compalyzeの週ごとの資金調達のまとめによると、カルチュア・エンタテインメントグループは、SBIホールディングスを引受先とする第三者割当増資で、20億1600万円を調達した。同じ週には、トレーディングカードの専門店「カードラッシュ」を運営するRUSHが、みずほ銀行から45億円を借り入れたことも伝えられている（スタートアップ面参照）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、映像や音楽、書籍などのエンターテインメントの会社と、金融の会社が手を組む動きが出ているという点にある。カルチュア・エンタテインメントグループは、「TSUTAYA」などを展開するカルチュア・コンビニエンス・クラブ（CCC）系の会社とされる。第三者割当増資<span class="note">（＝特定の相手に新しく株を発行して買ってもらい、資金を集める方法のこと）</span>で株を引き受けた会社は、その会社の株主になり、事業での協力を深めることが多い。SBIホールディングスは、ネット証券や銀行などを持つ金融の大手で、ポイントや決済などで、ほかの業界との連携を広げている。出資<span class="note">（＝会社にお金を出して、その会社の株を持つこと）</span>を通じた協力が、どんな新しいサービスにつながるかが注目される。</p>
+          </div>
+          <div class="meta"><a href="https://compalyze.co.jp/journal/weekly-funding-20261212" target="_blank" rel="noopener">Compalyze（12月12〜18日の資金調達）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 資金調達</span>
+          <h3>トレーディングカード専門店「カードラッシュ」のRUSH、みずほ銀行から45億円を調達</h3>
+          <p class="lead">トレーディングカードの専門店「カードラッシュ」を運営するRUSHは16日、みずほ銀行から45億円の資金を調達したと発表した。創業手帳によると、借り入れによる資金調達の累計は、10の金融機関から総額63.3億円に達した。集めた資金は、カードの買い取りの資金や商品の在庫の拡充、大型店の出店、通販の拠点の拡大などに使う。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、トレーディングカードが、子どもの遊びにとどまらず、大人も楽しむ大きな市場に成長しているという点にある。トレーディングカード<span class="note">（＝キャラクターなどが印刷されたカードを集めたり、交換したり、対戦ゲームに使ったりするカードのこと。ポケモンカードなどが有名）</span>は、珍しいカードが高い値段で取引されることもあり、海外からの観光客の人気も集めている。専門店は、カードを買い取って売る商売のため、多くの在庫を持つ必要があり、そのための資金が欠かせない。デットファイナンス<span class="note">（＝銀行からの借り入れなど、返済が必要なお金で資金を集める方法のこと。株を渡す必要がない）</span>は、株を手放さずに資金を集められる利点がある。銀行が大きな額を貸し出したことは、この市場の成長性が評価されていることを示している。</p>
+          </div>
+          <div class="meta"><a href="https://sogyotecho.jp/news/20261217rush/" target="_blank" rel="noopener">創業手帳</a> ／ <a href="https://companydata.tsujigawa.com/press-20261217-001/" target="_blank" rel="noopener">企業データ（辻川）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 海外</span>
+          <h3>カメラの映像だけで位置を割り出すAIの米Tera、1600万ドルを調達——GPSが使えない場所でもロボットやドローンを誘導</h3>
+          <p class="lead">ロボットやドローンのための「空間認識AI」を開発する米サンフランシスコのスタートアップTeraが、シリーズAで1600万ドル（約25億円）を調達した。Unite.AIによると、TamarackとKing Riverが中心となって出資し、評価額は9600万ドルとされる。同社のソフトは、特別なセンサーを使わず、カメラの映像から乗り物の位置を割り出す。創業者のトニー・チャン氏は、以前グーグルの研究部門で機械学習を率いていた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、自動で動く機械にとって、「自分が今どこにいるか」を知ることが最も基本的で重要な能力だという点にある。ふつうはGPS<span class="note">（＝人工衛星からの電波を受けて、自分のいる場所を割り出すしくみのこと）</span>を使うが、鉱山の中や海の上、電波を妨害された場所などでは使えないことがある。Teraは、カメラに映った景色や、海の波の模様などをAIで読み取り、位置を推定する。こうした技術を同社は「空間基盤モデル」と呼んでいる。基盤モデル<span class="note">（＝大量のデータで学習し、さまざまな用途に応用できる、汎用的なAIのこと）</span>の考え方を、現実の空間の理解に広げる研究は、ロボットや自動運転の分野で急速に進んでいる。</p>
+          </div>
+          <div class="meta"><a href="https://www.unite.ai/tera-ai-raises-16m-series-a-at-96m-valuation-to-expand-navigation-ai/" target="_blank" rel="noopener">Unite.AI（英語）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ スマホ</span>
+          <h3>シャオミ、「Redmi Note 18」シリーズを今日22日に中国で発表——中国で初めての「Pro Max」も</h3>
+          <p class="lead">中国のスマートフォン大手シャオミは、手ごろな価格帯の人気シリーズ「Redmi Note 18」を、中国で今日22日の午後7時（現地時間）に発表する。91mobilesによると、ラインアップは「Redmi Note 18」「Note 18 Pro」「Note 18 Pro Max」の3機種で、Pro Maxが中国で発売されるのは初めて。Pro Maxは、日光に当たると背面の色が変わるデザインとされる。バッテリーの容量は、標準モデルで8888mAh、Pro Maxで1万mAh近いとのうわさもあるが、正式には発表されていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、Redmi Noteシリーズが、世界で最も売れているスマホのシリーズの一つだという点にある。Redmi Note<span class="note">（＝シャオミの、比較的手ごろな価格で高い性能を持つスマホのシリーズのこと）</span>は、値段のわりに性能が高いことで、アジアや欧州などで人気を集めてきた。最近のスマホは、1万mAh近い大容量のバッテリー<span class="note">（＝スマホなどの電気をためておく電池のこと。容量（mAh）が大きいほど長く使える）</span>を積む製品が増えている。シリコンカーボン電池など、同じ大きさでより多くの電気をためられる技術が広がったためだ（12月17日既報）。日本でも、Redmiシリーズの一部は発売されており、今回の新機種が日本に登場するかも注目される。</p>
+          </div>
+          <div class="meta"><a href="https://91mobiles.com/hub/redmi-note-18-series-china-launch-confirmed-december-22" target="_blank" rel="noopener">91mobiles（英語）</a> ／ <a href="https://gadgets.beebom.com/news/redmi-note-18-series-launch-date-confirmed" target="_blank" rel="noopener">Beebom（英語）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ まとめ</span>
+          <h3>クリスマスから年末に発売される注目のガジェット——ニコン「Z70」やAVIOTのイヤーカフ型イヤホンなど</h3>
+          <p class="lead">年末に向けて、本紙でこれまでに紹介したガジェットが相次いで発売される。ニコンのAPS-Cサイズのミラーレスカメラの上位機「Z70」は12月25日に発売される（12月8日既報）。AVIOTのイヤーカフ型のイヤホン「TE-C1」のブラックも25日に発売される（12月16日既報）。富士フイルムのミラーレスカメラ「X-T6」は23日に発売され（12月14日既報）、Ankerのノートパソコン向けの充電器「Laptop Charger Pro」も12月下旬に国内で発売される予定だ（12月20日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、年末年始が、家電やガジェットが最も売れる時期の一つだという点にある。クリスマスのプレゼントや、年末のボーナス、正月の初売り<span class="note">（＝新年になって最初に行われる、店の売り出しのこと。福袋や割引が用意されることが多い）</span>などで、買い物をする人が増える。メーカーもこの時期に合わせて新製品を発売することが多い。ミラーレスカメラ<span class="note">（＝鏡（ミラー）を使わない構造のデジタルカメラのこと。小さく軽く作りやすい）</span>やイヤホンなどは、値段の幅が広いため、用途や予算に合わせて選ぶことが大切だ。メモリーの値上がりでパソコンなどの価格が上がる中（12月21日既報）、年末のセールを上手に使うのも一つの方法だ。</p>
+          </div>
+          <div class="meta"><a href="https://www.gizmodo.jp/article/nikon-z70/" target="_blank" rel="noopener">Gizmodo Japan（Z70）</a> ／ <a href="https://www.phileweb.com/news/d-av/202612/11/66591.html" target="_blank" rel="noopener">PHILE WEB（AVIOT TE-C1）</a> ／ <a href="https://gori.me/iphone-accessories/charging-hub/173875" target="_blank" rel="noopener">gori.me（Anker）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ ウクライナ</span>
+          <h3>ウクライナ、ロシアとクリミアを結ぶ橋を再び攻撃——ロシア側は通行を一時停止</h3>
+          <p class="lead">AP通信によると、ロシアが任命したクリミアの首長アクショーノフ氏は18日、ウクライナがロシア本土とクリミア半島を結ぶ「クリミア橋」を再び攻撃したと明らかにし、橋の通行を止めたと述べた。被害の程度には触れなかった。アルジャジーラによると、ロシアの運輸省は、点検の後に列車の運行を再開するとした。橋は11月の攻撃でも道路の一部が崩れていた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、クリミア橋が、ロシアにとって軍事と政治の両面で重要な橋だという点にある。クリミア半島<span class="note">（＝黒海に突き出した半島で、2014年にロシアがウクライナから一方的に併合した。ウクライナや多くの国はこれを認めていない）</span>とロシア本土を結ぶこの橋は、ロシア軍がクリミアや南部の占領地に物資や兵士を運ぶための重要な経路とされる。ウクライナは、ロシア軍の補給<span class="note">（＝戦う部隊に、武器や燃料、食料などを送り届けること）</span>を断つため、何度も橋を攻撃してきた。ロシアとウクライナは、クリスマスや年末年始などに一時停戦することで合意しているが（12月16日既報）、停戦の最初の期間は24日からで、それまでの間も攻撃は続いている。</p>
+          </div>
+          <div class="meta"><a href="https://ny1.com/nyc/all-boroughs/ap-top-news/2026/12/18/ukraine-strikes-the-kerch-bridge-in-crimea-again-a-russia-appointed-official-says" target="_blank" rel="noopener">Spectrum News NY1（AP、英語）</a> ／ <a href="https://aljazeera.com/news/2026/12/18/ukraine-strikes-key-bridge-that-connects-russia-with-crimea" target="_blank" rel="noopener">Al Jazeera（英語）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 中東</span>
+          <h3>レバノンで、イスラム教シーア派組織ヒズボラの支持者による反政府の抗議が続く——政府の武装解除の方針に反発</h3>
+          <p class="lead">レバノンでは、政府がイスラム教シーア派の組織ヒズボラの武装解除を進める中で、ヒズボラの支持者による抗議が続いている。エジプトのアハラム紙によると、支持者らは首都ベイルートの中心部で、政府に反対する集会を改めて開いた。アルジャジーラによると、抗議は、ヒズボラに関わる爆発物の輸送の事件を特別な裁判所に回すと政府が決めた12月1日に始まり、道路の封鎖などで治安部隊にけが人も出ている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ヒズボラが、レバノンの中で国の軍隊とは別に、強い武装勢力を持ってきた組織だという点にある。ヒズボラ<span class="note">（＝レバノンのイスラム教シーア派の政治・武装組織のこと。イランの支援を受け、イスラエルと敵対してきた）</span>は、議会に議員を送る政党でもありながら、独自の武器を持ち、イスラエルと戦ってきた。レバノン政府は、国の軍隊以外が武器を持たないようにする武装解除<span class="note">（＝武装した組織から武器を取り上げ、戦う力をなくさせること）</span>を進めようとしているが、ヒズボラは、イスラエル軍がレバノンの領土に残る限り応じないとしている。レバノンの政情が不安定になれば、イスラエルとの停戦にも影響するおそれがある（12月8日既報）。</p>
+          </div>
+          <div class="meta"><a href="https://english.ahram.org.eg/News/585735.aspx" target="_blank" rel="noopener">Ahram Online（英語）</a> ／ <a href="https://aljazeera.com/news/2026/12/11/hezbollah-government-lebanon-positions-harden" target="_blank" rel="noopener">Al Jazeera（英語）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ フィギュア</span>
+          <h3>全日本フィギュアスケート選手権、24日から大阪・門真で——GPファイナルを制した島田麻央らが出場へ</h3>
+          <p class="lead">フィギュアスケートの日本一を決める全日本選手権が、24日から27日まで大阪府門真市で開かれる。大会の情報をまとめたサイトによると、競技は25日の女子ショートプログラムから始まる。女子では、GPファイナルで初優勝した18歳の島田麻央（12月13日既報）や、2位の中井亜美、3位の千葉百音らの演技が注目される。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、全日本選手権が、国内の日本一を決めるだけでなく、世界選手権などの代表選手を選ぶ大事な大会だという点にある。全日本選手権<span class="note">（＝毎年12月に開かれる、フィギュアスケートの日本一を決める大会のこと）</span>の結果は、3月の世界選手権<span class="note">（＝国際スケート連盟が開く、その年の世界一を決める大会のこと）</span>の代表選びの重要な材料になる。日本の女子は、GPファイナルで表彰台を独占するなど、世界でもトップクラスの層の厚さを誇る。その分、国内での代表争いは激しい。ショートプログラム<span class="note">（＝規定の要素を盛り込んで、約2分40秒で演じる短い演技のこと。この後、長いフリースケーティングを演じる）</span>とフリーの合計点で順位が決まる。</p>
+          </div>
+          <div class="meta"><a href="https://figureskatejapan.com/competition/japan-nationals2026.html" target="_blank" rel="noopener">figureskatejapan.com</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ サッカー</span>
+          <h3>サッカー天皇杯、明後日23日に準々決勝——サンフレッチェ広島とガンバ大阪の対戦など</h3>
+          <p class="lead">サッカーの日本一を決める天皇杯（第106回全日本サッカー選手権大会）は、明後日23日に準々決勝が行われる。日本サッカー協会によると、準々決勝では、サンフレッチェ広島とガンバ大阪の対戦などが組まれており、テレビの放送やネットでの配信も決まっている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、天皇杯が、プロとアマチュアのチームが同じトーナメントで戦う、日本で最も歴史のあるサッカーの大会だという点にある。天皇杯<span class="note">（＝1921年に始まった、サッカーの日本一を決める大会のこと。Jリーグのクラブだけでなく、大学や社会人のチームも出場できる）</span>では、格下のチームが強豪を破る番狂わせ（ジャイアントキリング<span class="note">（＝力の差が大きい格下のチームが、強いチームに勝つこと）</span>）が起きることも魅力だ。優勝チームには、アジアのクラブの頂点を争う大会への出場権<span class="note">（＝ある大会に出場できる資格のこと）</span>が与えられることもあり、タイトルの価値は高い。年末の熱戦が続く。</p>
+          </div>
+          <div class="meta"><a href="https://jfa.jp/news/00037160" target="_blank" rel="noopener">日本サッカー協会</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">今年の振り返りとプロへ進む投手2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>2026年の埼玉の高校野球を振り返る——夏は花咲徳栄、秋は西武台が初優勝、センバツへは厳しい冬に</h3>
+          <p class="lead">年の瀬を前に、今年の埼玉の高校野球を振り返る。夏の埼玉大会は、花咲徳栄が決勝で浦和学院を7－3で破って甲子園に出場した（12月7日既報）。秋の県大会では、西武台が決勝で山村学園を7－3で下して初優勝した（11月30日既報）。しかし、秋の関東大会では西武台、山村学園ともに初戦で敗れ、21世紀枠でも山村学園は地区の候補に選ばれず、来春のセンバツへの埼玉からの出場は厳しい状況だ（12月20日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、高校野球の1年が、春・夏・秋の3つの大会でつながっているという点にある。夏の大会は3年生にとって最後の大会で、甲子園への出場をかけて戦う。夏が終わると1・2年生の新しいチームが秋の大会に挑み、その成績が翌春のセンバツの選考の材料になる。埼玉は、浦和学院、花咲徳栄、山村学園、西武台、昌平など、力のある学校が多い激戦区<span class="note">（＝強いチームが多く、勝ち抜くのが難しい地域のこと）</span>だ。今年は秋の新しい王者が生まれた一方で、関東の舞台では強豪に押された。この冬の練習<span class="note">（＝試合のない冬の期間に、体力や技術を鍛えるために行う練習のこと）</span>が、来年の巻き返しのカギを握る。</p>
+          </div>
+          <div class="meta"><a href="https://saitama-baseball.com/" target="_blank" rel="noopener">埼玉高校野球情報局</a> ／ <a href="https://www.hb-nippon.com/articles/18440" target="_blank" rel="noopener">高校野球ドットコム（関東大会）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>プロの世界へ進む埼玉ゆかりの投手たち——花咲徳栄の黒川、山村学園の亀田、浦和学院OBの小島</h3>
+          <p class="lead">今年は、埼玉の高校から、そして埼玉の高校の出身の選手が、プロの世界で新たな一歩を踏み出す。花咲徳栄の黒川凌大投手はオリックスの育成1位で、背番号は「011」に決まった（12月16日既報）。山村学園の亀田優次郎投手は、ソフトバンクから育成選手として指名された（12月16日既報）。浦和学院の出身で、ロッテで活躍した小島和哉投手は、FAの権利を使って阪神に移り、「このチームに骨を埋める」と決意を語った（12月17日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、高校の野球部の活躍が、プロ野球で活躍する選手の育成にもつながっているという点にある。プロ野球のドラフト<span class="note">（＝プロ野球の球団が、新しく入る選手との交渉権を、指名によって決める会議のこと）</span>では、高校生から直接プロに進む選手と、大学や社会人を経てプロに進む選手がいる。育成選手<span class="note">（＝プロ野球の球団と契約しているが、一軍の公式戦には出られない選手のこと。背番号は3けたになる）</span>から一軍の主力になった選手も少なくない。小島投手は、浦和学院のエースとして2013年春のセンバツで全国制覇を果たし、早稲田大学を経てプロに進んだ。埼玉の高校で育った選手たちが、来年どんな活躍を見せるかが楽しみだ。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/9c0c113bf9715af0e5c1032fefecf6179e3a2190" target="_blank" rel="noopener">サンケイスポーツ（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/509670b9aab3aad7dd17e05f41faf61ea31eb674" target="_blank" rel="noopener">朝日新聞（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/b23126068e81cc7cd93babcb90c6bc9b3364855b" target="_blank" rel="noopener">スポーツ報知（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
