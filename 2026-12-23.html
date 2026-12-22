@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月23日（水）・第111号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 米中</span>
+          <h3>米議会、半導体の輸出規制を強める法案を可決——同盟国の製造装置も対象に、中国は対抗措置を警告</h3>
+          <p class="lead">米国の議会は、AI向けの先端半導体や、半導体を作る装置の輸出規制を強める「2026年輸出管理近代化法案」を可決した。AFPBB Newsなどによると、上院が20日に全会一致で可決し、下院も21日に331対0で可決して、トランプ大統領のもとに送られた。日本経済新聞などによると、規制の対象は東京エレクトロンやオランダのASMLなど、同盟国の企業の製造装置にも広がるとされる。中国の商務省は、対抗措置をとると警告した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、米国と中国の半導体をめぐる争いが、日本の企業も巻き込む形で強まっているという点にある。米中の首脳は今月、半導体分野での協力で合意したと伝えられたばかりだ（12月17日既報）。一方で米商務省は、日本企業3社を含む事業者を輸出規制の対象のリスト<span class="note">（＝米国の安全保障の上で問題があるとされ、米国製品などを輸出するのに許可が必要になる企業の一覧のこと）</span>に加えている（12月20日既報）。議会が法律で規制を固めると、政権の判断だけで緩めることが難しくなる。東京エレクトロンなどの製造装置メーカー<span class="note">（＝半導体を作るための機械をつくる会社のこと。日本の企業は世界で大きなシェアを持つ）</span>にとっては、中国向けの売り上げが減るおそれがある。報道によると、米中の貿易の「休戦」の期限は1月10日で、交渉への影響も注目される。</p>
+          </div>
+          <div class="meta"><a href="https://www.afpbb.com/articles/-/3668487" target="_blank" rel="noopener">AFPBB News</a> ／ <a href="https://www.nikkei.com/article/DGXZQOGM226IW0S6A221C2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261222de95507" target="_blank" rel="noopener">NHK</a> ／ <a href="https://forbesjapan.com/articles/detail/110020" target="_blank" rel="noopener">Forbes JAPAN</a> ／ <a href="https://www.tokyo-np.co.jp/article/536477" target="_blank" rel="noopener">東京新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 北朝鮮</span>
+          <h3>北朝鮮の金正恩総書記、「国家の核態勢」を強める追加措置を表明——年末の党総会で</h3>
+          <p class="lead">北朝鮮の朝鮮労働党は、18日から21日まで党の中央委員会の拡大総会を開いた。NHKやAFPBB Newsによると、金正恩総書記は「国家の核態勢」を強めるための追加の措置をとると表明した。党の幹部が、年末の会議で核戦力を強める追加の措置を提案すると予告していた（12月20日既報）。時事通信は、日本を標的として名指ししたかどうかにも注目が集まっていると伝えた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、北朝鮮が年末の党の会議で、翌年の国の方針を打ち出すという点にある。中央委員会の拡大総会<span class="note">（＝朝鮮労働党の幹部に加え、関係する役人なども集まって、国の重要な方針を決める会議のこと）</span>で決まった内容は、翌年の北朝鮮の行動の方向を示すものとして、各国が注意深く分析する。「核態勢」<span class="note">（＝核兵器をどのくらい持ち、どんな場合に使う構えでいるかという、核兵器をめぐる国の姿勢全体のこと）</span>を強めるという表明は、核兵器を増やしたり、ミサイルの発射実験を重ねたりする可能性を示す。日本は北朝鮮のミサイルが届く範囲にあり、来年の動きへの警戒が続く。追加の措置の具体的な中身は、本稿の時点で確認できていない。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261222de95586" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.afpbb.com/articles/-/3668635" target="_blank" rel="noopener">AFPBB News</a> ／ <a href="https://news.yahoo.co.jp/articles/480f3187bfd92b9f8f026ae75d1486a59465f5eb" target="_blank" rel="noopener">中央日報（Yahoo!ニュース）</a> ／ <a href="https://sanin-chuo.co.jp/articles/-/1139306" target="_blank" rel="noopener">山陰中央新報</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          米議会が全会一致に近い形で半導体の規制を強めました。米中が「協力」で合意したと伝えられたのは、わずか1週間ほど前のことです。表の握手と裏の規制が同時に進むのが、いまの米中関係の姿なのかもしれません。日本の装置メーカーにとっては、年明けも目が離せない話題です。北海道・三陸沖の後発地震注意情報は、25日22時まで続いています。年末の準備とあわせて、備えの確認もお忘れなく。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 情報漏えい</span>
+          <h3>「NHK ONE」に不正アクセス、1871件の個人情報が漏えい——メールアドレスや電話番号、見た番組の情報も</h3>
+          <p class="lead">NHKは22日、ネットサービス「NHK ONE」のアカウントを管理するシステムに不正アクセスがあり、1871件の個人情報が漏えいしたと発表した。日テレNEWSなどによると、21日の深夜から特定のIPアドレスからのアクセスが急に増え、1937件のアカウントでパスワードが勝手に再設定された。漏えいしたのは、メールアドレスやログインID、電話番号のほか、見た番組のURLやお気に入りに登録した番組の情報だという。NHKは、氏名や住所を管理する受信料のシステムでは不正アクセスは確認されていないと説明している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、パスワードを勝手に再設定されると、他人がアカウントを乗っ取れてしまうという点にある。不正アクセス<span class="note">（＝IDやパスワードを不正に使うなどして、許可なく他人のシステムに入り込むこと）</span>は、ネットのサービスで繰り返し起きている。今回は、視聴者から「パスワードが再設定されたというメールが届いた」との声が寄せられて発覚したと報じられた。NHKは、被害を受けた1937件のアカウントを削除し、利用者には作り直してもらう方針で、パスワードを再設定する機能も一時止めた。メールアドレスや電話番号が知られているため、NHKをかたった不審なメールや電話<span class="note">（＝有名な組織のふりをして、個人情報やお金をだまし取ろうとする連絡のこと）</span>に注意したい。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/5e2ec56526d3235748a38bd23002b780f8c2cf0e" target="_blank" rel="noopener">日テレNEWS（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/31b826062b3b6c6e3f836cdb2139a192dea10530" target="_blank" rel="noopener">産経新聞（Yahoo!ニュース）</a> ／ <a href="https://www.niigata-nippo.co.jp/articles/-/966642" target="_blank" rel="noopener">新潟日報</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 天気</span>
+          <h3>今月は記録的な高温、来月以降も暖冬の見込み——気象庁の3か月予報、一時的な大雪には注意</h3>
+          <p class="lead">気象庁は22日、来年1月から3月までの3か月予報を発表した。NHKによると、今月は記録的な高温となっており、来月以降も暖冬の傾向が続く見込みだ。ウェザーニュースなどによると、東北から沖縄にかけて気温は平年より高く、関東から西の太平洋側では雨や雪の量が平年より多くなる見込みだ。一方で、一時的に強い寒気が入って大雪になるおそれもあるとして、気象庁は最新の情報に注意するよう呼びかけている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、今年の冬の暖かさに、太平洋の海の変化が関わっているという点にある。エルニーニョ現象<span class="note">（＝南米ペルー沖の太平洋の海面の水温が、平年より高くなる現象のこと）</span>が起きると、日本の冬は暖冬になりやすいとされる（12月11日既報）。報道によると、西日本と沖縄・奄美では、12月の上旬と中旬の平均気温が、いずれも1946年に統計を取り始めてから最も高くなった。3か月予報<span class="note">（＝気象庁が毎月発表する、この先3か月の気温や雨の量の傾向を予想したもの）</span>では、3月は全国で気温が高く、春の訪れが早まる可能性もあるという。ただ、暖冬でも気温の変化は大きく、急な寒波への備えも欠かせない。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261222de95906" target="_blank" rel="noopener">NHK</a> ／ <a href="https://weathernews.jp/news/202612/220141/" target="_blank" rel="noopener">ウェザーニュース</a> ／ <a href="https://tenki.jp/forecaster/gureweather/2026/12/22/41731.html" target="_blank" rel="noopener">tenki.jp</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 経済</span>
+          <h3>今年度の名目GDP、初めて700兆円を超える見通し——600兆円を超えてからわずか3年</h3>
+          <p class="lead">NHKによると、物価の上昇などを反映した今年度（2026年度）の名目GDPが、初めて700兆円を超える見通しとなった。名目GDPが600兆円を超えてから、わずか3年で700兆円台に乗ることになる。物価の上昇が続いていることが、数字を押し上げている。政府は近く、正式な経済の見通しを示す。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、GDPに「名目」と「実質」の2種類があるという点にある。GDP<span class="note">（＝国内総生産。国の中で1年間に新しく生み出されたモノやサービスの価値の合計のこと）</span>のうち、名目GDP<span class="note">（＝その時の値段のままで計算したGDPのこと）</span>は、物価が上がると、作ったモノの量が同じでも金額が大きくなる。これに対し実質GDP<span class="note">（＝物価の変動の影響を取り除いて計算したGDPのこと。経済の本当の成長を見るのに使う）</span>は、物価の影響を除いた数字だ。名目GDPが大きくなると、国の税収も増えやすくなる。一方で、暮らしが本当に豊かになっているかは、実質GDPや賃金の伸びをあわせて見る必要がある。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261221de95384" target="_blank" rel="noopener">NHK</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 市場</span>
+          <h3>日経平均425円安の6万1013円、4日ぶりに下落——半導体の銘柄に売り、TOPIXは上昇</h3>
+          <p class="lead">22日の東京株式市場で、日経平均株価は4日ぶりに下がり、前日比425円16銭安の6万1013円60銭で取引を終えた。前日は956円高の6万1438円まで上がっていた（12月22日既報）。共同通信などによると、半導体に関連する銘柄に売りが出て、平均株価を押し下げた。一方、東京証券取引所の全体の動きを示すTOPIXは、11.82ポイント高い3921.51で取引を終えた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日経平均とTOPIXで、値動きが分かれることがあるという点にある。日経平均株価<span class="note">（＝日本を代表する225社の株価をもとに計算する指数のこと）</span>は、値段の高い一部の銘柄の影響を強く受ける。特に、半導体に関連する大きな会社の値動きが、全体を大きく動かしやすい。これに対しTOPIX<span class="note">（＝東京証券取引所のプライム市場などに上場する、多くの会社の株価をもとに計算する指数のこと）</span>は、市場全体の動きをより広く表す。この日は、半導体の銘柄が売られた一方で、ほかの多くの銘柄は買われた形だ。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/b1620a8f19bd829994f42c61ad3ba81423ebc76b" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://www.niigata-nippo.co.jp/articles/-/966423" target="_blank" rel="noopener">新潟日報</a> ／ <a href="https://limo.media/articles/-/154743" target="_blank" rel="noopener">LIMO</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 宇宙</span>
+          <h3>日本の月探査機「SLIM」、月のマントルから来た岩石を月面で初めて発見——月の成り立ちの手がかりに</h3>
+          <p class="lead">JAXAや岡山大学などの研究チームは、日本の月探査機「SLIM」のカメラで、月のマントルから来たとみられる岩石を、月面で世界で初めて見つけたと発表した。sorae やテクノエッジによると、着陸した場所の周りにある岩石10個を観測し、そのうち「ダルメシアン」と名付けた岩石に、最大で約4センチのかんらん石の塊が含まれていた。成果は日本時間18日に、米国の科学誌「サイエンス」などに載った。CNET Japanによると、分析の結果からは、月の大半が、大昔に地球にぶつかった天体「テイア」の成分でできている可能性も示された。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、月の内部の岩石を調べると、月がどうやってできたかが分かるという点にある。マントル<span class="note">（＝月や地球などの天体で、表面の地殻の下にある、岩石でできた厚い層のこと）</span>は、月ができたときの成分を残していると考えられている。月は、大昔に火星ほどの大きさの天体が地球にぶつかり、飛び散ったかけらが集まってできたとする説が有力だ。かんらん石<span class="note">（＝マグネシウムや鉄を多く含む緑色の鉱物のこと。マントルの主な成分の一つ）</span>の成分の割合を地球と比べることで、月の材料がどちらの天体から来たのかを推し量れる。SLIMは2024年1月に、狙った場所にピンポイントで降りる技術を示した探査機で、今回の成果は科学の面でも大きな意味を持つ。ただし、見つかったのは1か所の岩石で、テイアに関する推定には仮定も含まれている。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261221de95411" target="_blank" rel="noopener">NHK</a> ／ <a href="https://sorae.info/astronomy/20261222-slim-result1.html" target="_blank" rel="noopener">sorae</a> ／ <a href="https://news.yahoo.co.jp/articles/75ff3e71929c9b7d65776da051e35b1824c81358" target="_blank" rel="noopener">CNET Japan（Yahoo!ニュース）</a> ／ <a href="https://www.jaxa.jp/press/2026/12/20261221-1_j.html" target="_blank" rel="noopener">JAXA</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ AI</span>
+          <h3>OpenAI、最先端のAIモデル「GPT-Ada」を発表——能力が高すぎるとして、一部の企業や研究機関に限って提供</h3>
+          <p class="lead">米国のOpenAIは現地時間21日、最先端のAIモデル「GPT-Ada」を発表した。ITmedia NEWSによると、最先端のモデルを一部の企業や研究機関に先に提供する新しい仕組み「OpenAI Voyager」を始め、その第1弾としてGPT-Adaを位置づけた。窓の杜によると、GPT-Adaは、プログラムの言語を動かすJavaScriptエンジンを2日で作ったり、CPUの設計をゼロから行ったりしたという。報道によると、能力が高いため慎重を期し、当面は提供先を限るとしている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIの能力が上がるにつれて、誰にどう使わせるかが大きな課題になっているという点にある。これまでの新しいAIモデルは、発表と同時に多くの人が使えるようになることが多かった。今回のように、提供先を限って先に試してもらう方式は、悪用のリスク<span class="note">（＝悪い目的で使われてしまう危険のこと）</span>を抑えながら、科学や産業での成果を探る狙いがある。半導体の設計<span class="note">（＝コンピューターの頭脳にあたる部品の回路を考えて、図面にする作業のこと。高度な専門知識が必要になる）</span>など、これまで専門家が長い時間をかけていた仕事をAIがこなせるようになれば、研究や開発の進め方が大きく変わる可能性がある。一般の利用者がいつ使えるようになるかは、本稿の時点で確認できていない。</p>
+          </div>
+          <div class="meta"><a href="https://www.itmedia.co.jp/news/article/2612/22/2000004267/" target="_blank" rel="noopener">ITmedia NEWS</a> ／ <a href="https://www.watch.impress.co.jp/docs/news/2166888.html" target="_blank" rel="noopener">Impress Watch</a> ／ <a href="https://forest.watch.impress.co.jp/docs/news/2166712.html" target="_blank" rel="noopener">窓の杜</a> ／ <a href="https://www.cnbc.com/2026/12/21/openai-launches-voyager-program-select-companies-researchers.html" target="_blank" rel="noopener">CNBC</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 放送</span>
+          <h3>岩手のテレビ局2社、系列をこえて経営統合へ——日テレ系とフジ系、実現すれば民放で初めて</h3>
+          <p class="lead">岩手県の日本テレビ系の「テレビ岩手」と、フジテレビ系の「岩手めんこいテレビ」が、2027年中の経営統合に向けて調整していることが分かった。共同通信や産経新聞が22日に伝えた。共同で持ち株会社をつくり、2社がその完全子会社になる形が検討されている。同じ地域で、系列の違う民放のテレビ局が統合すれば、初めてのケースになる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、地方のテレビ局が、人口の減少や広告の収入の減少で厳しい経営を迫られているという点にある。日本の民放のテレビ局は、東京のキー局<span class="note">（＝全国にネットワークを持つ、東京の民放テレビ局のこと。日本テレビ、テレビ朝日、TBS、テレビ東京、フジテレビの5局）</span>を中心とした系列<span class="note">（＝ニュースや番組を融通し合う、テレビ局どうしのグループのこと）</span>に分かれ、地方の局はそれぞれの系列の番組を流している。報道によると、総務省は9月に省令を改め、同じ地域で競い合う民放の局どうしの統合を認めた。統合しても、2つのチャンネルはそれぞれ残す形が基本とされる。番組やチャンネルがどうなるかは、本稿の時点で確認できていない。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/1f3c42217456df003735da229d9180870bb52c98" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/5f2cd660809a32bca9246ee75989da73bbd4ba0a" target="_blank" rel="noopener">産経新聞（Yahoo!ニュース）</a> ／ <a href="https://www.chunichi.co.jp/article/1357000" target="_blank" rel="noopener">中日新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 小売り</span>
+          <h3>コーナン商事、イオン九州のホームセンター32店を引き継ぎへ——イオン九州は「食」に集中</h3>
+          <p class="lead">ホームセンター大手のコーナン商事とイオン九州は22日、イオン九州のホームセンターの事業を、コーナンが引き継ぐことで基本合意したと発表した。日本経済新聞などによると、対象は九州と山口県で展開する「ホームワイド」などの32店舗で、2026年2月期の売上高は約167億円。ビジネス＋ITによると、引き継ぎの対価は、第三者の機関の算定で84億円から108億円の範囲とされる。2027年1月下旬に正式な契約を結び、3月31日に事業が移る予定だ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、小売りの会社が、得意な分野に力を集中させる「選択と集中」を進めているという点にある。イオン九州は、スーパーなどの「食」の事業に経営の資源を集める方針で、競争が激しく、もうけを出すのが難しくなっていたホームセンターの事業を手放す。一方、関西を地盤とするコーナンは、九州で店を増やし、ドミナント<span class="note">（＝特定の地域に集中して店を出し、物流の効率や知名度を高める戦略のこと）</span>を強める狙いがある。今回は、会社分割<span class="note">（＝会社の事業の一部を切り分けて、ほかの会社に引き継がせる手続きのこと）</span>という方法を使う。店の名前や営業の形がどうなるかは、本稿の時点で発表されていない。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOUF226QS0S6A221C2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://news.yahoo.co.jp/articles/be5cf1177ef6bfb254932e41c50250dd2efed185" target="_blank" rel="noopener">ビジネス＋IT（Yahoo!ニュース）</a> ／ <a href="https://diamond-rm.net/management/567961/" target="_blank" rel="noopener">ダイヤモンド・チェーンストアオンライン</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ AI</span>
+          <h3>オープンソースのAIエージェント基盤のEarendil、シードで2500万ドルを調達——新しい「Pi Roam」も公開</h3>
+          <p class="lead">オーストリアのウィーンに拠点を置くスタートアップのEarendilは、シードラウンドで2500万ドル（約40億円）を調達した。STARTUP LOGやdealroomなどによると、同社は、オープンソースのAIエージェントの開発基盤「Pi」を手がけている。あわせて、AIエージェントが役割や権限を分けて働く仕組みの「Pi Roam」の公開アルファ版を出した。調達した資金は、オープンソースを中心としたビジネスづくりや人材の採用にあてるとされる。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、無料で公開したソフトで、どうやって稼ぐかという点にある。オープンソース<span class="note">（＝ソフトの設計図にあたるソースコードを公開し、誰でも無料で使ったり改良したりできるようにすること）</span>のソフトは、多くの開発者に使ってもらいやすい反面、ソフトそのものからは収入を得にくい。そこで、使いやすくするための有料のサービスを組み合わせて稼ぐのが一般的なやり方だ。AIエージェント<span class="note">（＝人の指示を受けて、AIが自分で考えながら複数の作業を進める仕組みのこと）</span>は、いまIT業界で最も注目される分野の一つだ。シードラウンド<span class="note">（＝会社を立ち上げて間もない段階で行う、最初のころの資金調達のこと）</span>で約40億円という額は、期待の大きさを表している。</p>
+          </div>
+          <div class="meta"><a href="https://startuplog.com/n/n4cd84d68af00" target="_blank" rel="noopener">STARTUP LOG</a> ／ <a href="https://dealroom.co/news/183914-earendil-raises-25m-seed-to-commercialise-open-source-ai-harness/" target="_blank" rel="noopener">dealroom</a> ／ <a href="https://ai.info/news/earendil-25-million-seed-pi-roam-public-alpha" target="_blank" rel="noopener">ai.info</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ ロボット</span>
+          <h3>冬は除雪、夏は芝刈り——中国の「Yarbo」が約2億元を調達、日本でも商用モデルを試験</h3>
+          <p class="lead">除雪のロボットを手がける中国のスタートアップの漢陽科技（Yarbo）が、約2億元（約40億〜48億円）を調達した。36Kr Japanによると、資金は、除雪の部品やアルゴリズムの改良、新しい製品の開発、生産の体制づくり、海外での販路の拡大にあてる。北米を主な市場としながら、日本など雪の多い地域にも進出を進めている。商用のモデルは、欧米や中国、日本にサンプルを送って試験しており、2027年の正式な発売を計画している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、雪かきの人手不足が、ロボットの新しい需要を生んでいるという点にある。Yarboのロボットは、本体に付ける部品を付け替えることで、冬は除雪、夏は芝刈りなどに使える。雪の多い地域では、高齢化で雪かきの担い手が減り、屋根や道の雪かきの事故も毎年起きている。日本でも、札幌市でYarboを使った除雪の実証試験<span class="note">（＝実際の現場で新しい技術を試し、役に立つかどうかを確かめること）</span>が行われてきた。アルゴリズム<span class="note">（＝コンピューターが作業を進めるための手順や計算の方法のこと）</span>の改良で、ロボットが自分で雪の状態を判断して動けるようになれば、活躍の場はさらに広がりそうだ。</p>
+          </div>
+          <div class="meta"><a href="https://36kr.jp/505498/" target="_blank" rel="noopener">36Kr Japan</a> ／ <a href="https://news.yahoo.co.jp/articles/69a5788675c85e62b53b0aa4e6a2026df654459a" target="_blank" rel="noopener">36Kr Japan（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ キーボード</span>
+          <h3>8BitDo、初めての磁気スイッチのキーボード「Retro 68HE」——ゲームキューブ風のデザイン、米国で179.99ドル</h3>
+          <p class="lead">ゲームのコントローラーなどで知られる8BitDoは、同社で初めて磁気スイッチを使ったキーボード「Retro 68HE」を発表した。gizmochinaなどによると、任天堂のゲーム機「ゲームキューブ」のプラチナカラーを思わせるデザインで、ケースはアルミを削り出して作った。米国での価格は179.99ドルで、予約の受け付けが始まっており、出荷は2027年2月25日の予定だ。日本での価格や発売日は、本稿の時点で発表されていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、磁気スイッチのキーボードが、ゲームを遊ぶ人の間で人気を集めているという点にある。磁気スイッチ<span class="note">（＝キーを押し込んだ深さを、磁石の力の変化で読み取る仕組みのこと。ホール効果スイッチとも呼ばれる）</span>は、どのくらい押し込んだらキーが反応するかを細かく調整できる。指を少し戻しただけで入力を切り替えられる「ラピッドトリガー」<span class="note">（＝キーを少し戻した瞬間に入力を止め、また少し押すとすぐ入力される機能のこと）</span>の機能が、対戦ゲームで有利になるとして注目されている。Retro 68HEは、パソコンとの接続はUSB-Cの有線のみで、1秒間に8000回の速さで入力を読み取る。キーの数を減らした小さめの配列で、机の上を広く使える。</p>
+          </div>
+          <div class="meta"><a href="https://www.gizmochina.com/2026/12/17/8bitdo-retro-68he-is-the-brands-first-keyboard-with-magnetic-switches/" target="_blank" rel="noopener">gizmochina</a> ／ <a href="https://www.modders-inc.com/8bitdo-retro-68he/" target="_blank" rel="noopener">Modders-Inc</a> ／ <a href="https://windowsforum.com/news/8bitdo-retro-68he-179-99-gamecube-inspired-hall-effect-keyboard-ships-february-2027.457331/" target="_blank" rel="noopener">WindowsForum</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ ヘッドホン</span>
+          <h3>EDIFIER、2つのドライバーを持つノイキャンヘッドホン「WH950NB Pro」を日本で発売——実売2万9000円前後</h3>
+          <p class="lead">オーディオ機器メーカーのEDIFIERは、ワイヤレスのヘッドホン「WH950NB Pro」を18日に日本で発売した。AV WatchやPHILE WEBによると、価格はオープンで、実際の販売価格は税込み2万8980円前後の見込み。公式サイトでは、1月15日まで数量限定で25％引きの2万1735円で売っている。ノイズキャンセリングを使った状態で最大約42時間、使わない状態では最大約110時間、音楽を聴ける。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、音の質と静かさを両立させる工夫にある。WH950NB Proは、低い音を受け持つ40ミリと、高い音を受け持つ10ミリの2つのドライバー<span class="note">（＝電気の信号を振動に変えて、音を出す部品のこと）</span>を組み合わせている。ノイズキャンセリング<span class="note">（＝周りの騒音をマイクで拾い、その音を打ち消す音を出して、騒音を小さくする機能のこと）</span>は、8つのマイクで周りの音や耳への付け方を感じ取り、効き方を自動で調整する。高音質の音楽を送れるLDACという方式に対応し、2台の機器と同時につなげるマルチポイント<span class="note">（＝スマホとパソコンなど、2台の機器に同時に接続しておける機能のこと）</span>にも対応する。年末年始の移動のお供の選択肢になりそうだ。</p>
+          </div>
+          <div class="meta"><a href="https://av.watch.impress.co.jp/docs/news/2166097.html" target="_blank" rel="noopener">AV Watch</a> ／ <a href="https://news.yahoo.co.jp/articles/8461775e333c5124e7dc35de84e9a390fb14b281" target="_blank" rel="noopener">PHILE WEB（Yahoo!ニュース）</a> ／ <a href="https://digimaga.jp/94881/" target="_blank" rel="noopener">デジマガ</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 国連</span>
+          <h3>国連事務総長の後任が決まらず、安保理が女性の暫定の事務総長を推薦——国連の歴史で初めての事態</h3>
+          <p class="lead">NHKによると、国連の安全保障理事会は21日、グテーレス事務総長の後任が決まらないことを受けて、女性を暫定の事務総長として推薦した。日本経済新聞は、推薦されたのはガイアナ出身のキャサリン・ポラード氏だと伝えた。グテーレス氏は12月31日で任期を終えるが、任期の終わりまでに後任が決まらないのは、国連の歴史で初めてだという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、国連の事務総長が、安保理の大国の賛成がなければ選ばれないという点にある。事務総長<span class="note">（＝国連の事務局のトップで、世界の紛争の仲介などにあたる国連の顔となる役職のこと）</span>は、安保理が候補を推薦し、国連総会が任命する。安保理では、米国、ロシア、中国、英国、フランスの常任理事国が拒否権<span class="note">（＝1か国でも反対すれば、決定を止めることができる権利のこと）</span>を持つため、大国の意見が対立すると候補が絞り込めない。国連では、これまで女性の事務総長が一度も誕生しておらず、「次こそ女性を」との声が強まっていた。正式な後任がいつ決まるかは、本稿の時点で確認できていない。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261222de95449" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.nikkei.com/article/DGXZQOGN21B3P0R21C26A2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://news.yahoo.co.jp/articles/6cc3ddb15f9e4f359f2edbb119ae7227e2d3610e" target="_blank" rel="noopener">読売新聞（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 中東</span>
+          <h3>ネタニヤフ前首相「新政権がイラン攻撃を中止」と非難——アイゼンコット新首相の側は「中止していない」と反論</h3>
+          <p class="lead">イスラエルのネタニヤフ前首相は21日、自らの党の会合で「12日前に私はイランへの大規模な攻撃を命じた」と明らかにし、新しい政権がこれを中止したと非難した。NHKによると、攻撃は米国と一緒に、あるいはイスラエルだけでも行えるよう準備していたとしている。これに対し、アイゼンコット新首相の党は声明で「攻撃に備えたいかなる準備も中止されていない」と反論した。発言は、アイゼンコット首相とトランプ大統領の初めての会談（12月16日既報）を前に行われた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、イスラエルで政権が交代したばかりで、前の首相と今の首相が激しく対立しているという点にある。イスラエルでは、長く首相を務めたネタニヤフ氏が退き、アイゼンコット政権が発足した（12月12日既報）。テレ朝ニュースによると、今回の発言には、新首相とトランプ大統領の会談を妨げる狙いがあるのではとの指摘も出ている。イランの核開発<span class="note">（＝核兵器を作れる技術や材料を手に入れようとする動きのこと）</span>をめぐっては、イスラエルが強い警戒を続けてきた。前の首相が軍事の機密<span class="note">（＝国の安全に関わる、外にもらしてはいけない秘密のこと）</span>に触れるような発言をしたこと自体も、波紋を広げている。会談の結果は、本稿の時点で確認できていない。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261222de95651" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.ksb.co.jp/ann/article/17151990" target="_blank" rel="noopener">テレ朝NEWS（KSB）</a> ／ <a href="https://times.abema.tv/articles/-/10299696" target="_blank" rel="noopener">ABEMA TIMES</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 競輪</span>
+          <h3>競輪の太田真一、51歳で引退会見「体力と気力が続かず」——シドニー五輪代表、99年のグランプリ王者</h3>
+          <p class="lead">自転車のシドニー五輪の代表で、1999年の競輪のグランプリを制した埼玉の太田真一（51）が22日、東京都内で引退の記者会見を開いた。共同通信によると、「体力と気力が続かず、これ以上は無理だった」と話した。netkeirinによると、1995年4月にデビューし、約32年の現役生活に別れを告げ、「やり残したことはありません」と語った。最後のレースは、19日の西武園競輪（埼玉県所沢市）だった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、競輪が、日本で生まれた自転車の競技で、五輪の種目「ケイリン」のもとになったという点にある。競輪<span class="note">（＝自転車で競走し、観客がその順位を予想して車券を買う公営競技のこと）</span>のグランプリ<span class="note">（＝毎年12月30日に、その年に活躍した9人だけが出場できる、競輪で最も格の高いレースのこと）</span>は、選手にとって最高の舞台だ。太田は、2000年のシドニー五輪でケイリンなどに出場した。競輪の選手は、50歳をこえても走り続ける人が多く、長く活躍できる競技としても知られる。地元の埼玉のファンに見送られての引退となった。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/47a87a9038d0bad7238ada73a69fb0ec61f76e57" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/c8ad0f11971b389ba84e59ba48f96a8158fd6ecd" target="_blank" rel="noopener">netkeirin（Yahoo!ニュース）</a> ／ <a href="https://www.chunichi.co.jp/article/1355841" target="_blank" rel="noopener">中日新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ プロ野球</span>
+          <h3>オリックスの森友哉、1億2000万円減の2億8000万円で更改——新たに2年契約、「1軍に居続けるのが目標」</h3>
+          <p class="lead">プロ野球・オリックスの森友哉捕手（31）が22日、大阪市内の球団施設で契約を更改し、1億2000万円減の年俸2億8000万円（推定）でサインした。スポニチなどによると、西武からFAで移ったときの4年契約が今季で終わり、新たに2年契約を結んだ。今季は左手首の故障に苦しみ、出場は66試合にとどまった。サンケイスポーツによると、来季は「シーズンを通して1軍に居続けるのが目標」と話し、新たに加わった藤浪晋太郎投手との共闘を誓った。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、プロ野球の選手の年俸が、毎年の成績をもとに見直されるという点にある。契約更改<span class="note">（＝プロ野球の選手が、球団と翌年の年俸などの契約の条件を話し合って決め直すこと）</span>では、活躍した選手は年俸が上がり、けがなどで働けなかった選手は下がるのがふつうだ。FA<span class="note">（＝フリーエージェント。一定の年数をプレーした選手が、自由にほかの球団と契約できる権利のこと）</span>で移籍した選手は、数年分の契約をまとめて結ぶことが多い。森は、本来なら1年契約のところを2年にしてもらったとして、球団に感謝を示したという。森は、大阪桐蔭高のときに甲子園で春夏連覇を果たした捕手としても知られる。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/e81c63545567d4741e1a24cb04e9d83434a29a01" target="_blank" rel="noopener">スポニチアネックス（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/c104bb5ff638243ed722c324aa36288f1780e2c9" target="_blank" rel="noopener">サンケイスポーツ（Yahoo!ニュース）</a> ／ <a href="https://full-count.jp/2026/12/22/post2062781/" target="_blank" rel="noopener">Full-Count</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">契約更改の季節、埼玉の高校出身のプロ選手2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>花咲徳栄出身の若月健矢、2000万円増の2億円で更改——WBC代表、2年連続でゴールデングラブ賞</h3>
+          <p class="lead">花咲徳栄の出身で、プロ野球・オリックスの若月健矢捕手が、今月8日に大阪市内の球団施設で契約を更改し、2000万円増の年俸2億円（推定）でサインした。共同通信などによると、今季は3月のWBCに日本代表として出場し、シーズンでは114試合に出場した。守備の良さが評価され、2年連続でゴールデングラブ賞に選ばれた。デイリースポーツによると、「来年は優勝したい」と意気込みを語った。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、捕手が、打つことだけでなく守りの力で高く評価されるポジションだという点にある。捕手<span class="note">（＝投手の球を受け、配球を考えて試合を組み立てる、守りの要となるポジションのこと）</span>は、投手のリードや盗塁を防ぐ肩の強さなど、数字に表れにくい役割が大きい。ゴールデングラブ賞<span class="note">（＝プロ野球で、守備が特に優れた選手をポジションごとに1人ずつ選んで贈る賞のこと）</span>は、その守りの力が認められた証だ。若月は花咲徳栄からプロに進み、オリックスの正捕手としてチームを支えてきた。母校の後輩の黒川凌大投手もオリックスに育成で入団し（12月16日既報）、同じチームでのプレーが楽しみだ。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/606d2b3555c96448c149897e4942afb00881981e" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://www.daily.co.jp/baseball/2026/12/08/0021115460.shtml" target="_blank" rel="noopener">デイリースポーツ</a> ／ <a href="https://news.yahoo.co.jp/articles/006100d807300df4566139e55835771ebf6e5a38" target="_blank" rel="noopener">サンケイスポーツ（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>浦和学院出身の西武の2人、そろって年俸アップ——今季の開幕投手・渡邉勇太朗は6800万円に</h3>
+          <p class="lead">浦和学院の出身で、地元の埼玉西武ライオンズでプレーする2人が、そろって年俸を上げて契約を更改した。パ・リーグ.comによると、今季の開幕投手を務めた渡邉勇太朗投手は、2500万円増の6800万円（推定）でサインした。今季は20試合に登板して5勝7敗で、10月に右ひじの手術を受けたが、回復は順調だという。サンケイスポーツによると、蛭間拓哉外野手は100万円増の2000万円（推定）で更改した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、浦和学院が、多くのプロ野球の選手を送り出してきた埼玉の名門だという点にある。渡邉投手は浦和学院からそのまま西武に入り、蛭間選手は浦和学院から早稲田大学を経て西武に入った。地元の球団で埼玉の高校の出身の選手が活躍することは、県内の高校球児の励みにもなる。手術<span class="note">（＝体の傷んだ部分を治すために、医師が体を切り開いて行う治療のこと）</span>からの復帰を目指す渡邉投手は「悔しいシーズン」と振り返った。来季は、浦和学院の先輩の小島和哉投手が阪神に移る（12月17日既報）など、埼玉ゆかりの選手たちがそれぞれの場所で新しいシーズンを迎える。</p>
+          </div>
+          <div class="meta"><a href="https://pacificleague.com/news/2026/12/10057666" target="_blank" rel="noopener">パ・リーグ.com</a> ／ <a href="https://news.yahoo.co.jp/articles/1a1f2f15f97ee7d70e7895195b7b4f2fc17ee6ac" target="_blank" rel="noopener">サンケイスポーツ（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
