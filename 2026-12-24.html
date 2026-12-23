@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月24日（木）・第112号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 訃報</span>
+          <h3>クリント・イーストウッドさん死去、96歳——「ダーティハリー」、「許されざる者」などで俳優・監督として活躍</h3>
+          <p class="lead">米国の映画俳優で監督のクリント・イーストウッドさんが、現地時間22日、カリフォルニア州カーメルの自宅で亡くなった。96歳だった。時事通信によると、家族の広報担当者が声明で明らかにし、家族によると自然死だった。俳優としては「ダーティハリー」シリーズなどで知られ、監督としては「許されざる者」と「ミリオンダラー・ベイビー」でアカデミー賞の作品賞と監督賞をそれぞれ受けた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、イーストウッドさんが、俳優と監督の両方で頂点を極めた、ハリウッドでもまれな映画人だったという点にある。1960年代に西部劇で人気を集め、その後「ダーティハリー」の刑事役で世界的なスターになった。やがて自ら監督も務めるようになり、アカデミー賞<span class="note">（＝米国の映画芸術科学アカデミーが毎年贈る、世界で最も権威のある映画の賞のこと）</span>の作品賞と監督賞を2度ずつ受けた。報道によると、約70年にわたる経歴で、出演や監督を手がけた作品は100本をこえる。最後の監督作は、94歳で発表した法廷ミステリー<span class="note">（＝裁判を舞台に、事件の真相に迫っていく物語のこと）</span>の「陪審員2番」（2024年）だった。日本では、太平洋戦争の硫黄島の戦いを日本側から描いた「硫黄島からの手紙」の監督としても知られる。高齢になっても作品を作り続けた姿は、多くの映画人の目標とされてきた。</p>
+          </div>
+          <div class="meta"><a href="https://www.jiji.com/jc/article?k=2026122300524&g=int" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://variety.com/2026/film/news/clint-eastwood-dead-dirty-harry-oscar-winning-director-1236983344/" target="_blank" rel="noopener">Variety</a> ／ <a href="https://www.cbsnews.com/news/clint-eastwood-dies-age-96-oscar-winning-icon-cinema/" target="_blank" rel="noopener">CBS News</a> ／ <a href="https://theriver.jp/rip-clint-eastwood/" target="_blank" rel="noopener">THE RIVER</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 政治</span>
+          <h3>衆院の定数を31減らす法律が成立、戦後最大の削減——臨時国会が閉会、消費減税法なども成立</h3>
+          <p class="lead">衆議院の議員の定数を465から434に31減らす法律が、23日の参議院本会議で、自民党、日本維新の会、国民民主党などの賛成多数で可決され、成立した。共同通信などによると、投票の結果は賛成145、反対99で、立憲民主党、公明党、参政党、共産党などが反対した。削減の対象は比例代表だけで、比例代表の定数は176から145に減り、小選挙区の289は変わらない。NHKによると、臨時国会は同じ23日に閉会し、高市政権が力を入れた食料品の消費減税の法律（12月15日既報）なども成立した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、衆議院の選挙が、小選挙区と比例代表の2つを組み合わせた仕組みで行われているという点にある。小選挙区<span class="note">（＝1つの選挙区から、得票が最も多かった1人だけが当選する仕組みのこと）</span>では大きな政党が有利になりやすい。これに対し比例代表<span class="note">（＝政党の得票の割合に応じて、議席を政党に配分する仕組みのこと）</span>は、小さな政党も議席を得やすい。今回は比例代表だけを減らすため、日本経済新聞は「多様な民意を拾いにくくなる」との指摘を伝えた。朝日新聞によると、削減の幅は戦後で最も大きい。与党は当初45減を掲げていたが、国民民主党の主張を一部取り入れて31減に修正した。法案を確実に成立させるため、国会の会期は23日まで延ばされていた（12月12日既報）。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261223de96504" target="_blank" rel="noopener">NHK（定数削減法）</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261223de96498" target="_blank" rel="noopener">NHK（臨時国会閉会）</a> ／ <a href="https://news.yahoo.co.jp/articles/4d195740e5f7dae0479412bc18d5bdae9fcc5cfe" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/f349aafcd965e18503e19c537b5550261c4dbcaa" target="_blank" rel="noopener">朝日新聞（Yahoo!ニュース）</a> ／ <a href="https://www.nikkei.com/article/DGXZQOUA22AFW0S6A221C2000000/" target="_blank" rel="noopener">日本経済新聞</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          クリント・イーストウッドさんの訃報が届きました。96歳まで映画と向き合い続けた人生でした。年末年始に、代表作を見返してみるのもいいかもしれません。国会では、戦後最大の衆院の定数削減が決まり、臨時国会が幕を閉じました。今日24日はクリスマスイブ。ウクライナではクリスマスの一時停戦が始まる予定です。北海道・三陸沖の後発地震注意情報は、明日25日22時まで続いています。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 鉄道</span>
+          <h3>京成押上線で電車が脱線、乗客5人けが——トンネルの中から脱線が始まっていた可能性、24日も一部で運転見合わせ</h3>
+          <p class="lead">23日午前8時40分ごろ、東京都墨田区の京成電鉄押上線の押上駅と京成曳舟駅の間で、8両編成の普通電車が脱線した。時事通信によると、3両目と4両目が線路から外れ、乗客約130人のうち20代から80代の男女5人がけがをし、1人が重傷、4人が軽傷。NHKによると、電車が止まった位置から500メートルほど手前のトンネルの中の枕木に、車輪が当たったとみられる傷があり、トンネルの中で脱線していた可能性がある。京成電鉄は、24日も始発から押上と青砥の間で運転を見合わせると発表した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、鉄道の事故の原因を、国の専門の機関が独立して調べる仕組みがあるという点にある。運輸安全委員会<span class="note">（＝鉄道や航空機、船の事故の原因を調べ、再発を防ぐための提言をする国の機関のこと）</span>は、事故を起こした会社や警察とは別に、専門の調査官を現地に送って原因を調べる。今回も同じ23日に、鉄道事故調査官3人を派遣した。TBS NEWS DIGによると、運転士は「加速しようとしたが、後ろに引っ張られる感覚があり、ブレーキをかけた」と話している。警視庁も、業務上過失傷害<span class="note">（＝仕事の上で必要な注意を怠り、人にけがをさせる罪のこと）</span>の疑いで調べている。押上線は都営浅草線とつながる都心への大事な路線で、年末の利用者への影響が心配される。原因は、本稿の時点で分かっていない。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261223de96046" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.jiji.com/jc/article?k=2026122300350&g=soc" target="_blank" rel="noopener">時事通信</a> ／ <a href="https://news.yahoo.co.jp/articles/4d301f22b1d4a3c05a6cf0bf32155097b09cefb6" target="_blank" rel="noopener">TBS NEWS DIG（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/b866cdd3f30b5f0a04b1081602ab32d2911ebaae" target="_blank" rel="noopener">FNNプライムオンライン（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 暮らし</span>
+          <h3>EVの購入補助、年末に登録した車も対象へ——政府が方針、予算が尽きて先月から止まっていた補助</h3>
+          <p class="lead">NHKによると、政府は、電気自動車（EV）などを買うときの国の補助について、年末に登録された車も対象に含める方針を固めた。この補助は、予算が足りなくなり、先月で受け付けが終わっていた。政府はこれまで、来月（1月）に登録した車から再び補助の対象とする方向で調整していたが、さらに前倒しする。対象となる「年末」の期間や補助の額は、本稿の時点で正式に発表されていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、補助を受けられるかどうかが、車の「登録の日」で決まるという点にある。CEV補助金<span class="note">（＝電気自動車やプラグインハイブリッド車など、環境にやさしい車を買う人に、国が費用の一部を出す制度のこと）</span>は、車を国に登録<span class="note">（＝ナンバープレートを付けて公道を走れるように、車を国の記録に載せる手続きのこと）</span>した日によって、対象になるかどうかや額が変わる。NHKは今月、1月に登録した車から、最大78万円を軸に補助を再開する方向で最終調整していると伝えていた。年内の登録が間に合わず補助を受けられない人が出ることが心配されていたため、今回の方針で救われる人がいそうだ。年内に新しい車を登録できるのは、12月28日までとされる。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261223de96515" target="_blank" rel="noopener">NHK（年末登録も対象へ）</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261212de90717" target="_blank" rel="noopener">NHK（来月登録から再開へ）</a> ／ <a href="https://transcarweb.com/2612-cev-subsidy-yearend/" target="_blank" rel="noopener">トランスカーウェブ</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 予算</span>
+          <h3>来年度予算案、過去最大の151.7兆円に——新しい国の借金は39.5兆円、来年度の成長率は実質1.4％の見通し</h3>
+          <p class="lead">高市首相は23日、来年度（2027年度）の予算案の一般会計の総額が、過去最大の151兆7000億円程度になるとの見通しを示した。日本経済新聞によると、新たに発行する国債は39兆5000億円とする。今年度の当初予算の122兆3092億円から約29兆円の大幅な増加で、予算案は25日に閣議で決める予定だ。NHKによると、政府は同じ23日、来年度の経済成長率を、物価の変動を除いた実質で1.4％程度とする見通しを閣議で了解した。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、国の予算の大きさと、それをまかなう借金の関係にある。一般会計<span class="note">（＝国の基本的な活動に使うお金の出入りをまとめた、国の予算の中心になる会計のこと）</span>の総額は、当初は140兆円を超えるとみられていたが（12月21日既報）、それをさらに上回った。消費減税や防衛費の増加、これまで補正予算に入れていた事業を当初予算に盛り込んだことなどが、規模を押し上げた。国債<span class="note">（＝国が、足りないお金を借りるために発行する債券のこと。国の借金にあたる）</span>の発行が増えると、将来の返済や利払いの負担が重くなる。首相は「市場の信認を得られるよう適切にコントロールした」と強調し、税収は100兆円に迫る見通しだとした。政府の経済見通しでは、消費減税で個人の消費が増えることなどが成長を支えるとしている。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOUA227OZ0S6A221C2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261223de96196" target="_blank" rel="noopener">NHK（予算案）</a> ／ <a href="https://news.web.nhk/newsweb/na/nd-20261223de96516" target="_blank" rel="noopener">NHK（経済見通し）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 市場</span>
+          <h3>日経平均817円安の6万196円、2日続けて下落——米国の半導体株安と輸出規制法案を警戒</h3>
+          <p class="lead">23日の東京株式市場で、日経平均株価は2日続けて下がり、前日比816円97銭安の6万196円63銭で取引を終えた。株探によると、前日の米国市場で半導体の株価指数が大きく下がったことを受けて、AIや半導体に関連する銘柄に売りが広がった。米議会で、先端半導体の輸出規制を強める法案が可決されたことも（12月23日既報）、警戒感を強めた。売買代金は約6兆2400億円で、約8か月ぶりの低い水準だった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日本の株価が、米国の半導体の株の値動きに強く影響されるようになっているという点にある。SOX指数<span class="note">（＝フィラデルフィア半導体株指数。米国の主な半導体の会社の株価をまとめた指数のこと）</span>は、世界の半導体の株の動きを映す指標とされる。日経平均には、半導体の製造装置などを手がける値段の高い株が多く含まれているため、SOX指数が大きく下がると、日経平均も下がりやすい。売買代金<span class="note">（＝その日に市場で売り買いされた株の金額の合計のこと。市場の活気を表す）</span>が少ないのは、年末で取引を控える投資家が多いことも影響しているとみられる。日経平均は前日にも425円下がっていた（12月23日既報）。</p>
+          </div>
+          <div class="meta"><a href="https://kabutan.jp/news/marketnews/?b=n202612231091" target="_blank" rel="noopener">株探</a> ／ <a href="https://finance.yahoo.co.jp/news/detail/a8b1e189b0f5a7321c97f6eae93732bc868c5858" target="_blank" rel="noopener">株探（Yahoo!ファイナンス）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 宇宙</span>
+          <h3>スペースXの大型宇宙船「スターシップ」、ロケットと宇宙船の両方の回収に初めて成功——使い捨てない宇宙輸送へ前進</h3>
+          <p class="lead">NHKによると、米国の宇宙企業スペースXは、大型の宇宙船「スターシップ」の打ち上げで、ロケット（1段目）と宇宙船（2段目）の両方を発射台で回収することに、初めて成功した。日本経済新聞は、軌道に届くロケットの「完全回収」に成功したと伝えた。報道によると、16回目の試験飛行で、1段目のロケットは打ち上げの約6分半後に発射台に戻り、機械の腕でつかまえられた。2段目は宇宙で衛星を放出したあと、22日に発射台に戻った。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ロケットを繰り返し使えるようになると、宇宙に物を運ぶ費用が大きく下がるという点にある。これまでのロケットは、打ち上げのたびに使い捨てるのが当たり前で、そのことが費用を高くしていた。スペースXは、1段目を地上に戻して再び使う技術を先に実用化し、打ち上げの費用を下げてきた。スターシップ<span class="note">（＝スペースXが開発する、全長100メートルをこえる史上最大級のロケットと宇宙船の組み合わせのこと。月や火星への飛行も目指している）</span>では、2段目まで含めて丸ごと再使用<span class="note">（＝一度使った機体を整備して、もう一度打ち上げに使うこと）</span>することを目指している。日本経済新聞によると、マスク氏は「週1回の打ち上げ」を目標に掲げており、今回の成功はその実現に向けた大きな一歩となる。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261223de96050" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.nikkei.com/article/DGXZQOGN22CLA0S6A221C2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://interestingengineering.com/space/spacex-starship-flight-16-super-heavy-booster-catch" target="_blank" rel="noopener">Interesting Engineering</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 医学</span>
+          <h3>マウスの体内で、ES細胞から働く心臓を丸ごと作ることに成功——将来の移植用の心臓づくりに向けた一歩</h3>
+          <p class="lead">慶應義塾大学や東京大学医科学研究所、筑波大学、京都大学などの研究グループは、マウスの体内で、ES細胞から、きちんと働く心臓を丸ごと作ることに成功したと発表した。慶應義塾大学によると、心臓ができないように遺伝子を操作したマウスの胚にES細胞を入れる「胚盤胞補完」という方法を使った。神奈川新聞（共同通信）によると、できた心臓に明らかな形や働きの異常はなく、生まれたマウスは大人まで育った。成果は、米国東部時間17日付で学術誌「ステム・セル・リポーツ」に掲載された。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、移植に使える臓器が世界中で足りていないという点にある。心臓の移植を待つ人は多いが、提供される臓器の数は限られている。ES細胞<span class="note">（＝胚性幹細胞。体のどんな細胞にもなれる力を持つ、受精卵から作られる細胞のこと）</span>のような多能性幹細胞<span class="note">（＝体のさまざまな種類の細胞に変化できる細胞のこと。iPS細胞もその一つ）</span>から臓器を作れれば、この不足を解消できる可能性がある。胚盤胞補完<span class="note">（＝特定の臓器ができないように操作した動物の初期の胚に、別の幹細胞を入れて、その臓器を幹細胞から作らせる方法のこと）</span>は、そのための有力な方法の一つだ。今回は心筋だけでなく、血管などの細胞の多くもES細胞からできていた。ただ、マウスとラットのように種が違う組み合わせでは、子が大人まで育たず、課題が残った。人の細胞を使った実験は行っていない。</p>
+          </div>
+          <div class="meta"><a href="https://www.keio.ac.jp/fixed-files/20261218-press-01-z52p09ut.pdf" target="_blank" rel="noopener">慶應義塾大学（プレスリリース）</a> ／ <a href="https://www.kyoto-u.ac.jp/ja/research-news/2026-12-18" target="_blank" rel="noopener">京都大学</a> ／ <a href="https://www.kanaloco.jp/news/culture/bunka/article-1329885.html" target="_blank" rel="noopener">神奈川新聞（共同通信）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 自動車</span>
+          <h3>トヨタ、来年の世界生産を1000万台と計画——ハイブリッド車は過去最高の530万台、4年ぶりの大台へ</h3>
+          <p class="lead">NHKによると、トヨタ自動車は、来年（2027年）1年間に、世界全体で1000万台の車を作る計画を立て、23日に主な部品メーカーに伝えた。ハイブリッド車の需要が堅調なことから、今年を上回る生産になる。メディアドッグスなどによると、今年の生産は970万台程度にとどまる見通しで、計画が実現すれば2023年以来4年ぶりの1000万台となる。時事通信などによると、国内の生産は約340万台、ハイブリッド車は過去最高の530万台を計画している。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、電気自動車（EV）への移り変わりが思ったより遅れる中で、ハイブリッド車が再び強みを発揮しているという点にある。ハイブリッド車<span class="note">（＝ガソリンで動くエンジンと、電気で動くモーターを組み合わせて走る車のこと。燃費が良い）</span>は、EVに比べて値段が安く、充電の設備も要らないため、北米などで人気が高まっている。トヨタは、ハイブリッド車の技術で世界をリードしてきた。生産計画<span class="note">（＝いつ、どこで、どのくらいの数の製品を作るかを前もって決めた計画のこと）</span>を部品メーカーに早めに伝えるのは、部品を十分に用意してもらうためだ。中国では、現地で開発したEVなどを投入し、来年の後半から生産を増やす計画だという。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261223de96256" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.yahoo.co.jp/articles/2cae71433f67e5ce590f42b6c8e2b6ecd8e05b94" target="_blank" rel="noopener">時事通信（Yahoo!ニュース）</a> ／ <a href="https://mediadogs.jp/2026/12/23/toyota-2027-global-production-plan/" target="_blank" rel="noopener">メディアドッグス</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 自動車</span>
+          <h3>トヨタと日産、エンジンの分野で提携の交渉へ——トヨタが打診、日産が資本を受け入れることも視野と報道</h3>
+          <p class="lead">NHKによると、トヨタ自動車が日産自動車に、エンジンの分野での提携を打診したことが分かった。共同通信は、両社が提携の交渉に入り、将来、日産がトヨタから資本を受け入れることも視野に入れていると伝えた。一方、ロイターは、トヨタは資本提携は検討していないと伝えており、報道には食い違いがある。トヨタは「現時点で具体的な決定事項はございません」、日産は「様々な可能性を常に検討しています」とコメントしている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日産が経営の立て直しを急いでおり、ほかの会社との協力を探っているという点にある。日産は業績が悪化し、ホンダとの経営統合<span class="note">（＝2つ以上の会社が、1つのグループとして経営を一緒にすること）</span>の協議を進めたが、打ち切った経緯がある。今もホンダとは、次世代の車の分野で協業を続けている。報道によると、トヨタは日産に、ハイブリッド車のシステムの供給などを提案しているという。資本提携<span class="note">（＝会社どうしが株を持ち合ったり、一方が他方の株を持ったりして、関係を深めること）</span>まで進めば、日本の自動車業界の勢力図が大きく変わる可能性がある。日産がトヨタとホンダのどちらと関係を深めるかが焦点だ。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261223de96477" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.yahoo.co.jp/articles/c9b6fb2618916bb967677e71fb976389e876156a" target="_blank" rel="noopener">共同通信（Yahoo!ニュース）</a> ／ <a href="https://www.tokyo-np.co.jp/article/536863" target="_blank" rel="noopener">東京新聞</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ エネルギー</span>
+          <h3>再エネのスタートアップのアスソラ、5億円を調達——太陽光発電と系統用の蓄電池の事業を広げる</h3>
+          <p class="lead">再生可能エネルギーの発電事業などを手がけるスタートアップのアスソラは23日、シリーズAのエクステンションラウンドで5億円を調達したと発表した。PR TIMESによると、これで累計の調達額は12億円になった。同社は、太陽光発電所の開発や、電力の系統につなぐ大型の蓄電池の事業に取り組んでいる。THE BRIDGEによると、2025年4月のシリーズAでは、6億3000万円を調達していた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、太陽光発電を広げるには、電気をためる仕組みが欠かせないという点にある。太陽光発電は、晴れた昼には多く発電する一方、夜や雨の日には発電できない。そこで、余った電気をためておき、足りないときに出す蓄電池が重要になる。系統用蓄電池<span class="note">（＝電力会社の送電網（系統）に直接つないで、電気をためたり出したりする大型の蓄電池のこと）</span>は、電気の需要と供給のバランスを整える役割を担う。シリーズAのエクステンション<span class="note">（＝すでに行ったシリーズAの資金調達に、追加で投資家を加えて調達額を増やすこと）</span>は、事業の拡大のための資金を上乗せする目的で行われることが多い。</p>
+          </div>
+          <div class="meta"><a href="https://prtimes.com/main/html/rd/p/000000020.000128293.html" target="_blank" rel="noopener">PR TIMES</a> ／ <a href="https://startuplog.com/n/n2646b71469f3" target="_blank" rel="noopener">STARTUP LOG</a> ／ <a href="https://thebridge.jp/2025/04/renewable-energy-startup-assola-raises-630-million-yen-in-series-a-funding" target="_blank" rel="noopener">THE BRIDGE（2025年のシリーズA）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ AI</span>
+          <h3>AIの「頭の中」を解き明かす米Goodfire、2億ドルを調達——評価額は21億ドルとの報道</h3>
+          <p class="lead">AIのモデルがどのように考えているかを解き明かす研究に取り組む米国のスタートアップのGoodfireは、シリーズCで2億ドル（約320億円）を調達した。Fortuneに掲載された同社の発表によると、米国のベンチャーキャピタルのNEAが主導し、これまでの調達の総額は4億ドルをこえる。The Next Webなどによると、米メディアのSemaforは、企業の価値の評価額を21億ドルと伝えた。同社は今年2月にも、1億5000万ドルを調達していた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、AIが「なぜその答えを出したのか」が、作った人にもよく分かっていないという点にある。いまのAIは、膨大なデータから学んだ結果として答えを出すが、内部の計算はあまりに複雑で、ブラックボックス<span class="note">（＝中の仕組みが外からは見えず、どうしてその結果になったのかが分からない状態のこと）</span>と呼ばれる。解釈可能性<span class="note">（＝AIの内部で何が起きているのかを、人間が理解できるようにする研究の分野のこと）</span>の研究が進めば、AIの間違いや危険な振る舞いを見つけて直しやすくなる。AIが社会のさまざまな場面で使われるようになる中で、安全に使うための技術として期待が高まっている。発表は15日だった。</p>
+          </div>
+          <div class="meta"><a href="https://fortune.com/press-releases/goodfire-raises-200m-series-c-ai-interpretability-2026-12-15/" target="_blank" rel="noopener">Fortune（同社の発表）</a> ／ <a href="https://thenextweb.com/news/goodfire-200m-series-c-2-1b-valuation-interpretability" target="_blank" rel="noopener">The Next Web</a> ／ <a href="https://thebridge.jp/2026/12/goodfire-series-c" target="_blank" rel="noopener">THE BRIDGE</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ モバイルバッテリー</span>
+          <h3>シャオミ、巻き取り式のケーブルが付いた55Wのモバイルバッテリーを発売——1万mAh、3台を同時に充電</h3>
+          <p class="lead">中国のシャオミは、ケーブルを本体に巻き取って収納できる、容量1万mAhのモバイルバッテリーを発売した。Notebookcheckによると、中国では299元（約6500円）で、最大55Wの急速充電に対応する。本体から約70センチのUSB-Cケーブルを引き出して使え、ほかにUSB-CとUSB-Aの差し込み口もあり、3台の機器を同時に充電できる。gizmochinaによると、世界向けにも発売され、香港では369香港ドルで売られているが、日本での発売は、本稿の時点で発表されていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、モバイルバッテリーの「安全」と「便利さ」が、どちらも重視されるようになっているという点にある。モバイルバッテリー<span class="note">（＝スマホなどを外出先で充電するための、持ち運べる充電池のこと）</span>は、中の電池が発火する事故が相次ぎ、各国で安全の基準が厳しくなっている。ChargerLABによると、この製品は、中国の2026年の新しい国の基準の認証を受けている。巻き取り式のケーブル<span class="note">（＝使うときに引き出し、使い終わったら本体に巻き取って収納できるケーブルのこと）</span>は、ケーブルを別に持ち歩く手間が省け、絡まる心配もない。急速充電<span class="note">（＝大きな電力を流して、短い時間で充電する機能のこと。W（ワット）の数字が大きいほど速い）</span>の55Wは、ノートパソコンの充電にも使える水準だ。</p>
+          </div>
+          <div class="meta"><a href="https://www.gizmochina.com/2026/12/23/xiaomi-power-bank-10000-55w-launches-globally-with-2-3-foot-retractable-cable/" target="_blank" rel="noopener">gizmochina</a> ／ <a href="https://www.notebookcheck.net/Xiaomi-launches-safer-10-000mAh-power-bank-with-55W-fast-charging-and-retractable-cable.1421018.0.html" target="_blank" rel="noopener">Notebookcheck</a> ／ <a href="https://www.chargerlab.com/teardown-of-the-xiaomi-10000mah-55w-power-bank-with-retractable-cable/" target="_blank" rel="noopener">ChargerLAB</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ マウス</span>
+          <h3>ホイールが2つあるマウス「Thunderobot MR5」が中国で発売——静かなスイッチ、約4400円</h3>
+          <p class="lead">中国のパソコン周辺機器のブランドのThunderobot（雷神）は、スクロールのためのホイールを2つ備えたマウス「MR5」を中国で発売した。gizmochinaによると、価格は199元（約4400円）。800mAhの電池を内蔵し、クリックの音が静かなTTC製のマイクロスイッチを使っている。日本での発売は、本稿の時点で発表されていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ホイールが2つあると、縦だけでなく横の移動も楽になるという点にある。ふつうのマウスのホイールは、画面を上下に動かすためのものだ。親指の位置などにもう1つのホイールがあると、表計算のソフトや動画の編集のソフトで、画面を左右に動かす操作がしやすくなる。マイクロスイッチ<span class="note">（＝マウスのボタンの下にある、押されたことを感じ取る小さな部品のこと。押し心地や音、寿命を左右する）</span>を静かなものにすると、図書館や夜の家など、周りに気をつかう場所でも使いやすい。在宅の仕事が広がり、作業の効率を上げるマウスへの関心が高まっている。</p>
+          </div>
+          <div class="meta"><a href="https://www.gizmochina.com/2026/12/23/thunderobot-mr5-launches-with-dual-scroll-wheels-800mah-battery-and-ttc-silent-microswitches/" target="_blank" rel="noopener">gizmochina</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 中東</span>
+          <h3>トランプ氏、イスラエルの新首相と初会談——イランへの再攻撃は「近く実施する計画はない」</h3>
+          <p class="lead">米国のトランプ大統領は22日、イスラエルのアイゼンコット新首相と、フロリダ州の自身の邸宅「マールアラーゴ」で初めて会談した。AFPBB Newsによると、会談の後、トランプ氏はイランへの再攻撃について「近く実施する計画はない」と述べた。アイゼンコット首相は、イランに化学兵器の開発を許さないことで両首脳が一致したと明らかにした。会談の直前には、ネタニヤフ前首相が「新政権がイラン攻撃を中止した」と非難し、新首相の側が反論していた（12月23日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、イスラエルの政権が代わり、米国との関係やイランへの姿勢がどう変わるかが注目されているという点にある。イスラエルでは、長く首相を務めたネタニヤフ氏が退き、アイゼンコット政権が発足したばかりだ（12月12日既報）。米国は、イスラエルにとって最も重要な同盟国<span class="note">（＝互いに助け合う約束をしている国のこと）</span>で、軍事や外交の面で強く支えてきた。イランは、核開発などをめぐってイスラエルと激しく対立してきた。化学兵器<span class="note">（＝毒ガスなど、化学物質の毒性を使って人を殺したり傷つけたりする兵器のこと。国際的な条約で禁止されている）</span>に触れたことも含め、今後の中東の緊張がどうなるかが焦点となる。</p>
+          </div>
+          <div class="meta"><a href="https://www.afpbb.com/articles/-/3668798" target="_blank" rel="noopener">AFPBB News</a> ／ <a href="https://zaikei.co.jp/article/20261223/884066.html" target="_blank" rel="noopener">財経新聞</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ ウクライナ</span>
+          <h3>クリスマスの一時停戦の直前、ロシア軍の攻撃でウクライナの10人が死亡——停戦は24日から48時間の予定</h3>
+          <p class="lead">AFPBB Newsによると、ウクライナでは、クリスマスに合わせた一時停戦が始まる直前に、ロシア軍の攻撃で10人が死亡した。ロシアとウクライナは、12月24日から、31日から、来年1月6日からの、それぞれ48時間、一時的に戦闘を止めることで合意している（12月16日既報）。一方、財経新聞によると、トランプ政権は、ウクライナに戦争の後の安全の保障を約束するかどうかを考える前提として、欧州とロシアが新しい安全保障の枠組みで合意することを求めているという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、一時停戦で合意していても、停戦が始まるまでの間は戦闘が続いているという点にある。今回の停戦は、戦争を終わらせる和平の合意ではなく、期間を限った休戦<span class="note">（＝戦っている国どうしが、一時的に戦闘をやめること）</span>にすぎない。安全の保障<span class="note">（＝戦争が終わった後に、再び攻め込まれないよう、ほかの国が守る約束をすること）</span>は、ウクライナが和平の条件として強く求めているものだ。最初の停戦が守られるかどうかが、本格的な和平交渉につながるかを占う試金石となる。</p>
+          </div>
+          <div class="meta"><a href="https://www.afpbb.com/articles/-/3668823" target="_blank" rel="noopener">AFPBB News</a> ／ <a href="https://zaikei.co.jp/article/20261223/883803.html" target="_blank" rel="noopener">財経新聞</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ サッカー</span>
+          <h3>天皇杯準々決勝、ガンバ大阪が広島に1－0で勝って4強——準決勝は柏と、鹿島は横浜FCと対戦</h3>
+          <p class="lead">サッカーの天皇杯は23日、準々決勝の4試合が行われた（12月22日既報）。スポーツ報知によると、エディオンピースウイング広島でのサンフレッチェ広島との試合は、ガンバ大阪が前半9分にイッサム・ジェバリが決めた1点を守り切って1－0で勝ち、2大会ぶりの準決勝進出を決めた。SOCCER DIGEST Webによると、柏レイソルは町田ゼルビアに4点を奪って快勝し、鹿島アントラーズは清水エスパルスを2－0で下し、横浜FCは横浜F・マリノスに逆転で勝った。準決勝は27日に行われ、柏とガンバ大阪、鹿島と横浜FCが対戦する。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、天皇杯が、Jリーグのクラブだけでなく大学や社会人のチームも出場する、日本で最も歴史のあるサッカーの大会だという点にある。トーナメント<span class="note">（＝負けたら終わりの勝ち抜き戦のこと）</span>なので、1試合の結果がすべてを決める。ガンバ大阪は公式戦で4試合続けて1－0で勝っており、守りの堅さが光る。イタリアのサッカーでは、1－0の勝利を「ウノ・ゼロ」と呼び、守り勝つ美学の象徴とされる。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/44f605e87e9a06fc8784a674eeefe7085c75bf22" target="_blank" rel="noopener">スポーツ報知（Yahoo!ニュース）</a> ／ <a href="https://www.daily.co.jp/soccer/2026/12/23/0021166389.shtml" target="_blank" rel="noopener">デイリースポーツ</a> ／ <a href="https://news.yahoo.co.jp/articles/581945b38567dd9511cfcbfbafa856cc1aa4ee37" target="_blank" rel="noopener">SOCCER DIGEST Web（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ プロ野球</span>
+          <h3>ソフトバンクの栗原陵矢、3億1000万円増の4億5000万円で更改——2冠とMVPの活躍、変動制の5年契約</h3>
+          <p class="lead">Full-Countによると、プロ野球・ソフトバンクの栗原陵矢内野手が23日、契約を更改し、3億1000万円増の年俸4億5000万円（推定）でサインした。新たに、年俸が成績で変わる変動制の5年契約を結んだ。今季は2つのタイトルを取る2冠に輝き、MVPにも選ばれる活躍だった。栗原は「ファンの方に恩返し」をしたいと話したという。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、大きな活躍をした選手には、長い期間の契約で報いることが多いという点にある。複数年契約<span class="note">（＝1年ごとではなく、数年分の契約をまとめて結ぶこと）</span>は、選手にとっては将来の収入が安定し、球団にとっては主力の選手をほかの球団に取られにくくする効果がある。変動制<span class="note">（＝成績などに応じて、毎年の年俸が上がったり下がったりする仕組みのこと）</span>にすると、選手が活躍を続ける意欲を保ちやすい。MVP<span class="note">（＝最優秀選手。そのシーズンで最も活躍した選手に贈られる賞のこと）</span>は、リーグで最も価値のある選手として選ばれる、選手にとって最高の名誉の一つだ。3億円をこえる大幅な増額は、球団の高い評価を表している。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/b21b74f886bb185cc3d8637b176bbd39bb44ef0a" target="_blank" rel="noopener">Full-Count（Yahoo!ニュース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">オフの契約更改、埼玉の高校出身の若手2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>花咲徳栄出身のDeNA・井上朋也、170万円増の1100万円で更改——自己最多の22試合に出場、「充実した1年」</h3>
+          <p class="lead">花咲徳栄の出身で、プロ野球・DeNAの井上朋也内野手が、10月末に契約を更改し、170万円増の年俸1100万円（推定）でサインした。スポーツ報知によると、「充実した一年になりました」と話した。神奈川新聞によると、今季は自己最多の22試合に出場した。来季は、スタメンへの定着を目指す。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、高校から直接プロに入った選手が、一軍で活躍するまでには時間がかかることが多いという点にある。井上は、花咲徳栄で活躍し、高校から直接プロに進んだ。プロでは、まず二軍<span class="note">（＝一軍の公式戦に出る前に、試合経験を積み、力をつけるためのチームのこと）</span>で体づくりや技術を磨き、少しずつ一軍での出場の機会をつかんでいく。年俸は、一軍での成績が大きく反映されるため、出場の機会が増えたことが増額につながった。スタメン<span class="note">（＝スターティングメンバー。試合の最初から出場する選手のこと）</span>に定着できるかどうかが、来季の大きな目標になる。埼玉の高校の出身の選手たちの契約更改は、前号でも伝えた（12月23日既報）。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/7df8db6911069a7079cdfd6ab362386118c567c1" target="_blank" rel="noopener">スポーツ報知（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/412df695c22760eef7f3f048a841344f6d4486b2" target="_blank" rel="noopener">日刊スポーツ（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>昌平出身の楽天・吉野創士、契約更改で危機感——2021年のドラフト1位、「180度変えるぐらいの気持ちで」</h3>
+          <p class="lead">昌平の出身で、2021年のドラフト1位で楽天に入った吉野創士外野手が、このオフの契約更改で、来季への強い危機感を語った。ベースボールチャンネルによると、今季は一軍で打率が1割台にとどまり、「180度変えるぐらいの気持ちで」取り組むと話した。同じくベースボールチャンネルによると、吉野は8月に、打率.095と苦しんで一軍の登録を外れていた。更改の金額は、本稿の時点で確認できていない。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、ドラフト1位の選手でも、プロの世界で結果を出すのは簡単ではないという点にある。ドラフト1位<span class="note">（＝プロ野球のドラフト会議で、各球団が最初に指名する選手のこと。最も期待される選手が選ばれる）</span>の選手は、入団のときに大きな期待を背負う。デイリースポーツによると、吉野は入団のとき、契約金1億円（推定）で合意し、「球界を代表するバッターに」と目標を語っていた。昌平は、近年力をつけてきた埼玉の学校の一つだ。高校で活躍した選手でも、プロの投手の速い球や変化球に対応するには時間がかかる。来季が正念場となりそうだ。</p>
+          </div>
+          <div class="meta"><a href="https://www.baseballchannel.jp/npb/299961/" target="_blank" rel="noopener">ベースボールチャンネル（契約更改）</a> ／ <a href="https://www.baseballchannel.jp/npb/285632/" target="_blank" rel="noopener">ベースボールチャンネル（登録抹消）</a> ／ <a href="https://www.daily.co.jp/baseball/2021/11/18/0014851318.shtml" target="_blank" rel="noopener">デイリースポーツ（入団合意・2021年）</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
