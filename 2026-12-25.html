@@ -1,0 +1,610 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoshi's News</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Zen+Old+Mincho:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --panel-bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #eef0f3;
+  --ink: #1a1c20;
+  --ink-soft: #5b6068;
+  --ink-faint: #9aa0a8;
+  --shell: #f4f5f7;
+
+  --c-top: #ef3355;
+  --c-social: #00b3a4;
+  --c-polecon: #6d5bf0;
+  --c-scitech: #ff8a1e;
+  --c-business: #0091ff;
+  --c-sports: #26c281;
+  --c-startup: #ff4fa3;
+  --c-koshien: #c8860d;
+  --c-intl: #4b3f8f;
+  --c-gadget: #00bcd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114;
+    --panel-bg: #101114;
+    --card: #1a1c20;
+    --card-line: #2a2c31;
+    --ink: #f1f2f4;
+    --ink-soft: #b7bcc4;
+    --ink-faint: #767c86;
+    --shell: #1a1c20;
+    --c-top: #ff6b85;
+    --c-social: #3fd8c9;
+    --c-polecon: #9c8fff;
+    --c-scitech: #ffab5c;
+    --c-business: #4db2ff;
+    --c-sports: #5be0a6;
+    --c-startup: #ff85c2;
+    --c-koshien: #e8b34c;
+    --c-intl: #a89cf0;
+    --c-gadget: #4dd8ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --panel-bg: #101114;
+  --card: #1a1c20;
+  --card-line: #2a2c31;
+  --ink: #f1f2f4;
+  --ink-soft: #b7bcc4;
+  --ink-faint: #767c86;
+  --shell: #1a1c20;
+  --c-top: #ff6b85;
+  --c-social: #3fd8c9;
+  --c-polecon: #9c8fff;
+  --c-scitech: #ffab5c;
+  --c-business: #4db2ff;
+  --c-sports: #5be0a6;
+  --c-startup: #ff85c2;
+  --c-koshien: #e8b34c;
+  --c-intl: #a89cf0;
+  --c-gadget: #4dd8ea;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.7;
+  overscroll-behavior-y: none;
+}
+.serif { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.topbar { padding: 20px 20px 0; flex-shrink: 0; }
+.title-line { display: flex; align-items: center; gap: 8px; }
+.mascot { height: 50px; width: auto; flex-shrink: 0; border-radius: 8px; }
+.title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.title-row h1 {
+  font-family: "Baloo 2", "Zen Kaku Gothic New", sans-serif;
+  font-size: 48px; font-weight: 800; margin: 0; letter-spacing: 0.01em; line-height: 1;
+  -webkit-text-stroke: 2.4px #2b2013;
+  filter: drop-shadow(2px 3px 0 rgba(30,22,12,0.18));
+  background-image:
+    radial-gradient(circle at 22% 30%, #211709 0 7px, transparent 8px),
+    radial-gradient(circle at 68% 65%, #3a2b16 0 9px, transparent 10px),
+    radial-gradient(circle at 45% 88%, #241a0c 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 20%, #2e2211 0 6px, transparent 7px),
+    linear-gradient(135deg, #b8a06e, #967c4c 50%, #6f5a35);
+  background-size: 30px 30px, 41px 41px, 23px 23px, 35px 35px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.title-row .date { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; font-weight: 500; margin-top: 2px; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 3px; }
+.tab {
+  appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 10.5px; font-weight: 700;
+  color: var(--ink-faint);
+  padding: 7px 4px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color .2s ease, background .2s ease;
+}
+.tab .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px; background: currentColor; opacity: 0.45; vertical-align: middle;
+}
+.tab::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .2s ease;
+}
+.tab.active { color: var(--tab-color); background: color-mix(in srgb, var(--tab-color) 10%, transparent); }
+.tab.active .dot { opacity: 1; }
+.tab.active::after { background: var(--tab-color); }
+
+/* ---- Swipe viewport ---- */
+.viewport { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track {
+  display: flex;
+  height: 100%;
+  width: 1000%;
+  transition: transform .32s cubic-bezier(.22,.61,.36,1);
+  will-change: transform;
+}
+.panel {
+  width: 10%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px 56px;
+}
+
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.panel-head .chip { width: 8px; height: 26px; border-radius: 4px; background: var(--cat-color); flex-shrink: 0; }
+.panel-head h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 0.02em; color: var(--cat-color); }
+.panel-sub { font-size: 12px; color: var(--ink-faint); margin: 0 0 18px 18px; }
+
+.story {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 4px solid var(--cat-color);
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(20,20,30,0.05);
+}
+.story .kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: "Zen Old Mincho", serif; font-size: 11.5px; font-weight: 700;
+  color: var(--cat-color); margin-bottom: 9px;
+}
+.story h3 { font-size: 16px; font-weight: 700; line-height: 1.55; margin: 0 0 10px; }
+.story .lead { font-size: 14px; color: var(--ink); margin: 0 0 14px; line-height: 1.85; }
+
+.context {
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 12px;
+}
+.context-label {
+  display: block; font-size: 10.5px; font-weight: 700;
+  color: var(--cat-color); letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.context p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.8; }
+
+.note { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+.term-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--cat-color) 55%, transparent);
+  font-weight: 700;
+}
+
+.meta { font-size: 11px; color: var(--ink-faint); }
+.meta a { color: var(--cat-color); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent); font-weight: 700; }
+
+.closing {
+  margin: 6px 0 0; padding: 16px 18px;
+  background: color-mix(in srgb, var(--cat-color) 9%, var(--bg));
+  border-radius: 12px; font-size: 13px; color: var(--ink-soft); text-align: center;
+}
+.closing .label {
+  display: block; font-family: "Zen Old Mincho", serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--cat-color); margin-bottom: 8px;
+}
+.colophon { margin: 14px 0 8px; font-size: 10.5px; color: var(--ink-faint); line-height: 1.9; text-align: center; }
+
+@media (max-width: 420px) {
+  .topbar { padding: 16px 14px 0; }
+  .panel { padding: 16px 14px 48px; }
+  .title-row h1 { font-size: 38px; }
+  .mascot { height: 40px; }
+}
+</style>
+</head><body>
+
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="title-row">
+      <div class="title-line">
+        <img class="mascot" src="mascot.jpg" alt="オオサンショウウオのマスコット">
+        <h1>Yoshi's News</h1>
+      </div>
+      <span class="date">2026年12月25日（金）・第113号</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" id="tab-top" style="--tab-color:var(--c-top)" onclick="goTo(0)"><span class="dot"></span>トップ</button>
+      <button class="tab" id="tab-social" style="--tab-color:var(--c-social)" onclick="goTo(1)"><span class="dot"></span>社会</button>
+      <button class="tab" id="tab-polecon" style="--tab-color:var(--c-polecon)" onclick="goTo(2)"><span class="dot"></span>政治/経済</button>
+      <button class="tab" id="tab-scitech" style="--tab-color:var(--c-scitech)" onclick="goTo(3)"><span class="dot"></span>科学/テック</button>
+      <button class="tab" id="tab-business" style="--tab-color:var(--c-business)" onclick="goTo(4)"><span class="dot"></span>ビジネス</button>
+      <button class="tab" id="tab-startup" style="--tab-color:var(--c-startup)" onclick="goTo(5)"><span class="dot"></span>スタートアップ</button>
+      <button class="tab" id="tab-gadget" style="--tab-color:var(--c-gadget)" onclick="goTo(6)"><span class="dot"></span>ガジェット</button>
+      <button class="tab" id="tab-intl" style="--tab-color:var(--c-intl)" onclick="goTo(7)"><span class="dot"></span>海外</button>
+      <button class="tab" id="tab-sports" style="--tab-color:var(--c-sports)" onclick="goTo(8)"><span class="dot"></span>芸能/スポーツ</button>
+      <button class="tab" id="tab-koshien" style="--tab-color:var(--c-koshien)" onclick="goTo(9)"><span class="dot"></span>高校野球【埼玉】</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <section class="panel" id="panel-top" style="--cat-color:var(--c-top)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">トップニュース</h2></div>
+        <p class="panel-sub">今日いちばん知っておきたい2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 米中</span>
+          <h3>米中の貿易「休戦」、6か月延長で合意——期限は来年7月10日まで、半導体の規制法案が火種に</h3>
+          <p class="lead">米国と中国は、高い関税をかけ合う対立を一時的に止める貿易の「休戦」を、6か月延長することで合意した。NHKによると、ベセント財務長官とグリア通商代表が23日、共同の声明で明らかにした。CNNによると、休戦の期限は来年1月10日から7月10日まで延び、中国の商務省も合意を認めた。一方、中央日報は、米議会が可決した半導体の輸出規制を強める法案（12月23日既報）が、新たな火種になりうると伝えた。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、米中が「関税の応酬」をいったん止めて、話し合いの時間を確保しているという点にある。関税<span class="note">（＝外国から輸入する品物にかける税金のこと。高くすると輸入品の値段が上がり、相手の国の輸出に打撃を与える）</span>を互いに高くし合うと、両国の企業や消費者、さらに世界の経済に大きな影響が出る。BBCによると、今回の休戦は2025年10月の韓国・釜山での合意に基づくもので、もともと来年1月10日に期限を迎える予定だった。中国の商務省は、今月の米中首脳会談での「重要な合意」を受けたものだと説明している。ただ、米議会の半導体の法案はトランプ大統領の署名を待つ段階で、署名されれば中国が対抗措置をとる可能性もある。休戦が延びても、米中の緊張の種は消えていない。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261224de96602" target="_blank" rel="noopener">NHK</a> ／ <a href="https://news.yahoo.co.jp/articles/9839e85d971782b8f0dd3338d1c2cf9dc60ddeee" target="_blank" rel="noopener">CNN（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/a65b8db7df83e3bfa30543360199aa79d6d6fe83" target="_blank" rel="noopener">BBC News（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/a6e30dc5b54fe306735b08022beb48259bb73531" target="_blank" rel="noopener">中央日報（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ ウクライナ</span>
+          <h3>ロシアとウクライナ、48時間のクリスマス停戦が始まる——直前の攻撃の死者は少なくとも19人に</h3>
+          <p class="lead">ロシアとウクライナの、クリスマスに合わせた一時停戦が、日本時間の24日午前6時1分に始まった。東京新聞（共同通信）などによると、停戦は48時間で、26日午前6時1分まで続く予定だ。テレビ朝日によると、ロイター通信は、停戦の直前の22日夜から23日朝にかけてウクライナ各地で大規模な攻撃があり、少なくとも19人が死亡したと伝えた（本紙前号では、AFPBB Newsの報道として10人の死亡を伝えた）。NHKによると、ロシア側はウクライナによる300件をこえる停戦違反があったと主張しており、停戦が保たれるかが焦点となっている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、今回の停戦が戦争を終わらせる和平の合意ではなく、期間を限った一時的な休戦だという点にある。ロシアとウクライナは、クリスマスの24日からに続き、年末年始の31日から、ロシア正教<span class="note">（＝ロシアなどで広く信じられているキリスト教の一派のこと。クリスマスを1月7日に祝う）</span>のクリスマスに合わせた1月6日からも、それぞれ48時間の停戦を予定している（12月16日既報）。テレビ朝日によると、直前の攻撃では、ミサイル76発と無人機240機が使われたとされる。ABEMA TIMESによると、ゼレンスキー大統領は、停戦は全土に加えて黒海<span class="note">（＝ウクライナやロシア、トルコなどに囲まれた内海のこと。穀物の輸出などに使われる大事な海の道）</span>にも当てはめるべきだと述べ、ロシアが違反すれば同じように対応すると表明した。互いに「相手が違反した」と主張し合う中、短い停戦が本格的な和平の交渉につながるかは見通せない。</p>
+          </div>
+          <div class="meta"><a href="https://news.web.nhk/newsweb/na/nd-20261224de97212" target="_blank" rel="noopener">NHK</a> ／ <a href="https://www.tokyo-np.co.jp/article/536919" target="_blank" rel="noopener">東京新聞（共同通信）</a> ／ <a href="https://news.yahoo.co.jp/articles/dfc5a5485635804a962fd3df3e281038dac65b42" target="_blank" rel="noopener">テレビ朝日（Yahoo!ニュース）</a> ／ <a href="https://times.abema.tv/articles/-/10300152" target="_blank" rel="noopener">ABEMA TIMES</a></div>
+        </article>
+
+        <div class="closing">
+          <span class="label serif">編集後記</span>
+          メリークリスマス。ウクライナでは、短いながらもクリスマスの停戦が始まりました。米中も貿易の「休戦」を延ばし、世界のあちこちで「いったん手を止める」動きが見られた1日でした。ただ、どちらも根本の対立が解けたわけではありません。北海道・三陸沖の後発地震注意情報は、今日25日の22時で呼びかけの期間を終える予定ですが、日ごろの備えは続けていきましょう。
+        </div>
+        <div class="colophon">AIが検索結果をもとに要約・編集しています。詳細は各記事の出典リンクでご確認ください。<br>毎朝5時発行・次号は明日<br><a href="archive.html" style="color:inherit">過去の紙面はこちら</a></div>
+      </section>
+
+      <section class="panel" id="panel-social" style="--cat-color:var(--c-social)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">社会</h2></div>
+        <p class="panel-sub">くらしに関わるニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 鉄道</span>
+          <h3>京成押上線、脱線事故で24日も全線運休——25日か26日の運転再開を目指す、原因は台車の破損か</h3>
+          <p class="lead">23日に東京都墨田区で電車が脱線し、乗客5人がけがをした京成電鉄押上線は（12月24日既報）、24日も押上と青砥の間の全線で運転を見合わせた。テレビ朝日によると、京成電鉄は24日中の運転再開は難しいと判断し、25日か26日中の再開を目指すとしている。乗りものニュースによると、都営浅草線や京急線との直通運転も大幅に減っている。TBS NEWS DIGは、原因について台車の破損の可能性を伝えている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、脱線した車両を線路から取り除き、線路の安全を確かめないと、電車を走らせられないという点にある。脱線した車両はトンネルの近くで止まっており、TBS NEWS DIGによると、車両の撤去には時間がかかる見通しだ。台車<span class="note">（＝電車の車体の下にあって、車輪や車軸、ばねなどをまとめた部品のこと。車体を支え、線路の上を走らせる）</span>が壊れると、車輪が線路から外れやすくなる。TBS NEWS DIGによると、電車はトンネルの中で脱線し、そのまま約500メートルにわたって車輪を引きずりながら走った可能性がある。運輸安全委員会<span class="note">（＝鉄道や航空機、船の事故の原因を調べ、再発を防ぐための提言をする国の機関のこと）</span>が原因を調べている。押上線は都心と成田空港や羽田空港を結ぶ電車も走る路線で、年末の帰省や旅行への影響が心配される。</p>
+          </div>
+          <div class="meta"><a href="https://news.ksb.co.jp/ann/article/17162186" target="_blank" rel="noopener">テレビ朝日（KSB）</a> ／ <a href="https://trafficnews.jp/post/740338" target="_blank" rel="noopener">乗りものニュース</a> ／ <a href="https://news.yahoo.co.jp/articles/9e61006438364ae4ea86c16d2e84991378a77bcc" target="_blank" rel="noopener">TBS NEWS DIG（Yahoo!ニュース）</a> ／ <a href="https://news.yahoo.co.jp/articles/041311d861d3abb683c249fc7f2a269c02161b4d" target="_blank" rel="noopener">TBS NEWS DIG（news23、Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 子ども</span>
+          <h3>子どもを性暴力から守る「日本版DBS」、今日25日から始まる——確認のシステムは作り直しで当面は書面で</h3>
+          <p class="lead">子どもと接する仕事をする人に性犯罪の前科がないかを確かめる「日本版DBS」の制度が、今日25日から始まる。柏市などによると、根拠となるこども性暴力防止法は2024年6月に成立し、学校や認可保育所などに確認が義務づけられる。ただ、毎日新聞によると、こども家庭庁は、確認のためのシステムに弱点が見つかったため作り直すことにし、当面は新しく働く人だけを対象に、書面で手続きをする。TBSによると、新しいシステムの導入は2028年4月ごろの予定だ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、子どもへの性暴力を防ぐために、過去の犯罪の記録を確かめる仕組みを、英国にならって作ったという点にある。DBS<span class="note">（＝英国の「前歴開示・前歴者就業制限機構」の略。子どもに関わる仕事に就く人の犯罪歴を確認する仕組みのこと）</span>は、英国の制度の名前からとられている。学校や保育所などは確認が義務だが、ビジネスロイヤーズによると、学習塾やスポーツクラブなどの民間の事業者は、国の認定<span class="note">（＝国が定めた基準を満たしていると、正式に認めること）</span>を受けた場合に対象になる。すでに働いている人は、施行から3年以内に確認する。犯罪歴は、とても慎重に扱うべき個人情報のため、目的以外に使ったり漏らしたりすると罰則がある。システムの遅れで、制度の効果が十分に出るまでには時間がかかりそうだ。</p>
+          </div>
+          <div class="meta"><a href="https://news.yahoo.co.jp/articles/be713f8a6274534f6e573e4eccbf2607653c59c3" target="_blank" rel="noopener">毎日新聞（Yahoo!ニュース）</a> ／ <a href="https://news.infoseek.co.jp/article/tbs_3123377/" target="_blank" rel="noopener">TBS NEWS DIG（Infoseek）</a> ／ <a href="https://www.city.kashiwa.lg.jp/kodomoseisaku/koseibouhou.html" target="_blank" rel="noopener">柏市</a> ／ <a href="https://www.businesslawyers.jp/articles/1603" target="_blank" rel="noopener">BUSINESS LAWYERS</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-polecon" style="--cat-color:var(--c-polecon)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">政治／経済</h2></div>
+        <p class="panel-sub">政治・経済の動き2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 市場</span>
+          <h3>日経平均419円高の6万615円、3日ぶりに上昇——米国の株高を受けて幅広い銘柄が買われる</h3>
+          <p class="lead">24日の東京株式市場で、日経平均株価は3日ぶりに上がり、前日比418円76銭高の6万615円39銭で取引を終えた。株探によると、前日の米国の株高を受けて幅広い銘柄が買われ、一時は6万1000円台に乗せる場面もあった。東京証券取引所の33の業種のうち、28の業種が値上がりした。ダイヤモンド・ザイによると、トヨタ自動車との提携の交渉が報じられた（12月24日既報）日産自動車の株にも注目が集まった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、日本の株価が、前の日の米国の株式市場の動きに大きく左右されるという点にある。日本の市場が開く朝の時点で、米国の市場はすでに取引を終えており、その結果が日本の投資家の判断の材料になる。日経平均は、米国の半導体の株安などを受けて、2日続けて下がっていた（12月24日既報）。業種<span class="note">（＝鉄鋼、電気機器、銀行など、会社を事業の種類ごとに分けたグループのこと。東証では33に分けている）</span>の多くが上がったことは、一部の銘柄だけでなく、市場全体に買いが広がったことを表す。年末に向けて取引が少なくなる中でも、米国の動きへの反応は大きい。</p>
+          </div>
+          <div class="meta"><a href="https://kabutan.jp/news/marketnews/?b=n202612241033" target="_blank" rel="noopener">株探</a> ／ <a href="https://news.yahoo.co.jp/articles/f2fab6f857249ba202fd5e9dc2b126843bcbe81e" target="_blank" rel="noopener">ダイヤモンド・ザイ（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 予算</span>
+          <h3>来年度予算案、今日25日に閣議決定へ——過去最大の151.7兆円、新たな国債は39.5兆円</h3>
+          <p class="lead">政府は今日25日、来年度（2027年度）の予算案を閣議で決める予定だ。日本経済新聞によると、一般会計の総額は過去最大の151兆7000億円程度で、新たに発行する国債は39兆5000億円とする（12月24日既報）。高市首相は24日、首相官邸で開かれた政府と与党の政策懇談会に出席した。予算案は、年明けの通常国会で審議される。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、予算案が閣議で決まった後、国会で審議されて初めて成立するという点にある。閣議決定<span class="note">（＝首相とすべての大臣が集まる会議（閣議）で、政府としての方針を正式に決めること）</span>された予算案は、年明けに始まる通常国会<span class="note">（＝毎年1月に召集され、150日間開かれる国会のこと。主に翌年度の予算を審議する）</span>に出され、衆議院と参議院で審議される。予算は衆議院の議決が優先されるため、与党が衆議院で多数を持っていれば、年度が始まる4月までに成立するのがふつうだ。今回の予算案には、食料品の消費減税や防衛費の増加などが盛り込まれた。国債<span class="note">（＝国が足りないお金を借りるために発行する債券のこと。国の借金にあたる）</span>の発行が大きく増えることについて、国会での議論が注目される。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOUA227OZ0S6A221C2000000/" target="_blank" rel="noopener">日本経済新聞</a> ／ <a href="https://www.gov-online.go.jp/press_conferences/prime_minister/202612/video-328809.html" target="_blank" rel="noopener">政府広報オンライン（政府与党政策懇談会）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-scitech" style="--cat-color:var(--c-scitech)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">科学／テック</h2></div>
+        <p class="panel-sub">研究・技術のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ 材料</span>
+          <h3>次世代の磁気メモリへ、反強磁性体の「磁気の形」を界面で設計する方法を実証——東京大学などの研究グループ</h3>
+          <p class="lead">東京大学の中辻知教授らと大阪大学の近藤浩太准教授らの研究グループは、反強磁性体の磁気の構造を、ほかの物質との境目（界面）を使って設計できることを実験と理論で示したと発表した。科学技術振興機構（JST）によると、反強磁性体のマンガンとスズの化合物と、重い金属のタングステンを重ねた薄い膜を調べた。その結果、磁気の向きにねじれを生む「界面ジャロシンスキー・守谷相互作用」があることを実験で明らかにした。この働きによって、磁気の情報を高速に書きかえるのに必要な「磁壁」が安定して存在することも分かった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、今のパソコンやスマホのメモリより、速くて電気を使わない新しいメモリが求められているという点にある。反強磁性体<span class="note">（＝物質の中の小さな磁石が、隣どうしで逆向きにそろっていて、全体としては磁石の性質が外に出にくい物質のこと）</span>は、外の磁場の影響を受けにくく、情報を非常に速く書きかえられる可能性があるため、次世代の磁気メモリ<span class="note">（＝磁石の向きで0と1の情報を記録するメモリのこと。電源を切っても情報が消えない）</span>の材料として期待されている。磁壁<span class="note">（＝磁石の向きがそろった領域どうしの境目のこと。これを動かすことで情報を書きかえる）</span>を思いどおりに作ったり動かしたりできれば、メモリの性能を大きく高められる。今回の成果は、物質を重ねる「界面」の工夫で、その磁気の形を設計できることを示した。AIの普及で増え続けるデータを、少ない電力で扱う技術につながると期待される。</p>
+          </div>
+          <div class="meta"><a href="https://www.jst.go.jp/pr/announce/20261222/index.html" target="_blank" rel="noopener">科学技術振興機構（JST）</a> ／ <a href="https://www.s.u-tokyo.ac.jp/ja/press/y2026/" target="_blank" rel="noopener">東京大学 大学院理学系研究科</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 科学界</span>
+          <h3>英科学誌ネイチャー、「2026年の科学に影響を与えた10人」を発表——AIの巨大企業に挑んだ数学者らを選出</h3>
+          <p class="lead">英国の科学誌ネイチャーは8日、2026年の科学に大きな影響を与えた10人を選ぶ「Nature’s 10」を発表した。ネイチャー・アジアによると、編集者たちが選んだもので、AIの巨大企業に立ち向かった数学者や、命を救うために取り組む氷河の科学者、最も治療が難しいがんの一つに挑む腫瘍の専門医らが含まれる。編集者のブレンダン・マーハー氏は、今年の大きな話題の中から10人だけを選ぶのは難しかったと述べた。10人の全員の名前は、ネイチャーのウェブサイトで紹介されている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、科学の1年を「人」を通して振り返る、ネイチャーの年末恒例の企画だという点にある。ネイチャー<span class="note">（＝1869年に英国で創刊された、世界で最も権威のある科学の学術誌の一つのこと）</span>は、毎年12月に、その年の科学に影響を与えた人物を10人選んで発表している。選ばれるのは、大発見をした研究者だけでなく、科学と社会の関わりで重要な役割を果たした人も含まれる。今年の顔ぶれに、AIの巨大企業に挑んだ数学者が入ったことは、AIが科学の研究の進め方を大きく変えつつあることを映している。氷河<span class="note">（＝高い山や寒い地域で、長い年月をかけて積もった雪が氷になり、ゆっくり流れ下るもののこと）</span>の崩落などの自然災害への対応も、気候の変化の中で科学に求められる大きな役割になっている。</p>
+          </div>
+          <div class="meta"><a href="https://www.natureasia.com/ja-jp/research/highlight/15674" target="_blank" rel="noopener">ネイチャー・アジア</a> ／ <a href="https://www.natureasia.com/en/info/press-releases/detail/9497" target="_blank" rel="noopener">ネイチャー・アジア（プレスリリース）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-business" style="--cat-color:var(--c-business)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ビジネス</h2></div>
+        <p class="panel-sub">企業・産業のニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ M&A</span>
+          <h3>「食べログ」のカカクコムの買収、LINEヤフー陣営が1株3900円程度に引き上げへ——EQTの案を上回る</h3>
+          <p class="lead">「価格.com」や「食べログ」を運営するカカクコムの買収をめぐり、米投資ファンドのベインキャピタルと組むLINEヤフーの陣営は、TOBの想定の価格を1株3900円程度に引き上げる方針だ。日本経済新聞によると、欧州系の投資会社EQTが実施中のTOBの価格を上回る水準となる。日本経済新聞はまた、大株主の投資ファンドのオアシス・マネジメントが、LINEヤフー陣営のTOBに保有する株を売る契約を、あらためて結んだと伝えた。LINEヤフー陣営は、遅くとも来年1月15日までにTOBを始めるよう努めるとしている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、1つの会社を、2つの陣営が値段を競い合って買おうとしているという点にある。TOB<span class="note">（＝株式公開買い付け。買いたい会社の株を、期間と価格を示して、市場の外で株主から直接買い集めること）</span>では、より高い価格を示した方が、株主に株を売ってもらいやすくなる。カカクコムは、今月11日にLINEヤフー陣営の提案の検討を打ち切り、株主にEQTのTOBに応じるよう勧めていた。そこにLINEヤフー陣営が価格を上げて対抗した形だ。飲食店の口コミのデータは、AIの時代に価値が高まると見られており、両陣営が激しく争う理由になっている。大株主のKDDIの対応も焦点となる。</p>
+          </div>
+          <div class="meta"><a href="https://www.nikkei.com/article/DGXZQOUC23C7Y0T21C26A2000000/" target="_blank" rel="noopener">日本経済新聞（3900円程度に）</a> ／ <a href="https://www.nikkei.com/article/DGXZQOUC2487Y0U6A221C2000000/" target="_blank" rel="noopener">日本経済新聞（オアシスの再契約）</a> ／ <a href="https://news.yahoo.co.jp/articles/f2fab6f857249ba202fd5e9dc2b126843bcbe81e" target="_blank" rel="noopener">ダイヤモンド・ザイ（Yahoo!ニュース）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 小売り</span>
+          <h3>セブン－イレブン、今日25日にカンボジアから撤退——タイとの紛争をきっかけに、タイ製品の不買運動が広がる</h3>
+          <p class="lead">カンボジアのセブン－イレブンが、今日25日で営業を終える。AFPBB Newsによると、タイとの紛争をきっかけに、カンボジアでタイの製品の不買運動が広がったことが影響した。タイの英字紙ネーションによると、カンボジアで事業を運営していたタイの小売り大手CPオールが、最後まで残っていた店を閉じる。CPオールは、首都プノンペンにある2つの卸売り店「マクロ」への出資を通じて、現地での事業は続けるとしている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、国どうしの対立が、企業の商売に直接打撃を与えることがあるという点にある。タイとカンボジアは国境をめぐって対立し、2025年7月には武力の衝突に発展した。その後、カンボジアでは、タイの企業や製品を買わない不買運動<span class="note">（＝特定の国や企業の商品を、抗議の意味を込めて買わないようにする運動のこと。ボイコットとも呼ばれる）</span>が広がった。日本でもおなじみのセブン－イレブンだが、海外の店は、その国の企業がフランチャイズ<span class="note">（＝本部から看板や商品、経営のノウハウを借りて、地元の企業が店を運営する仕組みのこと）</span>の契約で運営していることが多い。カンボジアでは、タイ企業のCPオールが運営していたため、不買運動の対象になった。国境が閉じられ、商品の供給も難しくなっていた。</p>
+          </div>
+          <div class="meta"><a href="https://afpbb.com/articles/-/3669025" target="_blank" rel="noopener">AFPBB News</a> ／ <a href="https://www.nationthailand.com/business/40073899" target="_blank" rel="noopener">Nation Thailand</a> ／ <a href="https://cambodiainvestmentreview.com/2026/11/25/cp-all-to-exit-7-eleven-business-in-cambodia-amid-consumer-boycott-of-thai-brands/" target="_blank" rel="noopener">Cambodia Investment Review</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-startup" style="--cat-color:var(--c-startup)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">スタートアップ</h2></div>
+        <p class="panel-sub">資金調達・注目トピック2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ スポーツ</span>
+          <h3>タイガー・ウッズ氏らのTMRWスポーツ、評価額12億ドルに——室内ゴルフリーグ「TGL」の運営会社</h3>
+          <p class="lead">ゴルフのタイガー・ウッズ氏とロリー・マキロイ氏らが立ち上げた米国のTMRWスポーツは、シリーズBの資金調達を終え、企業の価値の評価額が12億ドル（約1900億円）になった。The Wrapによると、評価額は2024年6月の調達のときの2倍をこえる。報道によると、米国のベンチャーキャピタルのベッセマー・ベンチャー・パートナーズなどが調達を主導した。同社は調達額を明らかにしていないが、業界の関係者は1億1000万ドルだったとしている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、テクノロジーを使った「新しいスポーツの見せ方」に、投資家の期待が集まっているという点にある。TMRWスポーツが運営するTGLは、大きな室内の施設で、ゴルフのシミュレーター<span class="note">（＝画面に映したコースに向かって打ち、ボールの飛び方をコンピューターで計算して再現する装置のこと）</span>と本物のグリーンを組み合わせて試合をするリーグだ。夜の短い時間でテレビ中継しやすく、新しいファンを呼び込む狙いがある。評価額<span class="note">（＝投資家が、その会社にどれだけの価値があると見積もったかを示す金額のこと）</span>が10億ドルをこえる未上場の企業は「ユニコーン」と呼ばれる。報道によると、同社はゴルフ以外のスポーツにも事業を広げる計画だという。</p>
+          </div>
+          <div class="meta"><a href="https://www.thewrap.com/culture-lifestyle/sports/tiger-woods-rory-mcilroy-tmrw-sports-valuation/" target="_blank" rel="noopener">The Wrap</a> ／ <a href="https://frontofficesports.com/article/tgl-parent-tiger-woods-mcilroy-tops-1-2b-valuation/" target="_blank" rel="noopener">Front Office Sports</a> ／ <a href="https://dealroom.co/news/183674-woods-and-mcilroy-s-tmrw-sports-hits-1-2b-valuation/" target="_blank" rel="noopener">dealroom</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 行政DX</span>
+          <h3>官公庁のDXを支えるアカンパニーテクノロジーズ、融資枠を含め1.5億円を調達——受注は前の年の約3.5倍</h3>
+          <p class="lead">官公庁のデジタル化を支援するアカンパニーテクノロジーズは24日、みずほ銀行と西武信用金庫から、融資の枠を含めて総額1億5000万円を調達したと発表した。PR TIMESによると、受注の額が前の年の同じ時期の約3.5倍に増えており、受注の拡大に伴う運転資金を確保するのが目的だ。トレマガによると、調達した資金は官公庁のDXの事業に生かす。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、スタートアップの資金調達には、株を渡す方法だけでなく、お金を借りる方法もあるという点にある。銀行などからの融資<span class="note">（＝お金を貸すこと。借りた側は、利息をつけて返す必要がある）</span>は、株を渡さないため、経営者が会社の主導権を保ったまま資金を得られる。融資枠<span class="note">（＝決められた上限の金額まで、必要なときに借りられるようにしておく約束のこと）</span>があると、急な支出にも対応しやすい。運転資金<span class="note">（＝仕事を進めるために、売り上げが入るまでの間に必要になる、人件費や仕入れなどのお金のこと）</span>は、受注が増えるほど多く必要になる。官公庁のDX<span class="note">（＝デジタル・トランスフォーメーション。デジタルの技術を使って、仕事の進め方やサービスを大きく変えること）</span>は、行政の手続きを便利にするために国を挙げて進められている分野だ。</p>
+          </div>
+          <div class="meta"><a href="https://prtimes.com/main/html/rd/p/000000006.000105748.html" target="_blank" rel="noopener">PR TIMES</a> ／ <a href="https://news.toremaga.com/economy/finance/4427860.html" target="_blank" rel="noopener">トレマガ</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-gadget" style="--cat-color:var(--c-gadget)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">ガジェット</h2></div>
+        <p class="panel-sub">新製品2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ オーディオ</span>
+          <h3>FIIOのスティック型のアンプ「KA11 Type-C」に新色の赤——今日25日発売、5390円前後</h3>
+          <p class="lead">オーディオ機器のFIIOのスティック型のDAC内蔵ヘッドホンアンプ「KA11 Type-C」に、新しい色のレッドが加わり、今日25日に発売される。国内の販売元のエミライによると、すでに出ているブラックとシルバーに続く3つ目の色で、市場での予想価格は税込み5390円前後。重さ約8.5グラムの小さな本体に、シーラス・ロジック製のDACチップ「CS43131」を積んでいる。初代のモデルは、2024年2月に発売された。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、スマホにイヤホンの差し込み口がなくなったことで、こうした小さな機器の需要が生まれたという点にある。最近のスマホの多くは、有線のイヤホンを差す穴をなくしている。KA11のようなスティック型の機器を、スマホのUSB-Cの端子につなげば、手持ちの有線のイヤホンで音楽を楽しめる。DAC<span class="note">（＝デジタルの音のデータを、イヤホンで聞けるアナログの信号に変える部品のこと。音の質を大きく左右する）</span>の性能が良いと、細かい音まで再現できる。ヘッドホンアンプ<span class="note">（＝イヤホンやヘッドホンを鳴らすために、音の信号を強める機器のこと）</span>も内蔵しており、スマホに直接つなぐより、力強い音になりやすい。手頃な価格で音質を上げられる入門の機器として人気がある。</p>
+          </div>
+          <div class="meta"><a href="https://kajetblog.com/fiio-ka11-type-c-red/" target="_blank" rel="noopener">kajetblog</a> ／ <a href="https://mychooz.com/en/news/fiio-ka11-275560" target="_blank" rel="noopener">mychooz</a> ／ <a href="https://av.watch.impress.co.jp/docs/news/1569302.html" target="_blank" rel="noopener">AV Watch（初代の発売）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ マウス</span>
+          <h3>LAMZUの軽量ゲーミングマウス「Maya X V2」「Maya S V2」が国内発売——有線でも無線でも1秒8000回の高速通信</h3>
+          <p class="lead">ゲーミングマウスのブランドLAMZUの「Maya X V2」と「Maya S V2」が、24日から国内で順次発売された。saiganakによると、市場での想定価格はどちらも税込み2万2000円で、正規の取扱店とAmazonで売られる。有線と無線のどちらでも、最大で1秒間に8000回、マウスの位置をパソコンに伝えられる。ASCIIによると、重さは45〜47グラムと非常に軽い。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、対戦ゲームでは、マウスのわずかな反応の速さや軽さが勝敗を左右することがあるという点にある。ポーリングレート<span class="note">（＝マウスが1秒間に何回、パソコンに位置の情報を送るかを表す数字のこと。数字が大きいほど、動きが細かく速く伝わる）</span>が8000ヘルツだと、一般的なマウスの1000ヘルツの8倍の細かさで動きが伝わる。saiganakによると、前のモデルは有線でつないだときに1000ヘルツまでだった。重さが50グラムを切るマウスは、素早く狙いを合わせやすく、長く遊んでも疲れにくい。無線<span class="note">（＝ケーブルを使わず、電波でパソコンとつなぐこと）</span>でも有線と同じ速さが出せるようになり、ケーブルのわずらわしさがない無線のマウスが主流になりつつある。</p>
+          </div>
+          <div class="meta"><a href="https://saiganak.com/ja/product/lamzu-maya-x-v2-maya-s-v2/" target="_blank" rel="noopener">saiganak</a> ／ <a href="https://ascii.jp/en/elem/000/004/462/4462624/" target="_blank" rel="noopener">ASCII</a> ／ <a href="https://www.gdm.or.jp/pressrelease/2026/1218/665767" target="_blank" rel="noopener">GDM（HID-Labs）</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-intl" style="--cat-color:var(--c-intl)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">海外</h2></div>
+        <p class="panel-sub">国際ニュース2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ ペルー</span>
+          <h3>ペルー南部で大規模な土砂崩れ、少なくとも23人が死亡——観測史上最強のエルニーニョ現象による大雨か</h3>
+          <p class="lead">南米ペルー南部のプーノ県で22日夜、大規模な土砂崩れが起き、少なくとも23人が死亡、47人がけがをした。コリア・タイムズ（ロイター通信）などによると、土砂は幹線道路のインターオセアニック・ハイウェイの一部をふさぎ、行方不明の人の捜索が続いている。その1週間前にも、ペルーのワンカベリカ県で、大雨による土砂崩れで少なくとも25人が死亡していた。報道によると、相次ぐ大雨は、記録が始まった1950年以降で最も強いエルニーニョ現象と結びつけられている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、エルニーニョ現象が起きると、ペルーなど南米の太平洋側で大雨が降りやすくなるという点にある。エルニーニョ現象<span class="note">（＝南米ペルー沖の太平洋の海面の水温が、平年より高くなる現象のこと）</span>は、日本の冬を暖かくする原因の一つにもなっている（12月23日既報）。ペルー沖の海が温まると、ふだんは雨の少ない地域にも、大量の雨雲が発生する。山の多いペルーでは、大雨で地盤がゆるみ、土砂崩れ<span class="note">（＝大雨や地震などで、山や崖の土や岩が一気に崩れ落ちること）</span>が起きやすくなる。ペルーの政府は、エルニーニョの影響に対応するため、国の全体に非常事態を宣言している。死者の数は、さらに増えるおそれがある。</p>
+          </div>
+          <div class="meta"><a href="https://www.koreatimes.co.kr/world/20261223/latest-landslide-in-southern-peru-kills-at-least-23-people" target="_blank" rel="noopener">The Korea Times</a> ／ <a href="https://www.devdiscourse.com/article/international/4024691-landslide-in-southern-peru-kills-at-least-23-people" target="_blank" rel="noopener">Devdiscourse</a> ／ <a href="https://www.aljazeera.com/news/2026/12/17/landslide-in-perus-andean-region-kills-at-least-13" target="_blank" rel="noopener">Al Jazeera（ワンカベリカ）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 国連</span>
+          <h3>国連の暫定の事務総長にポラード事務次長、安保理が全会一致で推薦——国連のトップに初めて女性</h3>
+          <p class="lead">国連の安全保障理事会は21日、キャサリン・ポラード事務次長を、暫定の事務総長として国連総会に推薦する決議を全会一致で採択した（12月23日既報）。ABEMA TIMESによると、任期は来年1月1日から2月末までで、今後、国連総会で正式に任命される。タイムズ・オブ・イスラエルによると、ポラード氏が就けば、国連を率いる初めての女性となる。年内に後任を選べないまま、グテーレス事務総長が12月31日で任期を終えることになった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、本来の後任選びが難航したため、つなぎ役を置くことになったという点にある。事務総長<span class="note">（＝国連の事務局のトップで、世界の紛争の仲介などにあたる国連の顔となる役職のこと）</span>は、安保理が候補を推薦し、国連総会が任命する。安保理の常任理事国が拒否権<span class="note">（＝1か国でも反対すれば、決定を止めることができる権利のこと）</span>を持つため、大国の意見が分かれると後任が決まらない。アナドル通信によると、ポラード氏は南米ガイアナの出身で、1989年に国連開発計画で国連でのキャリアを始め、2019年から管理部門を担当する事務次長を務めてきた。暫定の期間は日常の業務に集中し、大きな方針の決定は控えるとみられる。</p>
+          </div>
+          <div class="meta"><a href="https://times.abema.tv/articles/-/10299689" target="_blank" rel="noopener">ABEMA TIMES</a> ／ <a href="https://www.timesofisrael.com/security-council-taps-senior-un-official-catherine-pollard-as-caretaker-secretary-general/" target="_blank" rel="noopener">The Times of Israel</a> ／ <a href="https://aa.com.tr/en/world/profile-who-is-catherine-pollard-the-proposed-caretaker-un-chief/4167236" target="_blank" rel="noopener">Anadolu Agency</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-sports" style="--cat-color:var(--c-sports)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">芸能／スポーツ</h2></div>
+        <p class="panel-sub">厳選2件</p>
+
+        <article class="story">
+          <span class="kicker">01 ／ フィギュア</span>
+          <h3>全日本フィギュア、今日25日に女子と男子のショートプログラム——日本一と世界選手権の代表をかけた戦いが始まる</h3>
+          <p class="lead">フィギュアスケートの日本一を決める全日本選手権は、大阪府門真市で、今日25日から競技が始まる（12月22日既報）。日本スケート連盟の公式の結果のページによると、25日は午後0時半から女子のショートプログラム、午後5時から男子のショートプログラムが行われる。26日にはアイスダンスのリズムダンスとペアのショートプログラムが予定されている。女子の表彰式は26日、男子とアイスダンス、ペアの表彰式は27日の予定だ。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、全日本選手権が、国内の日本一を決めるだけでなく、世界選手権などの代表を選ぶ大事な大会だという点にある。ショートプログラム<span class="note">（＝ジャンプやスピンなど、決められた要素を盛り込んで、約2分40秒で演じる短い演技のこと）</span>で上位に入らないと、後半のフリーで逆転するのは難しくなる。日本の女子は、GPファイナルで表彰台を独占するなど、世界でもトップクラスの層の厚さを誇り、代表争いは激しい。リズムダンス<span class="note">（＝アイスダンスの前半の種目。決められたリズムの音楽に合わせて、2人で踊るように滑る）</span>は、男女2人で滑るアイスダンスの最初の種目だ。年の瀬の熱戦に注目が集まる。</p>
+          </div>
+          <div class="meta"><a href="https://www.jsfresults.com/National/2026-2027/fs_j/nationalsenior/index.htm" target="_blank" rel="noopener">日本スケート連盟（公式リザルト）</a> ／ <a href="https://figureskatejapan.com/competition/japan-nationals2026.html" target="_blank" rel="noopener">figureskatejapan.com</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02 ／ 競輪</span>
+          <h3>競輪、24日の全レースが中止・順延——システム障害で公式サイトにもつながらず</h3>
+          <p class="lead">競輪は、24日に予定されていたすべてのレースを中止や順延にした。ライブドアニュースによると、システムの障害が起きたことが理由で、競輪の公式サイトにもアクセスできない状態になった。予定されていたイベントも中止になった。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、競輪のような公営競技が、車券を売ったり払い戻したりする大きなコンピューターのシステムに支えられているという点にある。競輪<span class="note">（＝自転車で競走し、観客がその順位を予想して車券を買う公営競技のこと）</span>は、全国の競輪場やネットで車券が売られ、そのお金のやりとりをシステムで管理している。システム障害<span class="note">（＝コンピューターの仕組みが故障したり、うまく動かなくなったりすること）</span>が起きると、正しく車券を売ったり払い戻したりできなくなるため、レースそのものを行えなくなる。公営競技<span class="note">（＝国や自治体が主催し、売り上げの一部を公共の事業に役立てるレースのこと。競馬、競輪、競艇、オートレースがある）</span>の売り上げは、地域の財源にもなっている。年末の大きな開催を前に、早い復旧が求められる。</p>
+          </div>
+          <div class="meta"><a href="https://news.livedoor.com/article/detail/33140987/" target="_blank" rel="noopener">ライブドアニュース</a></div>
+        </article>
+      </section>
+
+      <section class="panel" id="panel-koshien" style="--cat-color:var(--c-koshien)">
+        <div class="panel-head"><span class="chip"></span><h2 class="serif">高校野球【埼玉】</h2></div>
+        <p class="panel-sub">冬の練習と年明けの日程2件</p>
+
+        <article class="story">
+          <span class="kicker">01</span>
+          <h3>球児たちの「冬」はこう過ごす——夜の練習を禁じ、足袋で走る花咲徳栄の冬の取り組み</h3>
+          <p class="lead">高校野球は今、試合のない冬の期間にあたり、各校は来年の春と夏に向けて体づくりに励んでいる。高校野球の練習を紹介するサイト「Timely!」の過去の取材記事によると、花咲徳栄は、12月の期間は夜の練習を禁止している。また、冬の間だけ、足袋を履いて行う練習を取り入れているという。同じ記事では、投手陣は一冬で球の速さが5〜7キロ上がるという指導の方針も紹介されている。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、高校野球の冬が、試合ができない代わりに、体を大きく強くする大事な時期だという点にある。高校野球では、12月から翌年3月上旬まで、ほかの学校との試合が禁止されている（12月14日既報）。この期間に、走り込みや筋力トレーニング<span class="note">（＝筋肉に負荷をかけて、筋肉を太く強くするための運動のこと）</span>で土台を作ることが、春からの成長につながる。足袋<span class="note">（＝親指とほかの指が分かれた、日本の伝統的な履物のこと。足の指をしっかり使う感覚を養える）</span>での練習は、足の指で地面をつかむ力を鍛え、体のバランスを良くするねらいがあるとされる。夜の練習を控えるのは、体を休めることも大切にする考え方だ。花咲徳栄は、2017年の夏の甲子園で埼玉県勢として初めて全国制覇を果たした（12月21日既報）。</p>
+          </div>
+          <div class="meta"><a href="https://timely-web.jp/article/2004/" target="_blank" rel="noopener">Timely!（花咲徳栄のオフ期間の練習）</a> ／ <a href="https://timely-web.jp/article/4793/" target="_blank" rel="noopener">Timely!（花咲徳栄のトレーニング）</a></div>
+        </article>
+
+        <article class="story">
+          <span class="kicker">02</span>
+          <h3>年明けの高校野球の主な日程——1月29日にセンバツ出場校の決定、3月19日開幕</h3>
+          <p class="lead">年明けの高校野球の主な日程を改めてまとめる。日本高野連によると、来春の第99回選抜高校野球大会の出場校を決める選考委員会は1月29日、組み合わせ抽選会は3月5日に開かれ、大会は3月19日から13日間、甲子園球場で行われる。ほかの学校との試合は、3月の第1金曜日の3月5日に解禁される（12月21日既報）。埼玉からのセンバツへの出場は、秋の関東大会の結果から厳しい状況となっている（12月20日既報）。</p>
+          <div class="context">
+            <span class="context-label">📎 知っておきたい背景</span>
+            <p>この記事を理解するポイントは、春のセンバツが、夏の甲子園と違って「選ばれて出る」大会だという点にある。選抜高校野球大会<span class="note">（＝毎年3月に甲子園球場で開かれる、高校野球の全国大会のこと。前の年の秋の大会の成績などをもとに出場校が選ばれる）</span>の出場校は、秋の地区大会の成績などをもとに、選考委員会<span class="note">（＝高校野球の関係者などが集まり、センバツに出る学校を話し合って決める会議のこと）</span>で決まる。埼玉の学校は、秋の関東大会で初戦で敗れたため、選ばれるのは難しい。それでも各校は、夏の甲子園をかけた埼玉大会に向けて、冬の練習で力を蓄える。春の埼玉県大会は、4月下旬ごろから始まる見込みだ。</p>
+          </div>
+          <div class="meta"><a href="https://www.jhbf.or.jp/senbatsu/2027/" target="_blank" rel="noopener">日本高等学校野球連盟（第99回選抜高校野球大会）</a> ／ <a href="https://x.com/official_jhbf/status/2103379361634337025" target="_blank" rel="noopener">日本高野連（X）</a></div>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cats = ['top','social','polecon','scitech','business','startup','gadget','intl','sports','koshien'];
+  var idx = 0;
+  var track = document.getElementById('track');
+  var viewport = document.getElementById('viewport');
+  var vw = viewport.clientWidth;
+
+  function setActive(i){
+    cats.forEach(function(c, j){
+      document.getElementById('tab-' + c).classList.toggle('active', j === i);
+    });
+    var activeTab = document.getElementById('tab-' + cats[i]);
+    if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  function settle(i, animate){
+    idx = Math.max(0, Math.min(cats.length - 1, i));
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.61,.36,1)' : 'none';
+    track.style.transform = 'translateX(' + (-idx * vw) + 'px)';
+    setActive(idx);
+  }
+
+  window.goTo = function(i){ settle(i, true); };
+
+  window.addEventListener('resize', function(){
+    vw = viewport.clientWidth;
+    settle(idx, false);
+  });
+
+  var dragging = false, decided = null, sx = 0, sy = 0, dx = 0;
+  viewport.addEventListener('touchstart', function(e){
+    dragging = true; decided = null;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', function(e){
+    if (!dragging) return;
+    var cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    var mdx = cx - sx, mdy = cy - sy;
+    if (decided === null) {
+      if (Math.abs(mdx) > 8 || Math.abs(mdy) > 8) {
+        decided = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+      }
+    }
+    if (decided === 'x') {
+      e.preventDefault();
+      dx = mdx;
+      var atStart = idx === 0 && dx > 0;
+      var atEnd = idx === cats.length - 1 && dx < 0;
+      var eased = (atStart || atEnd) ? dx * 0.35 : dx;
+      track.style.transform = 'translateX(' + (-idx * vw + eased) + 'px)';
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', function(){
+    if (!dragging) return;
+    dragging = false;
+    if (decided === 'x') {
+      var threshold = vw * 0.18;
+      if (dx <= -threshold) settle(idx + 1, true);
+      else if (dx >= threshold) settle(idx - 1, true);
+      else settle(idx, true);
+    }
+    decided = null; dx = 0;
+  });
+
+  settle(0, false);
+})();
+</script>
+
+</body></html>
